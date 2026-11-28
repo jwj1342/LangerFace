@@ -23,7 +23,17 @@
     "tools/test_forehead_trajectory_attraction.ts",
     "web/src/services/personalized/foreheadTrajectoryAttraction.ts",
     "tools/fixtures/forehead-attraction/yellow-geometry.json",
-    "tools/test_rstl_performance_recovery.mjs"
+    "tools/test_rstl_performance_recovery.mjs",
+    "web/src/services/annotateRuntime.ts",
+    "web/src/services/annotateSnapshots.ts",
+    "web/src/services/imageUploadPreflight.ts",
+    "web/src/services/liveSnapshots.ts",
+    "web/src/services/liveWrinkleAnalysis.ts",
+    "web/src/services/personalized/personalizedRuntime.ts",
+    "web/src/services/pipelineSource.ts",
+    "web/src/services/workflowPhotoCamera.ts",
+    "tools/test_live_wrinkle_review_regressions.ts",
+    "web/src/services/workflowWorkerClient.ts"
   ],
   "includePrefixes": [
     ".planning/2026-09-16-task-1-lesion-recognition/",
@@ -61,7 +71,8 @@
     "web/src/services/liveCommandRouter.ts",
     "web/src/services/liveRuntime.ts",
     "web/src/services/liveState.ts",
-    "web/src/services/mobileWorkflowVisibility.ts"
+    "web/src/services/mobileWorkflowVisibility.ts",
+    "web/src/i18n/"
   ],
   "includeExact": [
     ".github/pull_request_template.md",
@@ -98,7 +109,13 @@
     "web/src/services/workflowViewport.ts",
     "web/src/workers/workflow.worker.ts",
     "web/src/workers/workflowWorkerContract.ts",
-    "web/vite.config.ts"
+    "web/vite.config.ts",
+    "web/src/main.tsx",
+    "web/src/App.tsx",
+    "web/playwright.config.ts",
+    "web/playwright.source-contract.config.ts",
+    "docs/onboarding/INTERFACE_LANGUAGE.md",
+    "docs/quality/UI_SYNC_2026-11-29.md"
   ],
   "excludedTeamAlgorithms": [
     "standard-rstl-generation",

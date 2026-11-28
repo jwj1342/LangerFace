@@ -46,6 +46,7 @@ export function createWorkflowWorkerClient(): WorkflowWorkerClient {
     name: "langerface-workflow-worker",
   });
   const api = Comlink.wrap<WorkflowWorkerApi>(worker);
+  let disposed = false;
   let resolveReady: (() => void) | undefined;
   let rejectReady: ((reason?: unknown) => void) | undefined;
   const ready = new Promise<void>((resolve, reject) => {
@@ -66,6 +67,8 @@ export function createWorkflowWorkerClient(): WorkflowWorkerClient {
     api,
     ready,
     dispose() {
+      if (disposed) return;
+      disposed = true;
       worker.removeEventListener("error", onWorkerError);
       worker.removeEventListener("messageerror", onWorkerMessageError);
       const releasable = api as Comlink.Remote<WorkflowWorkerApi> & {

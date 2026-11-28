@@ -269,6 +269,16 @@ export function TumorInputPanel({
         </details>
       </section> : null}
       <Button className="workflow-recalculate-action" variant="workbenchPrimary" id="runWorkflowBtn" type="button" disabled={cameraMode} title={cameraMode ? "摄像头模式下不可生成切口" : undefined} onClick={() => commands.tumor("run_workflow")}>重新计算候选</Button>
+      {simplifiedWorkflow ? (
+        <WorkbenchNote
+          id="workflowActionStatus"
+          role="status"
+          aria-live="polite"
+          className={snapshot?.stageStatusTone === "warning" ? "warn" : undefined}
+        >
+          {snapshot?.stageStatus || "切口规划准备中"}
+        </WorkbenchNote>
+      ) : null}
       {!simplifiedWorkflow ? <WorkbenchNote id="pickState">{freehand ? boundaryHint : pickState}</WorkbenchNote> : null}
       {!simplifiedWorkflow ? <AnatomyPreview warn={anatomyPreviewWarn} id="anatomyPreview">{anatomyPreview}</AnatomyPreview> : null}
     </WorkbenchCard>

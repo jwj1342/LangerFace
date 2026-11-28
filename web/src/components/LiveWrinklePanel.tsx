@@ -1,5 +1,6 @@
 import { Button } from "./ui/button";
 import { ButtonRow } from "./ui/button-row";
+import { Hint } from "./ui/hint";
 import { Card } from "./ui/card";
 import { Select } from "./ui/select";
 import { WorkflowLayerVisibilityButtons } from "./MobileWorkflowControls";
@@ -24,7 +25,7 @@ export function LiveWrinklePanel() {
         <span>检测状态</span>
         <span id="wrinkleStatus" role="status" aria-live="polite" aria-atomic="true">等待照片、视频或摄像头</span>
       </div>
-      <div className="hint hidden" id="wrinkleSummary" aria-hidden="true" role="status" aria-live="polite" aria-atomic="true" />
+      <Hint className="hidden" id="wrinkleSummary" aria-hidden="true" role="status" aria-live="polite" aria-atomic="true" />
       <ButtonRow className="live-wrinkle-actions">
         <Button variant="workbench" id="wrinkleDetectBtn" type="button" disabled>检测皱纹</Button>
         <Button variant="workbenchPrimary" id="wrinkleAutoRefineBtn" type="button" disabled aria-describedby="wrinkleSummary">

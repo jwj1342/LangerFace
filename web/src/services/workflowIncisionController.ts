@@ -1701,10 +1701,15 @@ async function runWorkflow(state: WorkflowIncisionState, explicit = false, prese
   const center = tumor.center as Vec3;
   const normal = state.normals[nearestVertex(state, center)] || [0, 0, 1];
   try {
+    const client = ensureWorker(state);
     const execution = await planIncisionWithWorkflowFallback({
-      client: ensureWorker(state),
+      client,
       request: { tumor, verts: state.verts, tris: state.tris, atlas, normal, directionOverride },
     });
+    if (execution.workerFailed && state.worker === client) {
+      state.worker = null;
+      state.workerFailed = true;
+    }
     // Envelope fitting may move the incision center. Its direction remains
     // anchored to the lesion, not to whichever RSTL is nearest that new center.
     if (!state.mounted || requestId !== state.workflowRequestId) return { status: "stale", requestId };

@@ -647,7 +647,7 @@ assert.match(styles, /\.workflow-canvas-tools\s*{[^}]*grid-template-rows:\s*40px
   "phone workflow reserves the second tool row so entering controlled marking preserves image height");
 assert.match(canvasTools, /data-marker-mode={String\(markerMode\)}[\s\S]*?data-marker-busy={String\(markerBusy\)}/,
   "phone tool layout exposes marker state without changing command semantics");
-assert.match(liveWrinklePanel, /className="hint hidden"[^>]*id="wrinkleSummary"[^>]*role="status"/,
+assert.match(liveWrinklePanel, /<Hint className="hidden"[^>]*id="wrinkleSummary"[^>]*role="status"/,
   "wrinkle guidance feedback starts hidden and is accessible when the controller shows a reason");
 assert.match(liveWrinklePanel, /<ButtonRow className="live-wrinkle-actions">/,
   "the two wrinkle actions share the full card width evenly");
