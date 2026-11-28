@@ -10,7 +10,12 @@ async function openPhoneIncision(page: Page, section?: string) {
   if (!await slot.isVisible()) await page.getByRole("button", { name: "切口设计", exact: true }).click();
   if (section) {
     const summary = slot.locator("summary").filter({ hasText: section });
-    if (await summary.locator("..").getAttribute("open") === null) await summary.click();
+    // Planning/adjustment are permanently expanded in the compact phone UI.
+    if (await summary.count()) {
+      if (await summary.locator("..").getAttribute("open") === null) await summary.click();
+    } else {
+      await expect(slot.getByText(section, { exact: true }).first()).toBeVisible();
+    }
   }
 }
 

@@ -324,16 +324,20 @@
     "scope": "Accumulated desktop/phone/tablet UI, bilingual presentation, camera review retention, guidance state and pending Worker fallback fixes. No detector/model/atlas changes."
   },
   "operatorEvaluation": {
-    "status": "pending",
+    "status": "accepted",
     "sourceDigest": "b6e1b924da288357cfc925b27d8e197a9b3002934e1c114bf781f9d8f9b8f91f",
     "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
-    "note": "Only a tablet canvas flex constraint changed after the prior actual acceptance; that acceptance remains bound to its original source."
+    "confirmedAt": "2026-11-28T18:11:17.624715+00:00",
+    "operatorStatement": "已查看并接受，文件均已保存",
+    "note": "Explicit user acceptance of the published final narrow-tablet constraint correction. UI/workflow acceptance only, not clinical validation or merge authorization."
   },
   "editorSaveConfirmation": {
-    "status": "pending",
+    "status": "confirmed",
     "sourceDigest": "b6e1b924da288357cfc925b27d8e197a9b3002934e1c114bf781f9d8f9b8f91f",
     "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
-    "note": "Only a tablet canvas flex constraint changed after the prior actual acceptance; that acceptance remains bound to its original source."
+    "confirmedAt": "2026-11-28T18:11:17.624715+00:00",
+    "operatorStatement": "已查看并接受，文件均已保存",
+    "note": "Explicit user acceptance of the published final narrow-tablet constraint correction. UI/workflow acceptance only, not clinical validation or merge authorization."
   },
   "history": [
     {
