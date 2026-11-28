@@ -1,4 +1,4 @@
-import { Camera, Download, Ellipsis, ImagePlus, Pause, Play, ScanLine } from "lucide-react";
+import { Camera, Download, Ellipsis, ImagePlus, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useIncisionControllerCommands, useLiveControllerCommands } from "../hooks/useControllerCommands";
@@ -221,7 +221,6 @@ export function MobileCandidateAdjustPanel() {
           <span>候选微调</span>
           <small>绕切口中心调整 · 仅调整梭形草案</small>
         </div>
-        <ScanLine size={18} aria-hidden="true" />
       </header>
       <div className="mobile-adjust-field">
         <Label htmlFor="mobileFusiformScale">梭形整体缩放 <FieldValue>{scalePct}%</FieldValue></Label>
