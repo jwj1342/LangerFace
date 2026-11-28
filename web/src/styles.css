@@ -3931,9 +3931,9 @@ body:has(.dark-workbench-page) {
     border-color: var(--clinical-accent); color: var(--clinical-accent);
   }
   .workflow-workbench[data-workflow-mobile="true"][data-mobile-panel] .workflow-mobile-sheet:not([hidden]) {
-    position: absolute; top: auto; bottom: calc(100% + var(--phone-photo-bottom-gap, 0px)); height: auto; max-height: min(210px, 32dvh, var(--phone-photo-panel-height, 210px));
-    padding: 0 10px 6px; box-sizing: border-box; background: rgb(64 64 64 / 30%); box-shadow: none;
-    left: var(--phone-photo-left, 0px); right: var(--phone-photo-right, 0px);
+    position: absolute; top: auto; bottom: 100%; height: auto; max-height: min(210px, 32dvh);
+    padding: 0 10px 6px; box-sizing: border-box; background: rgb(64 64 64 / 50%); box-shadow: none;
+    left: 0; right: 0;
     color: var(--clinical-text-primary); border-color: var(--clinical-dark-border-strong); border-radius: 8px 8px 0 0;
     backdrop-filter: none; font-size: 12px;
   }
@@ -4023,7 +4023,7 @@ body:has(.dark-workbench-page) {
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .btn,
   .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .btn[aria-pressed] {
-    background: rgb(64 64 64 / 30%); box-shadow: none; text-shadow: inherit;
+    background: rgb(64 64 64 / 50%); box-shadow: none; text-shadow: inherit;
   }
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet :is(.btn, button, .text-input, .select),
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .btn[aria-pressed="true"]:not(:disabled),

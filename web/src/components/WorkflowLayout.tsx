@@ -60,21 +60,20 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
     const canvas = root?.querySelector<HTMLCanvasElement>("#canvas");
     const wrap = canvas?.closest<HTMLElement>(".main-wrap");
     if (!mobileViewport || !pane || !root || !canvas || !wrap) return;
-    const properties = ["--phone-photo-top", "--phone-photo-left", "--phone-photo-right", "--phone-photo-bottom-gap", "--phone-photo-panel-height"];
+    const properties = ["--phone-photo-top", "--phone-photo-left", "--phone-photo-right"];
     let frame = 0;
     const update = () => {
       frame = 0;
       const bounds = wrap.getBoundingClientRect();
       const photo = canvas.getBoundingClientRect();
       const loaded = canvas.classList.contains("image-source") || canvas.classList.contains("refine-image-source");
-      // Anchor chrome to the visible photo, not the letterboxed stage. This
+      // Anchor the legend/layer buttons to the visible photo. The tool sheet
+      // stays above the bottom dock, independently of these coordinates. This
       // never changes the canvas fit, zoom or pan, including while tools open.
       const top = loaded ? Math.max(bounds.top, photo.top) : bounds.top;
-      const bottom = loaded ? Math.min(bounds.bottom, photo.bottom) : bounds.bottom;
       const left = loaded ? Math.max(bounds.left, photo.left) : bounds.left;
       const right = loaded ? Math.min(bounds.right, photo.right) : bounds.right;
-      const values = [top - bounds.top, left - bounds.left, bounds.right - right,
-        Math.max(0, pane.getBoundingClientRect().top - bottom), Math.max(80, (bottom - top) * 0.48)];
+      const values = [top - bounds.top, left - bounds.left, bounds.right - right];
       properties.forEach((name, index) => root.style.setProperty(name, `${Math.round(values[index])}px`));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };

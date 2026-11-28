@@ -26,7 +26,7 @@ test.describe("phone workflow layout", () => {
       const button = layers.getByRole("button", { name, exact: true });
       await expect(button).toHaveAttribute("aria-pressed", "true");
       const selected = await button.evaluate(el => getComputedStyle(el).color);
-      expect(await button.evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(64, 64, 64, 0.3)");
+      expect(await button.evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(64, 64, 64, 0.5)");
       await button.click();
       await expect(button).toHaveAttribute("aria-pressed", "false");
       await expect.poll(() => button.evaluate(el => getComputedStyle(el).color)).not.toBe(selected);
@@ -47,7 +47,7 @@ test.describe("phone workflow layout", () => {
       expect(await page.locator("#canvas").boundingBox()).toEqual(originalCanvas);
       expect(sheet!.y).toBeLessThan(stage!.y + stage!.height);
       expect(sheet!.height).toBeLessThanOrEqual(211);
-      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(64, 64, 64, 0.3)");
+      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(64, 64, 64, 0.5)");
       await button.click();
       await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
     }
@@ -98,8 +98,8 @@ test.describe("phone workflow layout", () => {
       expect(await page.locator("#canvas").evaluate(el => getComputedStyle(el).transform)).toEqual(photoTransform);
       const sheet = await page.locator(".workflow-mobile-sheet").boundingBox();
       const visibleLayers = await layers.boundingBox();
-      expect(sheet!.y).toBeGreaterThanOrEqual(photoBox!.y);
-      expect(sheet!.y + sheet!.height).toBeCloseTo(photoBox!.y + photoBox!.height, 0);
+      const dock = await page.locator(".mobile-workflow-dock").boundingBox();
+      expect(sheet!.y + sheet!.height).toBeCloseTo(dock!.y, 0);
       expect(visibleLayers!.y).toBeGreaterThan(photoBox!.y);
       expect(visibleLayers!.y + visibleLayers!.height).toBeLessThan(photoBox!.y + photoBox!.height);
       await page.getByRole("button", {name:"收起操作面板"}).click();
@@ -163,7 +163,7 @@ test.describe("phone workflow layout", () => {
     await page.getByRole("button", {name:"切口设计",exact:true}).tap();
     await expect(confirm).toBeEnabled();
     const toolBox = await tools.boundingBox();
-    expect(toolBox!.y).toBeLessThan(box!.y + box!.height);
+    expect(toolBox!.y).toBeLessThan((await page.locator(".mobile-workflow-dock").boundingBox())!.y);
     await page.screenshot({ path: test.info().outputPath("lower-photo-marker-ready.png") });
     await confirm.tap();
     await expect(page.locator("[data-workflow-boundary]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
