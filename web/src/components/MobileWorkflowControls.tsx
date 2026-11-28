@@ -120,7 +120,7 @@ export function MobileWorkflowExport() {
     return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", escape); };
   }, [open]);
   return <div ref={host} className="mobile-workflow-export">
-    <button type="button" aria-label="照片视频导出" aria-expanded={open} onClick={() => setOpen(!open)}><Download size={18} /></button>
+    <button type="button" aria-label="照片视频导出" aria-expanded={open} onClick={() => setOpen(!open)}>导出</button>
     {open && <div className="mobile-export-options" role="group" aria-label="导出选项">
       <Button variant="workbench" disabled={!hasSource} onClick={() => { commands.source("image_export"); setOpen(false); }}><ImagePlus size={16} />导出图片</Button>
       <Button variant="workbench" disabled={!hasSource} aria-pressed={Boolean(snapshot?.recording)} onClick={() => { commands.source("recording_toggle"); setOpen(false); }}><Download size={16} />{snapshot?.recording ? "停止视频" : "导出视频"}</Button>

@@ -59,6 +59,8 @@ test.describe("phone workflow layout", () => {
     await page.locator("#saveReviewBtn").scrollIntoViewIfNeeded();
     await expect(page.locator("#saveReviewBtn")).toBeInViewport();
     await page.getByRole("button", { name: "收起操作面板" }).click();
+    await expect(page.getByRole("button", { name: "照片视频导出" })).toHaveText("导出");
+    await expect(page.locator(".mobile-workflow-export > button svg")).toHaveCount(0);
     await page.getByRole("button", { name: "照片视频导出" }).click();
     await expect(page.getByRole("group", { name: "导出选项" })).toBeVisible();
     expect(await page.locator(".mobile-export-options .btn").first().evaluate(el => getComputedStyle(el).fontSize)).toBe("11px");
@@ -100,8 +102,11 @@ test.describe("phone workflow layout", () => {
       const visibleLayers = await layers.boundingBox();
       const dock = await page.locator(".mobile-workflow-dock").boundingBox();
       expect(sheet!.y + sheet!.height).toBeCloseTo(dock!.y, 0);
-      expect(visibleLayers!.y).toBeGreaterThan(photoBox!.y);
-      expect(visibleLayers!.y + visibleLayers!.height).toBeLessThan(photoBox!.y + photoBox!.height);
+      expect(visibleLayers).toEqual(layerBox);
+      expect(await page.locator(".canvas-legend").boundingBox()).toEqual(legend);
+      const exportBox = await page.locator(".mobile-workflow-export").boundingBox();
+      expect(exportBox!.y).toBe(8);
+      expect(exportBox!.x + exportBox!.width).toBe(385);
       await page.getByRole("button", {name:"收起操作面板"}).click();
     }
     await page.getByRole("button", { name: "皮纹线调整", exact: true }).click();

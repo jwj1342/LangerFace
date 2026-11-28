@@ -3969,7 +3969,7 @@ body:has(.dark-workbench-page) {
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .workflow-marker-cancel { grid-area: 3 / 1 / auto / -1; }
   .workflow-workbench[data-workflow-mobile="true"] #reviewCameraNotice { grid-column: 1 / -1; grid-row: 2; }
   .workflow-workbench[data-workflow-mobile="true"] .canvas-legend {
-    top: calc(var(--phone-photo-top, 0px) + 8px); left: calc(var(--phone-photo-left, 0px) + 8px); right: auto; bottom: auto;
+    position: fixed; top: max(8px, env(safe-area-inset-top, 0px)); left: 8px; right: auto; bottom: auto;
     display: flex; flex-wrap: nowrap; gap: 7px; max-width: calc(100% - 60px);
     padding: 5px 6px; border-radius: 4px; font-size: 9px; font-weight: 500; line-height: 1.3;
     background: transparent; color: var(--clinical-text-primary);
@@ -3980,15 +3980,15 @@ body:has(.dark-workbench-page) {
     width: 6px; height: 6px; min-width: 6px; flex: 0 0 6px; aspect-ratio: 1; border-width: 1px; box-shadow: none;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls {
-    position: absolute; display: block; left: calc(var(--phone-photo-left, 0px) + 8px); top: calc(var(--phone-photo-top, 0px) + 38px); z-index: 8;
+    position: fixed; display: block; left: 8px; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 30px); z-index: 8;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .mobile-layer-grid { display: grid; grid-template-columns: 56px; gap: 4px; }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .btn { min-height: 26px; height: 26px; font-size: 10px; }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-export {
-    display: block; position: absolute; right: calc(var(--phone-photo-right, 0px) + 8px); top: calc(var(--phone-photo-top, 0px) + 8px); z-index: 9;
+    display: block; position: fixed; right: 8px; top: max(8px, env(safe-area-inset-top, 0px)); z-index: 9;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-export > button {
-    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 4px;
+    display: grid; place-items: center; min-width: 44px; height: 30px; padding: 0 8px; border-radius: 4px; font-size: 11px; font-weight: 500;
     color: var(--clinical-text-primary); background: var(--card); border: 1px solid var(--clinical-dark-border-strong);
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-export > button svg { width: 15px; height: 15px; }
