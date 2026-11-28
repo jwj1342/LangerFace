@@ -222,7 +222,7 @@ export function MobileCandidateAdjustPanel() {
         </div>
       </header>
       <div className="mobile-adjust-field">
-        <Label htmlFor="mobileFusiformScale">梭形整体缩放 <FieldValue>{scalePct}%</FieldValue></Label>
+        <Label htmlFor="mobileFusiformScale">切口整体缩放 <FieldValue>{scalePct}%</FieldValue></Label>
         <RangeInput
           id="mobileFusiformScale"
           min="0"
@@ -256,7 +256,7 @@ export function MobileCandidateAdjustPanel() {
         />
       </div>
       <div className="mobile-adjust-field">
-        <Label htmlFor="mobileFusiformAngle">切口方向 <FieldValue>{Number(angleDeg) > 0 ? "+" : ""}{angleDeg}°</FieldValue></Label>
+        <Label htmlFor="mobileFusiformAngle">切口方向调整 <FieldValue>{Number(angleDeg) > 0 ? "+" : ""}{angleDeg}°</FieldValue></Label>
         <RangeInput
           id="mobileFusiformAngle"
           min="-35"

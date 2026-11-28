@@ -1373,7 +1373,7 @@ assert.match(controller, /workflowFusiformPlaneNormal\(baseResult\.candidate, fa
   "mobile direction adjustment rotates in the candidate's original plane instead of a potentially different nearby mesh plane");
 assert.match(controller, /scheduleMobileCandidateEdit[\s\S]*?requestAnimationFrame[\s\S]*?cancelMobileEditPreview/,
   "mobile adjustment previews are coalesced to one expensive candidate rebuild per display frame");
-assert.match(mobileControls, /htmlFor="mobileFusiformScale">梭形整体缩放/,
+assert.match(mobileControls, /htmlFor="mobileFusiformScale">切口整体缩放/,
   "mobile scale control retains its geometric scaling label after explanatory notes are removed");
 assert.match(controller, /liveParameterCommands[\s\S]*?candidateRecomputeTimer = window\.setTimeout[\s\S]*?runWorkflow\(state, false, true\)/,
   "continuous tumor-parameter input keeps the visible candidate and debounces live recomputation");
