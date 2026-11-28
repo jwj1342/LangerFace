@@ -56,7 +56,7 @@ test("desktop and phone detect automatically and ignore obsolete saved overrides
       await expect(root).toHaveAttribute("data-workflow-layout", phone ? "mobile" : "desktop");
       await expect(page.getByRole("combobox", { name: "设备界面" })).toHaveCount(0);
       if (phone) {
-        await page.getByRole("button", { name: "更多", exact: true }).click();
+        await page.getByRole("button", { name: "皱纹检测", exact: true }).click();
         await expect(page.getByRole("combobox", { name: "设备界面" })).toHaveCount(0);
         await page.setViewportSize({ width: 820, height: 1180 });
         await expect(root).toHaveAttribute("data-workflow-layout", "tablet");

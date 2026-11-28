@@ -51,7 +51,7 @@ import { loadVideoFirstFrame } from "./videoSource.ts";
 import { setLive, setMsg, setTransientMsg } from "./liveUi.ts";
 import { cancelFrame, drawSourceFrame, loop, redrawPausedFrame, requestFrame } from "./pipelineLoop.ts";
 import { ensureImageReady, ensureReady } from "./pipelineModels.ts";
-import { workflowCameraPhotoRequired, workflowOverlayMatchesPhoto } from "./workflowPhotoCamera.ts";
+import { beginWorkflowCameraTransition, workflowCameraPhotoRequired, workflowOverlayMatchesPhoto } from "./workflowPhotoCamera.ts";
 
 type SourceKind = "camera" | "video" | "image";
 let sourceOperationId = 0;
@@ -224,7 +224,9 @@ export async function startCamera(options: StartCameraOptions = {}): Promise<voi
     pendingStream = null;
   };
   if (cameraActive && !switching) {
-    restoreStaticSourceOrPlaceholder(renderState.incisionOverlay);
+    const endTransition = beginWorkflowCameraTransition(renderState.incisionOverlay);
+    try { restoreStaticSourceOrPlaceholder(renderState.incisionOverlay); }
+    finally { endTransition(); }
     els.cam.setAttribute("aria-pressed", "false");
     return;
   }
@@ -233,6 +235,7 @@ export async function startCamera(options: StartCameraOptions = {}): Promise<voi
     setTransientMsg(workflowCameraPhotoRequired);
     return;
   }
+  const endTransition = beginWorkflowCameraTransition(renderState.incisionOverlay);
   let restoreOverlay: typeof renderState.incisionOverlay = null;
   let leftPhoto = false;
   if (needsPhoto) {
@@ -319,6 +322,7 @@ export async function startCamera(options: StartCameraOptions = {}): Promise<voi
     setMsg(detail.message);
     sourceState.cameraError = detail.message;
   } finally {
+    endTransition();
     if (cameraPendingOperation === operationId) {
       cameraPendingOperation = null;
       sourceState.cameraPending = false;

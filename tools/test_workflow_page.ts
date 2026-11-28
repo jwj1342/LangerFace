@@ -267,6 +267,7 @@ function controllerHarness() {
     sourceState: { sourceKind: "image", paused: false, workflowPhotoCamera: false, planning2d: { getFrameState: () => frame, setOverlaySummary() {} } },
     renderState: render, neutralIncisionEdit: neutral, cloneIncisionEdit: (edit: any) => ({ ...edit }),
     workflowOverlayMatchesPhoto: (overlay: any, source: object) => overlay?.photo === source,
+    workflowCameraTransitionRetainsOverlay: (overlay: any) => Boolean(overlay?.cameraTransition),
     cancelCandidateRecompute() {}, cancelMobileEditPreview() {}, cancelWorkflowDraftRestoreRetry() {},
     scheduleWorkflowDraftRestoreRetry() {}, resetMarkerRepair() {},
     completeWorkflowDraftRestoreRequest() {},
@@ -390,6 +391,20 @@ await stateRegression("confirmation reuses the complete legacy load-and-activate
   assert.deepEqual(h.state.result.candidate.polyline, h.record.candidate.polyline);
   assert.equal(h.state.activeReviewRecordId, h.record.id);
   assert.equal(h.render.incisionOverlay.id, h.record.id);
+});
+await stateRegression("camera switch gap preserves only a photo-bound active transition", () => {
+  const h = controllerHarness();
+  h.api.activateRecord(h.state, h.record);
+  h.context.sourceState.workflowPhotoCamera = true;
+  h.frame.kind = "";
+  h.render.incisionOverlay = { photo: h.frame.source, cameraTransition: true };
+  assert.equal(h.api.activatedCandidateShouldSurviveSourceChange(h.state), true);
+  h.render.incisionOverlay.cameraTransition = false;
+  assert.equal(h.api.activatedCandidateShouldSurviveSourceChange(h.state), false);
+  h.render.incisionOverlay.cameraTransition = true;
+  h.frame.kind = "image";
+  h.frame.source = {};
+  assert.equal(h.api.activatedCandidateShouldSurviveSourceChange(h.state), false, "new photo must require fresh review");
 });
 await stateRegression("camera mode rejects incision generation without clearing the candidate", async () => {
   const h = controllerHarness();
@@ -589,12 +604,11 @@ for (const phone of [false, true]) {
       "data-workflow-layout": phone ? "mobile" : "desktop", "data-workflow-mobile": String(phone), "data-mobile-marker-active": "false", "data-mobile-panel": phone ? "closed" : undefined }, stageFixture,
         h("div", { className: "workflow-mobile-operation-pane", "aria-label": "移动端操作台" },
           h("div", { className: "workflow-mobile-recovery-slot" }),
-          h("section", { className: "workflow-mobile-sheet", hidden: true, "aria-label": "更多" },
+          h("section", { className: "workflow-mobile-sheet", hidden: true, "aria-label": "皮纹线调整" },
             h("header", { className: "workflow-mobile-sheet-heading" },
-              h("strong", null, "更多"), h("button", { type: "button", "aria-label": "收起操作面板" }, h(requireWeb("lucide-react").ChevronDown, { size: 18, "aria-hidden": true }))),
+              h("strong", null, "皮纹线调整"), h("button", { type: "button", "aria-label": "收起操作面板" }, h(requireWeb("lucide-react").ChevronDown, { size: 18, "aria-hidden": true }))),
             h("div", { className: "workflow-mobile-sheet-scroll" },
-              ...["texture", "incision", "more"].map(name => h("div", { "data-mobile-panel-slot": name, hidden: true })))),
-          h("div", { className: "workflow-mobile-marker-tools", "aria-label": "标记操作" }),
+              ...["texture", "incision", "refine"].map(name => h("div", { "data-mobile-panel-slot": name, hidden: true })))),
           phone ? operations : null),
         h("aside", { "aria-label": "实时皮纹线操作台", className: "sidebar workflow-live-rail live-workbench" }, liveFixture),
         h("aside", { "aria-label": "切口规划操作台", className: "sidebar workflow-incision-rail incision-workbench" }, incisionFixture));
@@ -1071,7 +1085,7 @@ assert.doesNotMatch(styles, /\.mobile-workflow-dock,\s*\.mobile-candidate-adjust
   "candidate adjustment is not hidden with the mobile-only operations dock");
 assert.match(liveWrinklePanel, /WorkflowLayerVisibilityButtons/,
   "the desktop wrinkle panel mounts the same shared layer switches as the phone dock");
-assert.match(mobileControls, /function WorkflowLayerVisibilityButtons[\s\S]*?>皮纹线<[\s\S]*?>皱纹<[\s\S]*?>切口线</,
+assert.match(mobileControls, /function WorkflowLayerVisibilityButtons[\s\S]*?>皮纹线<[\s\S]*?>皱纹<[\s\S]*?>\{mobile \? "切口" : "切口线"\}</,
   "the shared switch group exposes independent RSTL, wrinkle, and incision visibility controls");
 assert.match(mobileControls, /WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile/,
   "the phone dock explicitly preserves the established mobile layer-button presentation");
@@ -1250,10 +1264,10 @@ assert.match(styles, /\.workflow-workbench \.stage-top > #livePill\s*\{[^}]*disp
 assert.match(styles, /@media \(max-width:\s*560px\)[\s\S]*?\.workflow-workbench:where\(\[data-workflow-mobile="true"\]\) \.mobile-workflow-dock\s*\{[^}]*display:\s*grid;/,
   "the compact input and layer dock is exposed only on phone-class coarse pointers");
 for (const [command, count] of Object.entries({ upload_source: 1, camera_toggle: 2, pause_toggle: 1, recording_toggle: 1, image_export: 1 })) {
-  assert.equal((mobileControls.match(new RegExp(`liveCommands\\.source\\("${command}"(?:\\)|,)`, "g")) || []).length, count,
+  assert.equal((mobileControls.match(new RegExp(`(?:liveCommands|commands)\\.source\\("${command}"(?:\\)|,)`, "g")) || []).length, count,
     `the phone layout retains the original ${command} bindings, including camera facing selection`);
 }
-assert.match(mobileControls, /停止视频[\s\S]*?导出视频[\s\S]*?导出图片/,
+assert.match(mobileControls, /导出图片[\s\S]*?停止视频[\s\S]*?导出视频/,
   "the mobile dock distinguishes video recording from still PNG export");
 assert.match(liveSourceControls, /recording_toggle[\s\S]*?image_export/,
   "desktop source controls retain every phone export capability while keeping their desktop layout");

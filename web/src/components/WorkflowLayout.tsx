@@ -18,13 +18,11 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
   const [mobileViewport, setMobileViewport] = useState(narrowTouchWorkflowViewportActive);
   const [tabletViewport, setTabletViewport] = useState(tabletWorkflowViewportActive);
   const markerActive = useIncisionStore(state => Boolean(state.snapshot?.workflowTools?.controlledMarkerMode));
-  const markerSlotRef = useRef<HTMLDivElement>(null);
-  const [markerSlot] = useState(() => document.createElement("div"));
   const paneRef = useRef<HTMLDivElement>(null);
   const incisionSlotRef = useRef<HTMLDivElement>(null);
   const [selected, select] = useState<WorkflowMobilePanel | null>(null);
   const [slots] = useState(() => Object.fromEntries(
-    (["texture", "incision", "more"] as const).map((name) => {
+    (["texture", "incision", "refine"] as const).map((name) => {
       const node = document.createElement("div");
       node.className = `workflow-mobile-panel-content workflow-mobile-${name}-content`;
       return [name, node];
@@ -53,7 +51,7 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
   }, []);
 
   useLayoutEffect(() => {
-    if (mobileViewport && markerActive) select(null);
+    if (mobileViewport && markerActive) select("incision");
   }, [mobileViewport, markerActive]);
 
   useLayoutEffect(() => {
@@ -81,11 +79,10 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
   useLayoutEffect(() => {
     const pane = paneRef.current;
     if (!pane) return;
-    markerSlotRef.current?.append(markerSlot);
-    for (const name of ["texture", "incision", "more"] as const) {
+    for (const name of ["texture", "incision", "refine"] as const) {
       pane.querySelector(`[data-mobile-panel-slot="${name}"]`)?.prepend(slots[name]);
     }
-  }, [slots, markerSlot]);
+  }, [slots]);
 
   useLayoutEffect(() => () => {
     rails.live.remove();
@@ -93,23 +90,22 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
   }, [rails]);
 
   return (
-    <WorkflowMobilePanelContext.Provider value={{ mobile: mobileViewport, selected, select, slots, markerActive, markerSlot }}>
+    <WorkflowMobilePanelContext.Provider value={{ mobile: mobileViewport, selected, select, slots, markerActive }}>
     <WorkbenchFrame workspace="workflow" data-workflow-layout={mobileViewport ? "mobile" : tabletViewport ? "tablet" : "desktop"} data-workflow-mobile={String(mobileViewport)} data-mobile-marker-active={String(mobileViewport && markerActive)} data-mobile-panel={mobileViewport ? selected || "closed" : undefined}>
       {stage}
       <div ref={paneRef} className="workflow-mobile-operation-pane" aria-label={tabletViewport ? "平板操作台" : "移动端操作台"}>
         <div className="workflow-mobile-recovery-slot" />
-        <section className="workflow-mobile-sheet" hidden={!mobileViewport || !selected || markerActive} aria-label={selected === "texture" ? "皮肤纹理" : selected === "incision" ? "切口设计" : "更多"}>
+        <section className="workflow-mobile-sheet" hidden={!mobileViewport || !selected} aria-label={selected === "texture" ? "皱纹检测" : selected === "incision" ? "切口设计" : "皮纹线调整"}>
           <header className="workflow-mobile-sheet-heading">
-            <strong>{selected === "texture" ? "皮肤纹理" : selected === "incision" ? "切口设计" : "更多"}</strong>
+            <strong>{selected === "texture" ? "皱纹检测" : selected === "incision" ? "切口设计" : "皮纹线调整"}</strong>
             <button type="button" onClick={() => select(null)} aria-label="收起操作面板"><ChevronDown size={18} aria-hidden="true" /></button>
           </header>
           <div className="workflow-mobile-sheet-scroll">
             <div data-mobile-panel-slot="texture" hidden={selected !== "texture"} />
             <div data-mobile-panel-slot="incision" ref={incisionSlotRef} hidden={selected !== "incision"} />
-            <div data-mobile-panel-slot="more" hidden={selected !== "more"} />
+            <div data-mobile-panel-slot="refine" hidden={selected !== "refine"} />
           </div>
         </section>
-        <div ref={markerSlotRef} className="workflow-mobile-marker-tools" aria-label="标记操作" />
         {mobileViewport ? mobileOperations : null}
       </div>
       {createPortal(liveRail, rails.live, "workflow-live")}

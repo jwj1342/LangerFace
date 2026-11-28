@@ -54,8 +54,8 @@ export function LiveControlRail({
       <LiveSourceControlsPanel requireCameraPhoto={requireCameraPhoto} />
       <WorkflowMobileSection panel="texture">
         <LiveWrinklePanel />
-        <LiveRefinePanel />
       </WorkflowMobileSection>
+      <WorkflowMobileSection panel="refine"><LiveRefinePanel /></WorkflowMobileSection>
       <LiveRenderControlsPanel />
       <LiveQualityPanel />
 

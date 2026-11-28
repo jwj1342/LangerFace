@@ -121,7 +121,7 @@ import {
 } from "./tumorInput";
 import { finishRefine2d } from "./liveRefine2d";
 import { modelState, renderState, sourceState, type EditableRefineLine } from "./liveState";
-import { rememberWorkflowOverlayPhoto, workflowOverlayMatchesPhoto } from "./workflowPhotoCamera.ts";
+import { rememberWorkflowOverlayPhoto, workflowOverlayMatchesPhoto, workflowCameraTransitionRetainsOverlay } from "./workflowPhotoCamera.ts";
 import { resetImageView } from "./liveCanvasFit";
 import type { LiveControllerSnapshot } from "./liveSnapshots";
 import type { VisibilityPredicate } from "./foreheadVisibility";
@@ -1508,6 +1508,7 @@ function activatedCandidateShouldSurviveSourceChange(state: WorkflowIncisionStat
   if (!sourceState.workflowPhotoCamera) return true;
   const frame = sourceState.planning2d?.getFrameState();
   return frame?.kind === "camera"
+    || (frame?.kind !== "image" && workflowCameraTransitionRetainsOverlay(renderState.incisionOverlay))
     || (frame?.kind === "image" && workflowOverlayMatchesPhoto(renderState.incisionOverlay, frame.source));
 }
 
