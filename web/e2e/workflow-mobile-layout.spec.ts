@@ -20,15 +20,16 @@ test.describe("phone workflow layout", () => {
     expect(layerBox!.x).toBeLessThan(12);
     expect(layerBox!.y).toBeGreaterThanOrEqual(legend!.y + legend!.height);
     const selectedStyle = await layers.locator("button").first().evaluate(el => {
-      const style = getComputedStyle(el); return {color:style.color,background:style.backgroundColor,border:style.borderColor};
+      const style = getComputedStyle(el); return {color:style.color,border:style.borderColor};
     });
     for (const name of ["皮纹线", "皱纹", "切口"]) {
       const button = layers.getByRole("button", { name, exact: true });
       await expect(button).toHaveAttribute("aria-pressed", "true");
-      const selected = await button.evaluate(el => getComputedStyle(el).backgroundColor);
+      const selected = await button.evaluate(el => getComputedStyle(el).color);
+      expect(await button.evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
       await button.click();
       await expect(button).toHaveAttribute("aria-pressed", "false");
-      await expect.poll(() => button.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(selected);
+      await expect.poll(() => button.evaluate(el => getComputedStyle(el).color)).not.toBe(selected);
       await button.click();
     }
     const originalStage = await page.locator(".stage").boundingBox();
@@ -46,7 +47,7 @@ test.describe("phone workflow layout", () => {
       expect(await page.locator("#canvas").boundingBox()).toEqual(originalCanvas);
       expect(sheet!.y).toBeLessThan(stage!.y + stage!.height);
       expect(sheet!.height).toBeLessThanOrEqual(211);
-      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/(?:0\.5|50%)/);
+      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
       await button.click();
       await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
     }
@@ -83,7 +84,7 @@ test.describe("phone workflow layout", () => {
         await expect(page.locator(".workflow-live-rail #wrinkleDetectBtn")).toBeVisible();
         await expect(page.locator(".stage-top .workflow-marker-toggle")).toBeVisible();
         expect(await page.locator(".desktop-layer-controls .workflow-layer-toggle").first().evaluate(el => {
-          const style=getComputedStyle(el);return {color:style.color,background:style.backgroundColor,border:style.borderColor};
+          const style=getComputedStyle(el);return {color:style.color,border:style.borderColor};
         })).toEqual(selectedStyle);
       }
     }
@@ -95,6 +96,12 @@ test.describe("phone workflow layout", () => {
       await page.getByRole("button", { name, exact:true }).click();
       expect(await page.locator("#canvas").boundingBox()).toEqual(photoBox);
       expect(await page.locator("#canvas").evaluate(el => getComputedStyle(el).transform)).toEqual(photoTransform);
+      const sheet = await page.locator(".workflow-mobile-sheet").boundingBox();
+      const visibleLayers = await layers.boundingBox();
+      expect(sheet!.y).toBeGreaterThanOrEqual(photoBox!.y);
+      expect(sheet!.y + sheet!.height).toBeCloseTo(photoBox!.y + photoBox!.height, 0);
+      expect(visibleLayers!.y).toBeGreaterThan(photoBox!.y);
+      expect(visibleLayers!.y + visibleLayers!.height).toBeLessThan(photoBox!.y + photoBox!.height);
       await page.getByRole("button", {name:"收起操作面板"}).click();
     }
     await page.getByRole("button", { name: "皮纹线调整", exact: true }).click();
@@ -141,19 +148,22 @@ test.describe("phone workflow layout", () => {
     await expect(confirm).toBeDisabled();
     await page.getByRole("button", { name: "照片视频导出" }).tap();
     expect(await canvas.boundingBox()).toEqual(before);
-    // This is the exact lower-photo touch that the former sheet intercepted.
+    // Transparent controls overlay the photo; collapse them to mark beneath
+    // their interactive area, then reopen without moving the image or marker.
+    await page.getByRole("button", {name:"收起操作面板"}).tap();
     expect(await canvas.evaluate(el => {
       const box = el.getBoundingClientRect();
       return document.elementFromPoint(box.left + box.width * 0.5, box.top + box.height * 0.75) === el;
     })).toBe(true);
     const box = await canvas.boundingBox();
     await canvas.tap({ position: { x: box!.width * 0.5, y: box!.height * 0.75 } });
-    await expect(confirm).toBeEnabled();
     // Also place on the actual cheek marker, at the same lower-photo height.
     await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.75 } });
     await expect(page.locator("[data-workflow-marker-scan]")).toBeVisible();
+    await page.getByRole("button", {name:"切口设计",exact:true}).tap();
+    await expect(confirm).toBeEnabled();
     const toolBox = await tools.boundingBox();
-    expect(toolBox!.y).toBeGreaterThanOrEqual(box!.y + box!.height);
+    expect(toolBox!.y).toBeLessThan(box!.y + box!.height);
     await page.screenshot({ path: test.info().outputPath("lower-photo-marker-ready.png") });
     await confirm.tap();
     await expect(page.locator("[data-workflow-boundary]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
@@ -196,7 +206,9 @@ test.describe("phone workflow layout", () => {
     await page.locator(".workflow-marker-toggle").tap();
     const canvas = page.locator("#canvas");
     const box = await canvas.boundingBox();
+    await page.getByRole("button", {name:"收起操作面板"}).tap();
     await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.50 } });
+    await page.getByRole("button", {name:"切口设计",exact:true}).tap();
     const tools = page.locator(".workflow-mobile-incision-content");
     const confirm = tools.getByRole("button", { name: "识别已放置圆圈内的肿物" });
     await expect(confirm).toBeEnabled();
