@@ -24,10 +24,10 @@ export function LiveWrinklePanel() {
         <span>检测状态</span>
         <span id="wrinkleStatus" role="status" aria-live="polite" aria-atomic="true">等待照片、视频或摄像头</span>
       </div>
-      <div className="hidden" id="wrinkleSummary" aria-hidden="true" />
+      <div className="hint hidden" id="wrinkleSummary" aria-hidden="true" role="status" aria-live="polite" aria-atomic="true" />
       <ButtonRow className="live-wrinkle-actions">
         <Button variant="workbench" id="wrinkleDetectBtn" type="button" disabled>检测皱纹</Button>
-        <Button variant="workbenchPrimary" id="wrinkleAutoRefineBtn" type="button" disabled>
+        <Button variant="workbenchPrimary" id="wrinkleAutoRefineBtn" type="button" disabled aria-describedby="wrinkleSummary">
           皱纹引导自动微调
         </Button>
       </ButtonRow>

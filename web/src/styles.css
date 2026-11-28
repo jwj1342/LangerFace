@@ -4057,7 +4057,7 @@ body:has(.dark-workbench-page) {
   }
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet #liveWrinkleCard {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "actions" "status" "restore";
+    grid-template-areas: "actions" "status" "feedback" "restore";
     gap: 6px;
   }
   .workflow-workbench[data-workflow-mobile="true"] #liveWrinkleCard .live-refine-status {
@@ -4073,4 +4073,11 @@ body:has(.dark-workbench-page) {
     justify-self: end; margin: 0;
   }
   .workflow-workbench[data-workflow-mobile="true"] #refine2dPanel:not(.hidden) { row-gap: 5px; }
+}
+
+@media (max-width: 560px) {
+  .workflow-workbench[data-workflow-mobile="true"] #liveWrinkleCard #wrinkleSummary {
+    grid-area: feedback; min-width: 0; max-width: 100%;
+    font-size: 11px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere;
+  }
 }

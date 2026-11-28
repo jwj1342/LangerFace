@@ -146,7 +146,7 @@ function sourceLabel() {
 function captureHistory(label: string, updateUi = true): void {
   const s = state();
   if (!s.lines) return;
-  s.undoStack.push({ label, lines: cloneLines(s.lines) });
+  s.undoStack.push({ label, lines: cloneLines(s.lines), dirty: s.dirty });
   if (s.undoStack.length > HISTORY_LIMIT) s.undoStack.shift();
   if (updateUi) updateRefineUi();
 }
@@ -920,7 +920,7 @@ export function undoRefine(): void {
   if (!entry) return;
   s.lines = cloneLines(entry.lines);
   s.selected = null;
-  s.dirty = true;
+  s.dirty = entry.dirty;
   refreshRefineQuality();
   els.refine2dHint.textContent = `已撤销：${entry.label}`;
   updateRefineUi();
@@ -933,7 +933,10 @@ export function resetRefineToAuto(): void {
   captureHistory("恢复自动结果");
   s.lines = cloneLines(s.latestAutoLines);
   s.selected = null;
-  markDirty("已恢复到当前 2D 自动贴合结果。");
+  s.dirty = false;
+  refreshRefineQuality();
+  els.refine2dHint.textContent = "已恢复到当前 2D 自动贴合结果。";
+  updateRefineUi();
   requestRefineFrame();
 }
 

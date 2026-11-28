@@ -316,4 +316,79 @@ test.describe("phone workflow layout", () => {
     }
   });
 
+  test("phone wrinkle guidance remains usable after restoring manual edits", async ({page}) => {
+    test.setTimeout(120000);
+    // Seed deterministic forehead evidence in the real worker. The face fixture
+    // contains drawn lines, so YOLO detection is not an appropriate test oracle.
+    // All controller state, drag/undo/restore and subsequent refinement are real.
+    await page.addInitScript(() => {
+      Reflect.set(window,"guidanceRequests",0);
+      const OriginalWorker=window.Worker;
+      window.Worker=class extends OriginalWorker {
+        wrinkle: boolean;
+        constructor(url: string | URL, options?: WorkerOptions) {
+          super(url,options);this.wrinkle=String(url).includes("liveWrinklePipeline");
+        }
+        postMessage(message: any, transfer: Transferable[] = []) {
+          if(this.wrinkle && message.type==="APPLY" && message.path?.[0]==="detect") {
+            const req=message.argumentList[0].value, lm=req.landmarks, size=req.size;
+            const y=(lm[10][1]+lm[151][1])/2*size;
+            const left=Math.min(lm[67][0],lm[297][0])*size, right=Math.max(lm[67][0],lm[297][0])*size;
+            const lines=[0,1,2].map(i=>({id:`fixture-${i}`,sourceComponentId:`fixture-${i}`,class:"forehead",
+              lengthPx:right-left,points:Array.from({length:21},(_,j)=>[left+(right-left)*j/20,y+i*size*0.012])}));
+            super.postMessage({...message,path:["seedYoloEvidence"],argumentList:[{type:"RAW",value:{
+              lines,summary:{},size,landmarks:lm,detectorVersion:"test-evidence",cacheForRefinement:true,
+              timings:{modelLoadMs:0,yoloDetectionMs:0,baselineExtractionMs:0,fourRegionDetectionMs:0,evidenceBuildMs:0,totalMs:0}
+            }}]});return;
+          }
+          if(this.wrinkle && message.type==="APPLY" && message.path?.[0]==="refine")
+            Reflect.set(window,"guidanceRequests",Reflect.get(window,"guidanceRequests")+1);
+          super.postMessage(message,transfer);
+        }
+      };
+    });
+    await page.goto("/app/workflow?wrinkleDebug=1");
+    await expect(page.locator(".mobile-upload-action")).toBeEnabled();
+    await uploadGeneratedPhoto(page,"single","#fileInput");
+    await page.getByRole("button",{name:"皱纹检测",exact:true}).click();
+    await expect(page.locator("#wrinkleDetectBtn")).toBeEnabled({timeout:45000});
+    await page.locator("#wrinkleDetectBtn").click();
+    await expect(page.locator("#wrinkleStatus")).toHaveText("皱纹检测完成",{timeout:45000});
+    const guidance=page.locator("#wrinkleAutoRefineBtn");
+    await expect(guidance).toBeEnabled();
+    await page.getByRole("button",{name:"皮纹线调整",exact:true}).click();
+    await page.locator("#refine2dBtn").click();
+    const point=await page.locator("#workflowPhotoVectors").evaluate(svg=>{
+      const box=document.querySelector("#canvas")!.getBoundingClientRect();
+      for(const path of svg.querySelectorAll("path")) {
+        if(path.getTotalLength()<20) continue;
+        const p=path.getPointAtLength(path.getTotalLength()/2), matrix=path.getScreenCTM();
+        if(!matrix) continue;
+        const q=new DOMPoint(p.x,p.y).matrixTransform(matrix);
+        if(q.x>90 && q.x<box.right-30 && q.y>box.top+20 && q.y<box.top+box.height*0.45) return {x:q.x,y:q.y};
+      }
+      throw new Error("No visible curve for real drag");
+    });
+    await page.mouse.move(point.x,point.y);await page.mouse.down();
+    await page.mouse.move(point.x+9,point.y+5,{steps:5});await page.mouse.up();
+    await expect(page.locator("#refineUndoBtn")).toBeEnabled();
+    await expect(guidance).toBeDisabled();
+    await page.getByRole("button",{name:"皱纹检测",exact:true}).click();
+    await expect(page.locator("#wrinkleSummary")).toBeVisible();
+    await expect(page.locator("#wrinkleSummary")).toContainText("已有手动微调");
+    await expect(page.locator("#wrinkleRestoreBtn")).toBeEnabled();
+    await page.getByRole("button",{name:"皮纹线调整",exact:true}).click();
+    await page.locator("#refineResetBtn").click();
+    await expect(guidance).toBeEnabled();
+    await page.locator("#refineUndoBtn").click();
+    await expect(guidance).toBeDisabled(); // Undoing restore reinstates the doctor's edits.
+    await page.locator("#refineUndoBtn").click();
+    await expect(guidance).toBeEnabled(); // Undoing the drag returns to the clean baseline.
+    await page.getByRole("button",{name:"皱纹检测",exact:true}).click();
+    await guidance.click();
+    await expect.poll(()=>page.evaluate(()=>Reflect.get(window,"guidanceRequests"))).toBe(1);
+    await expect(page.locator("#wrinkleStatus")).toContainText("已应用皱纹引导",{timeout:45000});
+    await page.screenshot({path:test.info().outputPath("phone-wrinkle-guidance-applied.png")});
+  });
+
 });

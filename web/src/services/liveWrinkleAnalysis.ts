@@ -523,7 +523,7 @@ export function updateWrinkleUi(): void {
   const frameReady = isWrinkleFrameReady();
   const imageMode = isStaticWrinkleSource();
   const detectionReady = imageMode && state.status === "detected"
-    && Boolean(state.detectionId && state.refinementContext);
+    && Boolean(state.detectionId && state.refinementContext && state.standardLines?.length);
   const busy = state.status === "loading" || state.status === "detecting" || state.status === "refining";
   const processingLocation = wrinkleV10ProcessingLocationLabel(
     state.provider,
@@ -564,8 +564,16 @@ export function updateWrinkleUi(): void {
   } else if (state.status === "evidence") {
     setWrinkleSummary(`已绘制 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域）；${state.error || "自动微调未通过安全门禁"}，标准皮纹线保持不变。可更换照片重新检测。`, true);
   } else if (state.status === "detected") {
-    setWrinkleSummary(`YOLO 已检测 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域）；` +
-      "额头、眉间或鼻背证据可用时，可点击按钮微调对应皮纹线。", false);
+    if (!detectionReady) {
+      els.wrinkleStatus.textContent = "皱纹检测完成 · 暂无可用引导证据";
+      setWrinkleSummary("检测到的皱纹可显示，但缺少可用于皮纹线引导的额头、眉间或鼻背证据。可更换更清晰的正面照片重新检测。", true);
+    } else if (hasManualRefineChanges()) {
+      els.wrinkleStatus.textContent = "皱纹检测完成 · 已保留手动修改";
+      setWrinkleSummary("已有手动微调，暂不自动覆盖。若要使用皱纹引导，请先点击下方「恢复标准皮纹线」；这会清除手动修改，保留本次皱纹检测结果。", true);
+    } else {
+      setWrinkleSummary(`YOLO 已检测 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域）；` +
+        "可点击「皱纹引导自动微调」调整对应皮纹线。", false);
+    }
   } else if (state.status === "ready" || state.status === "applied") {
     const evidenceVersion = state.evidenceSource === "yolo-live"
       ? "YOLO-only 额头/眉间/鼻背引导"
