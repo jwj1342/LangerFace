@@ -26,7 +26,7 @@ test.describe("phone workflow layout", () => {
       const button = layers.getByRole("button", { name, exact: true });
       await expect(button).toHaveAttribute("aria-pressed", "true");
       const selected = await button.evaluate(el => getComputedStyle(el).color);
-      expect(await button.evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+      expect(await button.evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(64, 64, 64, 0.3)");
       await button.click();
       await expect(button).toHaveAttribute("aria-pressed", "false");
       await expect.poll(() => button.evaluate(el => getComputedStyle(el).color)).not.toBe(selected);
