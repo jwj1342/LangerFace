@@ -3849,3 +3849,89 @@ body:has(.dark-workbench-page) {
     box-shadow: none;
   }
 }
+
+/* Tablet: one scrollable column of existing controls beside a stable canvas. */
+.workflow-device-selector {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-bottom: 12px;
+}
+.workflow-device-selector select { min-height: 44px; min-width: 0; }
+.workflow-workbench.app[data-workflow-layout="tablet"] {
+  grid-template-columns: clamp(280px, 34vw, 360px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  max-width: 100vw;
+  overflow: hidden;
+}
+.workflow-workbench[data-workflow-layout="tablet"] > .workflow-mobile-operation-pane {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  background: var(--side);
+  border-right: 1px solid var(--clinical-dark-border);
+}
+.workflow-workbench[data-workflow-layout="tablet"] > .workflow-mobile-operation-pane > .sidebar {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  padding: 16px;
+}
+.workflow-workbench[data-workflow-layout="tablet"] > .workflow-mobile-operation-pane > .workflow-incision-rail {
+  border-top: 1px solid var(--clinical-dark-border);
+}
+.workflow-workbench[data-workflow-layout="tablet"] .workflow-live-rail > .brand .eyebrow,
+.workflow-workbench[data-workflow-layout="tablet"] .workflow-live-rail > a[href="/app"],
+.workflow-workbench[data-workflow-layout="tablet"] .workflow-incision-rail > .brand > .brand-top { display: none; }
+.workflow-workbench[data-workflow-layout="tablet"] > .stage {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  position: relative;
+}
+.workflow-workbench[data-workflow-layout="tablet"] .stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 0;
+  padding: 8px;
+}
+.workflow-workbench[data-workflow-layout="tablet"] .workflow-stage-actions,
+.workflow-workbench[data-workflow-layout="tablet"] .workflow-canvas-tools {
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.workflow-workbench[data-workflow-layout="tablet"] .stage-body { padding: 8px; gap: 8px; min-height: 0; }
+.workflow-workbench[data-workflow-layout="tablet"] .main-wrap { min-height: 0; }
+.workflow-workbench[data-workflow-layout="tablet"] .zoom-strip { max-height: 130px; }
+/* A manually selected tablet layout also remains usable in split-screen. */
+@media (max-width: 600px) {
+  .workflow-workbench.app[data-workflow-layout="tablet"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 48dvh) minmax(0, 1fr);
+  }
+  .workflow-workbench[data-workflow-layout="tablet"] > .stage { grid-column: 1; grid-row: 1; }
+  .workflow-workbench[data-workflow-layout="tablet"] > .workflow-mobile-operation-pane { grid-column: 1; grid-row: 2; }
+}

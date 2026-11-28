@@ -2,52 +2,70 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
-
 const requireWeb = createRequire(new URL("../web/package.json", import.meta.url));
 const ts = requireWeb("typescript");
 const source = readFileSync(new URL("../web/src/services/workflowViewport.ts", import.meta.url), "utf8");
 const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-for (const test of [
-  { width: 360, points: 5, coarse: true, hover: true, expected: true },
-  { width: 360, points: 5, coarse: false, hover: true, expected: true },
-  { width: 560, points: 0, coarse: true, hover: false, expected: true },
-  { width: 561, points: 5, coarse: true, hover: false, expected: false },
-  { width: 1920, points: 5, coarse: true, hover: true, expected: false },
-  { width: 360, points: 0, coarse: false, hover: true, expected: false },
-]) {
-  const listeners = new Map<string, () => void>();
-  const queries = new Set<string>();
+function fixture(width: number, points: number, coarse: boolean, saved: string | null = null, blocked = false) {
+  const listeners = new Map<string, (event?: unknown) => void>();
   const exports: Record<string, (...args: any[]) => any> = {};
-  const api = {
-    exports,
-    navigator: { maxTouchPoints: test.points },
-    window: {
-      // Existence of this API alone must not activate the touch layout.
-      ontouchstart: null,
-      matchMedia(query: string) {
-        queries.add(query);
-        return {
-          matches: query === "(max-width: 560px)" ? test.width <= 560 : test.coarse,
-          addEventListener: (_: string, callback: () => void) => listeners.set(query, callback),
-          removeEventListener: () => listeners.delete(query),
-        };
-      },
-      addEventListener: (name: string, callback: () => void) => listeners.set(name, callback),
-      removeEventListener: (name: string) => listeners.delete(name),
-    },
-  };
-  runInNewContext(code, api);
-  assert.equal(exports.narrowTouchWorkflowViewportActive(), test.expected, JSON.stringify(test));
-  assert.equal([...queries].some((query) => query.includes("hover")), false, "hover must not veto real touch capability");
-  let changes = 0;
-  const cleanup = exports.subscribeWorkflowViewport(() => changes++);
-  assert.equal(listeners.size, 3);
-  for (const notify of listeners.values()) notify();
-  assert.equal(changes, 3, "width, pointer capability and resize can refresh layout");
-  cleanup();
-  assert.equal(listeners.size, 0, "all viewport subscriptions are released");
+  const state = { width, saved };
+  runInNewContext(code, { exports, navigator: { maxTouchPoints: points }, Event: class { type: string; constructor(type: string) { this.type = type; } }, window: {
+    localStorage: { getItem: () => { if (blocked) throw Error("blocked"); return state.saved; }, setItem: (_: string, value: string) => { if (blocked) throw Error("blocked"); state.saved = value; } },
+    matchMedia: (query: string) => ({
+      get matches() { return query === "(max-width: 560px)" ? state.width <= 560 : query === "(any-pointer: coarse)" ? coarse : state.width >= 561 && state.width <= 1400; },
+      addEventListener: (_: string, callback: () => void) => listeners.set(query, callback),
+      removeEventListener: () => listeners.delete(query),
+    }),
+    addEventListener: (name: string, callback: () => void) => listeners.set(name, callback),
+    removeEventListener: (name: string) => listeners.delete(name),
+    dispatchEvent: (event: { type: string }) => listeners.get(event.type)?.(event),
+  } });
+  return { exports, state, listeners };
 }
-const exports: Record<string, () => boolean> = {};
+for (const [width, points, coarse, expected] of [
+  [360, 5, true, "mobile"], [560, 0, true, "mobile"], [561, 5, true, "tablet"],
+  [768, 5, true, "tablet"], [1024, 5, false, "tablet"], [1366, 5, true, "tablet"],
+  [1400, 1, true, "tablet"], [1401, 5, true, "desktop"], [1920, 5, true, "desktop"],
+  [360, 0, false, "desktop"], [1024, 0, false, "desktop"],
+] as const) {
+  const { exports } = fixture(width, points, coarse);
+  assert.equal(exports.workflowLayoutMode(), expected);
+  assert.equal(exports.narrowTouchWorkflowViewportActive(), expected === "mobile");
+  assert.equal(exports.tabletWorkflowViewportActive(), expected === "tablet");
+}
+for (const blocked of [false, true]) {
+  const { exports, state, listeners } = fixture(1024, 5, true, null, blocked);
+  let calls = 0;
+  const cleanup = exports.subscribeWorkflowViewport(() => calls++);
+  assert.equal(listeners.size, 6);
+  exports.setWorkflowLayoutPreference("desktop");
+  assert.equal(exports.workflowLayoutMode(), "desktop");
+  assert.equal(calls, 1);
+  state.width = 390;
+  assert.equal(exports.workflowLayoutMode(), "desktop", "manual choice survives resize");
+  exports.setWorkflowLayoutPreference("tablet");
+  assert.equal(exports.workflowLayoutMode(), "tablet");
+  exports.setWorkflowLayoutPreference("auto");
+  assert.equal(exports.workflowLayoutMode(), "mobile");
+  state.width = 820;
+  listeners.get("resize")?.();
+  assert.equal(exports.workflowLayoutMode(), "tablet", "automatic mode follows rotation");
+  cleanup();
+  assert.equal(listeners.size, 0);
+}
+assert.equal(fixture(1024, 5, true, "desktop").exports.workflowLayoutMode(), "desktop", "saved preference survives reload");
+assert.equal(fixture(390, 5, true, "invalid").exports.workflowLayoutMode(), "mobile");
+const sync = fixture(1024, 5, true);
+sync.exports.subscribeWorkflowViewport(() => {});
+sync.exports.setWorkflowLayoutPreference("desktop");
+sync.state.saved = "tablet";
+sync.listeners.get("storage")?.({ key: "unrelated" });
+assert.equal(sync.exports.workflowLayoutMode(), "desktop");
+sync.listeners.get("storage")?.({ key: "langerface.workflow-layout" });
+assert.equal(sync.exports.workflowLayoutMode(), "tablet", "another tab can update the preference");
+const exports: Record<string, () => unknown> = {};
 runInNewContext(code, { exports });
-assert.equal(exports.narrowTouchWorkflowViewportActive(), false, "non-browser capability query is safe");
-console.log("PASS workflow viewport: 6 capability cases, subscriptions and non-browser query");
+assert.equal(exports.workflowLayoutMode(), "desktop");
+console.log("PASS workflow viewport: automatic device layouts, overrides, persistence, rotation, storage failure and cleanup");
+

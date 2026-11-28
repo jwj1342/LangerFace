@@ -6,16 +6,20 @@ import { WorkflowCanvasOverlay, WorkflowCanvasTools } from "../components/Workfl
 import { WorkflowStageStatus } from "../components/WorkflowStageStatus";
 import { workflowPhotoCameraEnabled } from "../services/workflowPhotoCamera";
 import { WorkflowMobileSection } from "../components/WorkflowMobilePanels";
+import { WorkflowDeviceSelector } from "../components/WorkflowDeviceSelector";
 
 export function WorkflowWorkbench() {
   return (
     <WorkflowLayout
       liveRail={(
+        <>
+        <WorkflowDeviceSelector />
         <LiveControlRail
           showIncisionEntry={false}
           showStatusOverview={false}
           requireCameraPhoto={workflowPhotoCameraEnabled}
         />
+        </>
       )}
       mobileOperations={<MobileWorkflowControls />}
       stage={(

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 
 import { WorkbenchFrame } from "./WorkbenchLayout";
-import { narrowTouchWorkflowViewportActive, subscribeWorkflowViewport } from "../services/workflowViewport";
+import { narrowTouchWorkflowViewportActive, tabletWorkflowViewportActive, subscribeWorkflowViewport } from "../services/workflowViewport";
 import { useIncisionStore } from "../stores/incisionStore";
 import { WorkflowMobilePanelContext, type WorkflowMobilePanel } from "./WorkflowMobilePanels";
 
@@ -16,6 +16,7 @@ interface WorkflowLayoutProps {
 
 export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail }: WorkflowLayoutProps) {
   const [mobileViewport, setMobileViewport] = useState(narrowTouchWorkflowViewportActive);
+  const [tabletViewport, setTabletViewport] = useState(tabletWorkflowViewportActive);
   const markerActive = useIncisionStore(state => Boolean(state.snapshot?.workflowTools?.controlledMarkerMode));
   const markerSlotRef = useRef<HTMLDivElement>(null);
   const [markerSlot] = useState(() => document.createElement("div"));
@@ -43,7 +44,10 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
   });
 
   useEffect(() => {
-    const syncViewport = () => setMobileViewport(narrowTouchWorkflowViewportActive());
+    const syncViewport = () => {
+      setMobileViewport(narrowTouchWorkflowViewportActive());
+      setTabletViewport(tabletWorkflowViewportActive());
+    };
     syncViewport();
     return subscribeWorkflowViewport(syncViewport);
   }, []);
@@ -64,12 +68,15 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
     if (mobileViewport) {
       if (rails.live.parentElement !== pane) pane.append(rails.live);
       incisionSlotRef.current?.append(rails.incision);
+    } else if (tabletViewport) {
+      if (rails.live.parentElement !== pane) pane.append(rails.live);
+      if (rails.incision.parentElement !== pane) pane.append(rails.incision);
     } else {
       if (rails.live.parentElement !== root) root.insertBefore(rails.live, stageNode);
       if (rails.incision.parentElement !== root) root.append(rails.incision);
     }
     if (preserveFocus && focused !== document.activeElement) focused.focus({ preventScroll: true });
-  }, [mobileViewport, rails]);
+  }, [mobileViewport, tabletViewport, rails]);
 
   useLayoutEffect(() => {
     const pane = paneRef.current;
@@ -87,9 +94,9 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
 
   return (
     <WorkflowMobilePanelContext.Provider value={{ mobile: mobileViewport, selected, select, slots, markerActive, markerSlot }}>
-    <WorkbenchFrame workspace="workflow" data-workflow-mobile={String(mobileViewport)} data-mobile-marker-active={String(mobileViewport && markerActive)} data-mobile-panel={mobileViewport ? selected || "closed" : undefined}>
+    <WorkbenchFrame workspace="workflow" data-workflow-layout={mobileViewport ? "mobile" : tabletViewport ? "tablet" : "desktop"} data-workflow-mobile={String(mobileViewport)} data-mobile-marker-active={String(mobileViewport && markerActive)} data-mobile-panel={mobileViewport ? selected || "closed" : undefined}>
       {stage}
-      <div ref={paneRef} className="workflow-mobile-operation-pane" aria-label="移动端操作台">
+      <div ref={paneRef} className="workflow-mobile-operation-pane" aria-label={tabletViewport ? "平板操作台" : "移动端操作台"}>
         <div className="workflow-mobile-recovery-slot" />
         <section className="workflow-mobile-sheet" hidden={!mobileViewport || !selected || markerActive} aria-label={selected === "texture" ? "皮肤纹理" : selected === "incision" ? "切口设计" : "更多"}>
           <header className="workflow-mobile-sheet-heading">

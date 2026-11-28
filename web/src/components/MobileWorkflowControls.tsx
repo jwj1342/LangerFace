@@ -20,6 +20,7 @@ import { FieldValue, Label } from "./ui/label";
 import { Select } from "./ui/select";
 import { RangeInput } from "./ui/slider";
 import { WorkflowMobileSection, useWorkflowMobilePanels, type WorkflowMobilePanel } from "./WorkflowMobilePanels";
+import { WorkflowDeviceSelector } from "./WorkflowDeviceSelector";
 
 type WrinkleDisplayMode = "rstl" | "wrinkles" | "both";
 
@@ -79,6 +80,7 @@ export function MobileWorkflowControls() {
         <WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile layers={["incision"]} />
       </WorkflowMobileSection>
       <WorkflowMobileSection panel="more">
+        <WorkflowDeviceSelector />
         <div className="mobile-source-grid">
           <Button variant="workbench" type="button" disabled={!running} onClick={() => liveCommands.source("pause_toggle")}>
             {paused ? <Play size={15} /> : <Pause size={15} />} {paused ? "继续" : "暂停"}

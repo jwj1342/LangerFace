@@ -548,7 +548,7 @@ const loadLayout = (source: string, phone: boolean, shared?: unknown) => {
       ),
     };
     if (name === "../services/workflowViewport") return {
-      narrowTouchWorkflowViewportActive: () => phone, subscribeWorkflowViewport: () => () => {},
+      narrowTouchWorkflowViewportActive: () => phone, tabletWorkflowViewportActive: () => false, subscribeWorkflowViewport: () => () => {},
     };
     if (name === "../lib/cn") return { cn: (...values: unknown[]) => twMerge(clsx(values)) };
     if (name === "./WorkbenchLayout") return shared;
@@ -586,7 +586,7 @@ for (const phone of [false, true]) {
     const { WorkflowLayout } = loadLayout(layout, phone, layoutExports) as Record<string, typeof react.Component>;
     const actual = h(WorkflowLayout, { stage: stageFixture, liveRail: liveFixture, incisionRail: incisionFixture, mobileOperations: operations });
     const expected = h("div", { className: "app clinical-compat-workbench workflow-workbench",
-      "data-workflow-mobile": String(phone), "data-mobile-marker-active": "false", "data-mobile-panel": phone ? "closed" : undefined }, stageFixture,
+      "data-workflow-layout": phone ? "mobile" : "desktop", "data-workflow-mobile": String(phone), "data-mobile-marker-active": "false", "data-mobile-panel": phone ? "closed" : undefined }, stageFixture,
         h("div", { className: "workflow-mobile-operation-pane", "aria-label": "移动端操作台" },
           h("div", { className: "workflow-mobile-recovery-slot" }),
           h("section", { className: "workflow-mobile-sheet", hidden: true, "aria-label": "更多" },
