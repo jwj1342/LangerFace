@@ -55,9 +55,13 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
   await page.evaluate(() => { Reflect.set(window, "watchCameraReview", true); Reflect.set(window, "lostReviews", []); });
   await page.getByRole("button", { name: "收起操作面板" }).click();
   await page.getByRole("button", { name: "照片视频导出" }).click();
-  const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "导出图片", exact: true }).click();
+  const saveDialog = page.getByRole("dialog", {name:"保存导出文件"});
+  await expect(saveDialog).toBeVisible();
+  const download = page.waitForEvent("download");
+  await saveDialog.getByRole("link", {name:"浏览器下载"}).click();
   expect((await download).suggestedFilename()).toMatch(/\.png$/);
+  await saveDialog.getByRole("button", {name:"关闭",exact:true}).click();
   await expect(page.locator("#saveReviewBtn")).toHaveText("已确认");
   expect(await page.evaluate(() => Reflect.get(window, "lostReviews"))).toEqual([]);
   // Hide other line layers so actual green incision pixels can be attributed to the approved candidate.
