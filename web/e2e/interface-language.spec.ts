@@ -57,6 +57,8 @@ test.describe('phone language switch', () => {
     });
     const english=page.getByRole('button',{name:'English',exact:true});
     await english.click();
+    expect(await english.evaluate(el => ({border:getComputedStyle(el).borderWidth,background:getComputedStyle(el).backgroundColor,font:getComputedStyle(el).fontWeight})))
+      .toEqual({border:'0px',background:'rgba(0, 0, 0, 0)',font:'800'});
     await expect(page.getByRole('button',{name:'Export photo or video'})).toHaveText('Export');
     for (const width of [320,393,560,820,1440,393]) {
       await page.setViewportSize({width,height:width>560?1000:852});

@@ -647,8 +647,8 @@ assert.match(styles, /\.workflow-canvas-tools\s*{[^}]*grid-template-rows:\s*40px
   "phone workflow reserves the second tool row so entering controlled marking preserves image height");
 assert.match(canvasTools, /data-marker-mode={String\(markerMode\)}[\s\S]*?data-marker-busy={String\(markerBusy\)}/,
   "phone tool layout exposes marker state without changing command semantics");
-assert.match(liveWrinklePanel, /className="hidden"[\s\S]*?id="wrinkleSummary"/,
-  "verbose wrinkle-stage details remain hidden at every viewport size");
+assert.match(liveWrinklePanel, /className="hint hidden"[^>]*id="wrinkleSummary"[^>]*role="status"/,
+  "wrinkle guidance feedback starts hidden and is accessible when the controller shows a reason");
 assert.match(liveWrinklePanel, /<ButtonRow className="live-wrinkle-actions">/,
   "the two wrinkle actions share the full card width evenly");
 assert.ok(styles.includes(".btn-row.live-wrinkle-actions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}"),
@@ -928,6 +928,8 @@ assert.match(controller, /incisionPhotoStatusPresentation\(/,
 assert.match(incisionRail, /<TumorInputPanel\s+showDepthControl={false}\s+continuousFreehand\s+simplifiedWorkflow\s*\/>/,
   "workflow hides the non-operative depth control and explicitly enables continuous freehand drawing");
 assert.match(tumorInputPanel, /showDepthControl\s*=\s*true/, "the standalone incision page retains its legacy depth-control default");
+assert.match(tumorInputPanel, /id="workflowActionStatus"[\s\S]*?snapshot\?\.stageStatus/,
+  "the merged workflow exposes controller feedback below the recalculation action");
 assert.match(tumorInputPanel, /visible={!cutaneous\s*&&\s*showDepthControl}/, "depth data remains mounted behind an explicit presentation boundary");
 assert.match(controller, /controlledMarkerScale\?\.sourceRevision === frame\.revision/, "workflow caches one marker scale per photo revision");
 assert.match(controller, /state\.controlledMarkerScale = null;[\s\S]*?state\.photoFrameRevision = frame\.revision/, "a new photo revision invalidates the cached marker scale");
