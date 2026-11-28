@@ -3029,6 +3029,8 @@ function cancelFreehandStrokeForTouchGesture(state: WorkflowIncisionState) {
 
 function markerBusyToolbarPointer(state: WorkflowIncisionState, event: Event): boolean {
   const target = event.target;
+  // Stage controls must never place a lesion or repair stroke on the photo.
+  if (target instanceof Element && target.closest(".mobile-workflow-export, .mobile-workflow-mirror")) return true;
   return state.markerBusy
     && target instanceof Element
     && Boolean(target.closest(".workflow-canvas-tools"));

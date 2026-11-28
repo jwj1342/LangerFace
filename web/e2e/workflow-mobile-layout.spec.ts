@@ -111,6 +111,10 @@ test.describe("phone workflow layout", () => {
     await expect(tools.locator(".workflow-marker-toggle")).toHaveText("退出标记");
     const confirm = tools.getByRole("button", { name: "识别已放置圆圈内的肿物" });
     await expect(confirm).toBeDisabled();
+    await page.getByRole("button", { name: "照片视频导出" }).tap();
+    await expect(page.getByRole("group", { name: "导出选项" })).toBeVisible();
+    await expect(confirm).toBeDisabled();
+    await page.getByRole("button", { name: "照片视频导出" }).tap();
     expect(await canvas.boundingBox()).toEqual(before);
     // This is the exact lower-photo touch that the former sheet intercepted.
     expect(await canvas.evaluate(el => {
