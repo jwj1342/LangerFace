@@ -63,7 +63,7 @@ test("phone review fixes stay visible, independent, and desktop-isolated", async
   await expect(page.locator(".workflow-mobile-quality-slot")).toHaveCount(0);
   await expect(page.locator("#qualityBar")).toHaveCount(1);
 
-  await page.getByRole("button", { name: "皮肤纹理", exact: true }).click();
+  await page.getByRole("button", { name: "皮纹线调整", exact: true }).click();
   const mobileOperationPane = page.locator(".workflow-mobile-sheet-scroll");
   await expect(mobileOperationPane).toBeVisible();
   await expect(page.locator(".workflow-mobile-scroll-zone")).toHaveCount(0);
@@ -87,7 +87,7 @@ test("phone review fixes stay visible, independent, and desktop-isolated", async
 
   const rstl = page.getByRole("button", { name: "皮纹线", exact: true });
   const wrinkles = page.getByRole("button", { name: "皱纹", exact: true });
-  const incision = page.getByRole("button", { name: "切口线", exact: true });
+  const incision = page.getByRole("button", { name: "切口", exact: true });
   for (const toggle of [rstl, wrinkles]) {
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await toggle.click();
@@ -98,7 +98,7 @@ test("phone review fixes stay visible, independent, and desktop-isolated", async
   await incision.click();
   await expect(incision).toHaveAttribute("aria-pressed", "false");
   await incision.click();
-  await page.getByRole("button", { name: "皮肤纹理", exact: true }).click();
+  await page.getByRole("button", { name: "皮纹线调整", exact: true }).click();
   for (const toggle of [rstl, wrinkles]) {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await toggle.click();

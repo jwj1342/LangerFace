@@ -3888,27 +3888,27 @@ body:has(.dark-workbench-page) {
 .workflow-mobile-section-title { display: none; }
 @media (max-width: 560px) {
   .workflow-workbench.app[data-workflow-mobile="true"] {
-    --workflow-phone-dock-height: calc(150px + env(safe-area-inset-bottom, 0px));
+    --workflow-phone-dock-height: calc(126px + env(safe-area-inset-bottom, 0px));
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-dock {
-    grid-template-rows: 36px 40px 66px; gap: 4px; padding-inline: 10px;
+    grid-template-rows: 28px 32px 58px; gap: 4px; padding-inline: 10px;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-dock > .mobile-layer-grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-layer-grid .btn {
-    min-height: 34px; height: 34px; border: 1px solid #536577; border-radius: 8px;
-    color: #cbd5e1; background: #151e29; padding: 4px; box-shadow: none;
+    min-height: 28px; height: 28px; border: 1px solid #536577; border-radius: 6px;
+    color: #cbd5e1; background: #151e29; padding: 2px 4px; font-size: 11px; box-shadow: none;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-layer-grid .btn[aria-pressed="true"] {
-    color: #ecfeff; background: #0e6375; border: 2px solid #40d6ed; font-weight: 700;
+    color: #ecfeff; background: #0e6375; border: 1px solid #40d6ed; font-weight: 600;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-tabs {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-tabs button {
-    min-height: 36px; padding: 5px 2px; border: 1px solid #62758b; border-radius: 8px;
-    color: #e2e8f0; background: #202c3a; font-size: 12px;
+    min-height: 28px; height: 28px; padding: 2px; border: 1px solid #62758b; border-radius: 6px;
+    color: #e2e8f0; background: #202c3a; font-size: 11px;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-tabs button[aria-expanded="true"] {
     background: #234a78; border-color: #75b5ff; color: #eff6ff; box-shadow: none;
@@ -3917,10 +3917,10 @@ body:has(.dark-workbench-page) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-camera-actions > .btn {
-    height: 66px; min-height: 0; gap: 2px; padding: 0; line-height: 16px;
+    height: 58px; min-height: 0; gap: 2px; padding: 0; line-height: 16px;
   }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-action-ring {
-    display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px;
+    display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
     aspect-ratio: 1; box-sizing: border-box; border: 1px solid #7890aa; border-radius: 50%;
     background: #243344; color: #eef7ff;
   }
@@ -3928,7 +3928,7 @@ body:has(.dark-workbench-page) {
     border: 2px solid #67e8f9; background: #0e6375;
   }
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet:not([hidden]) {
-    height: auto; max-height: min(240px, 34dvh); background: rgb(15 20 27 / 94%);
+    height: auto; max-height: min(240px, 34dvh); background: rgb(15 20 27 / 50%);
     padding: 0 10px 6px;
   }
   .workflow-workbench[data-workflow-mobile="true"][data-mobile-panel] .workflow-mobile-sheet:not([hidden]) {
@@ -3986,4 +3986,15 @@ body:has(.dark-workbench-page) {
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .workflow-canvas-tools[data-marker-busy="true"] .workflow-mobile-marker-confirm { grid-area: 2 / 1; }
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .workflow-canvas-tools[data-marker-busy="true"] .workflow-marker-scan { grid-area: 2 / 2 / 3 / 4; }
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .workflow-marker-cancel { grid-area: 3 / 1 / auto / -1; }
+}
+
+@media (max-width: 560px) {
+  .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .btn,
+  .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .workflow-canvas-tools > button {
+    min-height: 32px; padding: 3px 6px; font-size: 11px;
+  }
+  .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .workflow-canvas-tools,
+  .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet .workflow-canvas-tools[data-marker-mode="true"] {
+    min-height: 32px; grid-auto-rows: minmax(32px, auto);
+  }
 }

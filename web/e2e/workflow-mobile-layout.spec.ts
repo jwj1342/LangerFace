@@ -20,7 +20,7 @@ test.describe("phone workflow layout", () => {
       const selected = await button.evaluate(el => getComputedStyle(el).backgroundColor);
       await button.click();
       await expect(button).toHaveAttribute("aria-pressed", "false");
-      expect(await button.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(selected);
+      await expect.poll(() => button.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(selected);
       await button.click();
     }
     for (const [name, id] of [["皮纹线调整", "refine2dBtn"], ["皱纹检测", "wrinkleDetectBtn"], ["切口设计", "tumorKind"]]) {
@@ -34,6 +34,7 @@ test.describe("phone workflow layout", () => {
       const sheet = await page.locator(".workflow-mobile-sheet").boundingBox();
       expect(stage!.y + stage!.height).toBeLessThanOrEqual(sheet!.y + 1);
       expect(sheet!.height).toBeLessThanOrEqual(211);
+      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(15, 20, 27, 0.5)");
       await button.click();
       await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
     }
