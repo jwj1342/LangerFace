@@ -55,6 +55,14 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
   await page.locator("#saveReviewBtn").click();
   await expect(page.locator("#saveReviewBtn")).toHaveText("已确认");
   await page.evaluate(() => { Reflect.set(window, "watchCameraReview", true); Reflect.set(window, "lostReviews", []); });
+  const confirmedPath = await page.locator("[data-workflow-candidate]").getAttribute("d");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(page.locator("#saveReviewBtn")).toHaveText("Confirmed");
+  await expect(page.locator("#reviewerName")).toHaveValue("测试医生");
+  expect(await page.locator("[data-workflow-candidate]").getAttribute("d")).toBe(confirmedPath);
+  expect(await page.evaluate(() => Reflect.get(window, "lostReviews"))).toEqual([]);
+  await page.getByRole("button", { name: "中文", exact: true }).click();
+  await expect(page.locator("#saveReviewBtn")).toHaveText("已确认");
   await page.getByRole("button", { name: "收起操作面板" }).click();
   await page.getByRole("button", { name: "照片视频导出" }).click();
   await page.getByRole("button", { name: "导出图片", exact: true }).click();
