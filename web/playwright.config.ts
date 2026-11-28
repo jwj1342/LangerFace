@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: "./e2e",
   grepInvert: /@source-contract/,
   testIgnore: [
+    "**/workflow-camera-review.spec.ts", // Run with the deployed photo-camera build flag.
     "**/controlled-marker-color-difference-real-sample.spec.ts",
     "**/controlled-marker-image10.spec.ts",
     "**/controlled-marker-image13.spec.ts",

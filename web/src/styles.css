@@ -3871,7 +3871,7 @@ body:has(.dark-workbench-page) {
   flex-wrap: wrap;
 }
 .workflow-workbench[data-workflow-layout="tablet"] .stage-body { padding: 8px; gap: 8px; min-height: 0; }
-.workflow-workbench[data-workflow-layout="tablet"] .main-wrap { min-height: 0; }
+.workflow-workbench[data-workflow-layout="tablet"] .main-wrap { flex: 1 1 0; min-height: 0; }
 .workflow-workbench[data-workflow-layout="tablet"] .zoom-strip { max-height: 130px; }
 /* Keep narrow tablet and split-screen windows usable. */
 @media (max-width: 600px) {

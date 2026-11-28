@@ -47,7 +47,7 @@ export const EXPECTED = [
   {"file":"web/e2e/mobile-workflow-ui.spec.ts","full_title_parts":["phone review fixes stay visible, independent, and desktop-isolated"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/surgery-contrast.spec.ts","full_title_parts":["contrast helper composites ancestor backgrounds and reads placeholder color"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/surgery-contrast.spec.ts","full_title_parts":["surgery buttons remain readable across loading, hover, pressed, and selected states"],"project":"chromium","suite":"production"},
-  {"file":"web/e2e/workflow-camera-review.spec.ts","full_title_parts":["reviewed incision survives camera flips, mirroring, failed switch and returning to the same photo"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-camera-review.spec.ts","full_title_parts":["reviewed incision survives camera flips, mirroring, failed switch and returning to the same photo"],"project":"chromium","suite":"photo-camera"},
   {"file":"web/e2e/workflow-entry.spec.ts","full_title_parts":["site root opens the workflow and the launcher retains all three tools"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-header-grid.spec.ts","full_title_parts":["phone workflow header uses a valid single-column grid"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","compact tools remain independent and bound across panels and device layouts"],"project":"chromium","suite":"production"},
@@ -700,6 +700,8 @@ export async function main(args = process.argv.slice(2)) {
     const selections = [
       { name: "production", config: "playwright.config.ts",
         expected: EXPECTED.filter(row => row.suite === "production"), extra: [] },
+      { name: "photo-camera", config: "playwright.photo-camera.config.ts",
+        expected: EXPECTED.filter(row => row.suite === "photo-camera"), extra: [] },
       ...SOURCE.map((row, index) => ({
         name: `source-${index + 1}`, config: "playwright.source-contract.config.ts", expected: [row],
         extra: ["--grep", `${row.full_title_parts.at(-1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s+@source-contract)?$`],
@@ -723,11 +725,11 @@ export async function main(args = process.argv.slice(2)) {
         assertIdentity(captureMarkerIdentity(undefined), expectedIdentity);
         const result = await run(selection.name, [playwright, "test", "--config", selection.config,
           ...selection.extra, "--workers=1", "--retries=0",
-          "--output", join(folder, selection.name)], selection.name === "production" ? 900_000 : 180_000, true);
+          "--output", join(folder, selection.name)], selection.name === "production" ? 900_000 : selection.name === "photo-camera" ? 300_000 : 180_000, true);
         assert.equal(result.code, 0, `${selection.name} failed`);
         const report = result.report();
         assertResults(report, selection.expected);
-        if (selection.name === "production") {
+        if (selection.name === "production" || selection.name === "photo-camera") {
           assertIdentity(JSON.parse(readFileSync(join(WEB, "dist/marker-runtime-identity.json"))), expectedIdentity);
         }
         state[selection.name] = { stats: report.stats, inventory: reportRows(report).map(key) };

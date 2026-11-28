@@ -12,7 +12,7 @@
       "可恢复"
     ],
     "status": "candidate",
-    "sourceDigest": "3722acb5aca618e123c8d17522731fcffb3dc44f3d616227c9ce3d3eec46c29c",
+    "sourceDigest": "b6e1b924da288357cfc925b27d8e197a9b3002934e1c114bf781f9d8f9b8f91f",
     "algorithmDigest": "a0c304232c9a9bf9c679f89cdce6e1fa8e829a6cd94ce066e4690d78c7d4b1dc",
     "changeSlug": "public-static-refinement-runtime-recovery",
     "previous": {
@@ -306,32 +306,34 @@
   },
   "archive": {
     "status": "verified",
-    "sourceDigest": "3722acb5aca618e123c8d17522731fcffb3dc44f3d616227c9ce3d3eec46c29c",
-    "manifestPath": "local_outputs/recovery-packages/ui-bilingual-20261129/manifest.json",
-    "manifestSha256": "6accb26f2d15beabd92e7a962756b0d0892958ad6b05e29c2532d1b3f1c84004",
-    "scopeConfigSha256": "b6344b374d9e16f3003eb333c20bddd9f204893d43862081d91605f32b9399ed",
-    "verifiedAt": "2026-11-28T17:25:47.542328+00:00",
+    "sourceDigest": "b6e1b924da288357cfc925b27d8e197a9b3002934e1c114bf781f9d8f9b8f91f",
+    "manifestPath": "local_outputs/recovery-packages/ui-bilingual-final-20261129/manifest.json",
+    "manifestSha256": "5ea8330fe3640b24757178bf234e41605504b9aa883a5b8c63ac66aa37e5ec64",
+    "scopeConfigSha256": "7f42b89650fb60ef5ac930daf9024c4fd7e122f7c03b4cb4fc77e9fec527f5fb",
+    "verifiedAt": "2026-11-28T18:03:20.110838+00:00",
     "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
-    "note": "297 source copies verified byte-for-byte against the recorded checkout; media/models are fingerprint-only."
+    "note": "299 source copies verified byte-for-byte; full independent recovery, media/models fingerprinted only."
   },
   "scopeBoundaryReview": {
     "status": "confirmed",
-    "manifestSha256": "6accb26f2d15beabd92e7a962756b0d0892958ad6b05e29c2532d1b3f1c84004",
-    "confirmedAt": "2026-11-28T17:25:47.542328+00:00",
+    "manifestSha256": "5ea8330fe3640b24757178bf234e41605504b9aa883a5b8c63ac66aa37e5ec64",
+    "confirmedAt": "2026-11-28T18:03:20.110838+00:00",
     "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
-    "operatorStatement": "将最新的项目更新到GitHub，推送pr；最新推送到hf",
+    "operatorStatement": "User explicitly requested publishing the latest project to GitHub via PR and to HF.",
     "confirmationKind": "explicit_latest_workflow_publication_request",
     "scope": "Accumulated desktop/phone/tablet UI, bilingual presentation, camera review retention, guidance state and pending Worker fallback fixes. No detector/model/atlas changes."
   },
   "operatorEvaluation": {
     "status": "pending",
-    "sourceDigest": "3722acb5aca618e123c8d17522731fcffb3dc44f3d616227c9ce3d3eec46c29c",
-    "evidence": "docs/quality/UI_SYNC_2026-11-29.md"
+    "sourceDigest": "b6e1b924da288357cfc925b27d8e197a9b3002934e1c114bf781f9d8f9b8f91f",
+    "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
+    "note": "Only a tablet canvas flex constraint changed after the prior actual acceptance; that acceptance remains bound to its original source."
   },
   "editorSaveConfirmation": {
     "status": "pending",
-    "sourceDigest": "3722acb5aca618e123c8d17522731fcffb3dc44f3d616227c9ce3d3eec46c29c",
-    "evidence": "docs/quality/UI_SYNC_2026-11-29.md"
+    "sourceDigest": "b6e1b924da288357cfc925b27d8e197a9b3002934e1c114bf781f9d8f9b8f91f",
+    "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
+    "note": "Only a tablet canvas flex constraint changed after the prior actual acceptance; that acceptance remains bound to its original source."
   },
   "history": [
     {
@@ -5180,6 +5182,42 @@
       "status": "pending",
       "sourceDigest": "9837ab5fefb7f1b5cd01a29dca2c509af89ed170281e402e41eb43df9255899a",
       "evidence": "docs/quality/UI_SYNC_2026-11-28.md"
+    }
+  },
+  "uiBilingualAcceptedBeforeTabletConstraint20261129": {
+    "archive": {
+      "status": "verified",
+      "sourceDigest": "3722acb5aca618e123c8d17522731fcffb3dc44f3d616227c9ce3d3eec46c29c",
+      "manifestPath": "local_outputs/recovery-packages/ui-bilingual-20261129/manifest.json",
+      "manifestSha256": "6accb26f2d15beabd92e7a962756b0d0892958ad6b05e29c2532d1b3f1c84004",
+      "scopeConfigSha256": "b6344b374d9e16f3003eb333c20bddd9f204893d43862081d91605f32b9399ed",
+      "verifiedAt": "2026-11-28T17:25:47.542328+00:00",
+      "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
+      "note": "297 source copies verified byte-for-byte against the recorded checkout; media/models are fingerprint-only."
+    },
+    "operatorEvaluation": {
+      "status": "accepted",
+      "sourceDigest": "3722acb5aca618e123c8d17522731fcffb3dc44f3d616227c9ce3d3eec46c29c",
+      "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
+      "evaluatedAt": "2026-11-28T17:39:09.282458+00:00",
+      "operatorStatement": "已查看并接受，文件均已保存",
+      "scope": "Published bilingual workflow UI and the current local integration; not clinical validation"
+    },
+    "editorSaveConfirmation": {
+      "status": "confirmed",
+      "sourceDigest": "3722acb5aca618e123c8d17522731fcffb3dc44f3d616227c9ce3d3eec46c29c",
+      "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
+      "confirmedAt": "2026-11-28T17:39:09.282458+00:00",
+      "operatorStatement": "已查看并接受，文件均已保存"
+    },
+    "scopeBoundaryReview": {
+      "status": "confirmed",
+      "manifestSha256": "6accb26f2d15beabd92e7a962756b0d0892958ad6b05e29c2532d1b3f1c84004",
+      "confirmedAt": "2026-11-28T17:25:47.542328+00:00",
+      "evidence": "docs/quality/UI_SYNC_2026-11-29.md",
+      "operatorStatement": "将最新的项目更新到GitHub，推送pr；最新推送到hf",
+      "confirmationKind": "explicit_latest_workflow_publication_request",
+      "scope": "Accumulated desktop/phone/tablet UI, bilingual presentation, camera review retention, guidance state and pending Worker fallback fixes. No detector/model/atlas changes."
     }
   }
 }

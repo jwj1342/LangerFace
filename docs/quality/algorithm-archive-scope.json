@@ -115,7 +115,9 @@
     "web/playwright.config.ts",
     "web/playwright.source-contract.config.ts",
     "docs/onboarding/INTERFACE_LANGUAGE.md",
-    "docs/quality/UI_SYNC_2026-11-29.md"
+    "docs/quality/UI_SYNC_2026-11-29.md",
+    "web/playwright.photo-camera.config.ts",
+    "tools/test_camera.ts"
   ],
   "excludedTeamAlgorithms": [
     "standard-rstl-generation",

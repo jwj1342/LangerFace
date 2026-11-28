@@ -97,12 +97,16 @@ async function preparePr226PhotoCandidate(page: Page) {
   const markerButton = page.getByTitle("点击照片中的受控黑色标记并识别边界");
   await markerButton.click();
   await expect(markerButton).toHaveAttribute("aria-pressed", "true");
-  await canvas.click({ position: point });
-  await expect(page.locator("#workflowStageStatus")).toContainText("候选已生成并等待审阅", { timeout: 45_000 });
-  if (await page.locator('[data-workflow-mobile="true"]').count() > 0) {
-    await markerButton.click();
+  const mobile = await page.locator('[data-workflow-mobile="true"]').count() > 0;
+  if (mobile) await page.getByRole("button", { name: "收起操作面板" }).click();
+  if (mobile) await canvas.tap({ position: point });
+  else await canvas.click({ position: point });
+  if (mobile) {
     await page.getByRole("button", { name: "切口设计", exact: true }).click();
+    await page.getByRole("button", { name: "识别已放置圆圈内的肿物" }).click();
   }
+  await expect(page.locator("#workflowStageStatus")).toContainText("候选已生成并等待审阅", { timeout: 45_000 });
+  if (mobile) await markerButton.click();
 }
 
 async function prepareControlledMarkerCandidateAt(
