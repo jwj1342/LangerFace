@@ -65,7 +65,7 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
   await expect(page.locator("#saveReviewBtn")).toHaveText("已确认");
   expect(await page.evaluate(() => Reflect.get(window, "lostReviews"))).toEqual([]);
   // Hide other line layers so actual green incision pixels can be attributed to the approved candidate.
-  const layers = page.locator(".mobile-workflow-dock > .mobile-layer-grid");
+  const layers = page.locator(".mobile-canvas-layer-controls .mobile-layer-grid");
   await layers.getByRole("button", { name: "皮纹线", exact: true }).click();
   await layers.getByRole("button", { name: "皱纹", exact: true }).click();
   await nextCamera(page);

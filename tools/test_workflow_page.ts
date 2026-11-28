@@ -1087,8 +1087,8 @@ assert.match(liveWrinklePanel, /WorkflowLayerVisibilityButtons/,
   "the desktop wrinkle panel mounts the same shared layer switches as the phone dock");
 assert.match(mobileControls, /function WorkflowLayerVisibilityButtons[\s\S]*?>皮纹线<[\s\S]*?>皱纹<[\s\S]*?>\{mobile \? "切口" : "切口线"\}</,
   "the shared switch group exposes independent RSTL, wrinkle, and incision visibility controls");
-assert.match(mobileControls, /WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile/,
-  "the phone dock explicitly preserves the established mobile layer-button presentation");
+assert.match(canvasTools, /WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile/,
+  "the canvas overlay hosts the independent mobile layer switches");
 assert.match(mobileControls, /mobile \? "mobile-layer-toggle" : "workflow-layer-toggle"/,
   "shared layer behavior keeps phone and desktop visual classes separate");
 assert.match(styles, /\.workflow-workbench:where\(\[data-workflow-mobile="true"\]\) \.mobile-layer-toggle\[aria-pressed="true"\]\s*\{[^}]*color:\s*#e0f2fe;[^}]*background:\s*rgb\(8 145 178 \/ 18%\);[^}]*border-color:\s*#67e8f9;/s,

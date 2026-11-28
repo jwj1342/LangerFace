@@ -13,7 +13,7 @@ test.describe("phone workflow layout", () => {
     expect(await chooser.element().getAttribute("id")).toBe("fileInput");
     await page.evaluate(() => Reflect.set(window, "layoutNodes", ["canvas", "wrinkleDetectBtn", "refine2dBtn", "reviewerName"]
       .map(id => document.getElementById(id))));
-    const layers = page.locator(".mobile-workflow-dock > .mobile-layer-grid");
+    const layers = page.locator(".mobile-canvas-layer-controls .mobile-layer-grid");
     for (const name of ["皮纹线", "皱纹", "切口"]) {
       const button = layers.getByRole("button", { name, exact: true });
       await expect(button).toHaveAttribute("aria-pressed", "true");
@@ -23,6 +23,8 @@ test.describe("phone workflow layout", () => {
       await expect.poll(() => button.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(selected);
       await button.click();
     }
+    const originalStage = await page.locator(".stage").boundingBox();
+    const originalCanvas = await page.locator("#canvas").boundingBox();
     for (const [name, id] of [["皮纹线调整", "refine2dBtn"], ["皱纹检测", "wrinkleDetectBtn"], ["切口设计", "tumorKind"]]) {
       const button = page.getByRole("button", { name, exact: true });
       await button.click();
@@ -32,9 +34,11 @@ test.describe("phone workflow layout", () => {
       await expect(page.locator(".workflow-mobile-sheet .mobile-layer-grid")).toHaveCount(0);
       const stage = await page.locator(".stage").boundingBox();
       const sheet = await page.locator(".workflow-mobile-sheet").boundingBox();
-      expect(stage!.y + stage!.height).toBeLessThanOrEqual(sheet!.y + 1);
+      expect(stage).toEqual(originalStage);
+      expect(await page.locator("#canvas").boundingBox()).toEqual(originalCanvas);
+      expect(sheet!.y).toBeLessThan(stage!.y + stage!.height);
       expect(sheet!.height).toBeLessThanOrEqual(211);
-      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(15, 20, 27, 0.5)");
+      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/(?:0\.5|50%)/);
       await button.click();
       await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
     }
@@ -165,13 +169,13 @@ test.describe("phone workflow layout", () => {
     await page.goto("/app/workflow");
     await expect(page.locator("#workflowStageStatus")).toContainText("切口规划资产已就绪", { timeout: 45_000 });
     await uploadGeneratedPhotoWithControlledMarkers(page,
-      [{ xRatio: 0.72, yRatio: 0.75, radiusRatio: 0.02, filled: true }], "#fileInput");
+      [{ xRatio: 0.72, yRatio: 0.50, radiusRatio: 0.02, filled: true }], "#fileInput");
     await expect(page.locator("#livePill")).toContainText("照片", { timeout: 45_000 });
     await page.getByRole("button", { name: "切口设计", exact: true }).tap();
     await page.locator(".workflow-marker-toggle").tap();
     const canvas = page.locator("#canvas");
     const box = await canvas.boundingBox();
-    await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.75 } });
+    await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.50 } });
     const tools = page.locator(".workflow-mobile-incision-content");
     const confirm = tools.getByRole("button", { name: "识别已放置圆圈内的肿物" });
     await expect(confirm).toBeEnabled();

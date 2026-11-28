@@ -68,7 +68,6 @@ export function MobileWorkflowControls() {
   return (
     <>
       <section className="mobile-workflow-dock" aria-label="移动端常用操作">
-        <WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile />
         <nav className="mobile-workflow-tabs" aria-label="工具分组">
           <button type="button" aria-expanded={panels?.selected === "refine"} onClick={() => togglePanel("refine")}>皮纹线调整</button>
           <button type="button" aria-expanded={panels?.selected === "texture"} onClick={() => togglePanel("texture")}>皱纹检测</button>

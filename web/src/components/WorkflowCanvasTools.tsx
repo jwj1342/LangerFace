@@ -1,4 +1,4 @@
-import { MobileWorkflowExport, MobileWorkflowMirror } from "./MobileWorkflowControls";
+import { MobileWorkflowExport, MobileWorkflowMirror, WorkflowLayerVisibilityButtons } from "./MobileWorkflowControls";
 import { CircleStop, PencilLine, ScanSearch } from "lucide-react";
 
 import { useWorkflowIncisionToolCommands } from "../hooks/useControllerCommands";
@@ -173,8 +173,9 @@ export function WorkflowCanvasOverlay() {
         <CanvasLegendItem swatchClassName="incision-center">切口中心</CanvasLegendItem>
         <CanvasLegendItem swatchClassName="lesion-center">病灶中心</CanvasLegendItem>
         <CanvasLegendItem swatchClassName="ring">肿物范围</CanvasLegendItem>
-        <MobileWorkflowExport />
       </Legend>
+      <div className="mobile-canvas-layer-controls"><WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile /></div>
+      <MobileWorkflowExport />
       <MobileWorkflowMirror />
     </>
   );
