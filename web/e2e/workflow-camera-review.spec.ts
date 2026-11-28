@@ -33,6 +33,7 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
     window.addEventListener("langerface:live-state", event => Reflect.set(window, "cameraLiveState", (event as CustomEvent).detail));
   });
   await page.goto("/app/workflow");
+  await expect(page.locator(".mobile-upload-action")).toBeEnabled();
   await uploadGeneratedPhotoWithControlledMarkers(page, [{ xRatio: 0.72, yRatio: 0.75, radiusRatio: 0.02, filled: true }], "#fileInput");
   await expect.poll(() => page.evaluate(() => Reflect.get(window, "cameraReviewState")?.workflowTools?.photoReady), { timeout: 45000 }).toBe(true);
   await page.getByRole("button", { name: "切口设计", exact: true }).click();

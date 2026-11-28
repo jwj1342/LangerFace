@@ -695,7 +695,7 @@ assert.match(workflowDraftSession, /globalThis\.sessionStorage/,
   "workflow recovery stays within the current browser-tab session");
 assert.doesNotMatch(workflowDraftSession, /indexedDB|localStorage/,
   "workflow recovery cannot grow into a persistent browser case database");
-assert.match(workbench, /workflowActions={<WorkflowMobileSection panel="incision" canvasTools><WorkflowCanvasTools\s*\/><\/WorkflowMobileSection>}/,
+assert.match(workbench, /workflowActions={<WorkflowMobileSection panel="incision"><WorkflowCanvasTools\s*\/><\/WorkflowMobileSection>}/,
   "workflow retains the desktop stage tools and places those same controls in the phone incision panel");
 assert.match(workbench, /workflowOverlay={<WorkflowCanvasOverlay\s*\/>}/, "workflow keeps only the incision drawing layer over the shared canvas");
 assert.match(workbench, /workflowStatus={<WorkflowStageStatus\s*\/>}/, "workflow places incision status in the shared stage header");

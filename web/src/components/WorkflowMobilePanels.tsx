@@ -25,17 +25,16 @@ export function WorkflowMobileDisclosure({ title, children }: { title: string; c
 }
 
 /** Move a stable portal host, keeping the original controls and bindings alive. */
-export function WorkflowMobileSection({ panel, children, canvasTools = false }: { panel: WorkflowMobilePanel; children: ReactNode; canvasTools?: boolean }) {
+export function WorkflowMobileSection({ panel, children }: { panel: WorkflowMobilePanel; children: ReactNode }) {
   const layout = useWorkflowMobilePanels();
   if (!layout) return children;
-  return <PlacedSection panel={panel} layout={layout} canvasTools={canvasTools}>{children}</PlacedSection>;
+  return <PlacedSection panel={panel} layout={layout}>{children}</PlacedSection>;
 }
 
-function PlacedSection({ panel, children, layout, canvasTools }: {
+function PlacedSection({ panel, children, layout }: {
   panel: WorkflowMobilePanel;
   children: ReactNode;
   layout: WorkflowMobilePanelLayout;
-  canvasTools: boolean;
 }) {
   const anchor = useRef<HTMLDivElement>(null);
   const [host] = useState(() => {
