@@ -68,4 +68,3 @@ const exports: Record<string, () => unknown> = {};
 runInNewContext(code, { exports });
 assert.equal(exports.workflowLayoutMode(), "desktop");
 console.log("PASS workflow viewport: automatic device layouts, overrides, persistence, rotation, storage failure and cleanup");
-
