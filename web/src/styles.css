@@ -3898,6 +3898,8 @@ body:has(.dark-workbench-page) {
 .language-switch button { border: 0; padding: 4px 6px; min-height: 24px; color: inherit; background: transparent; font: inherit; cursor: pointer; box-shadow: none; }
 .language-switch button[aria-pressed="true"] { color: #70b3ff; background: transparent; font-weight: 800; }
 .language-switch button:focus-visible { outline: 2px solid #9fc9ff; outline-offset: 2px; }
+html[lang="en"] .quality-top:has(#reviewState) { flex-wrap: wrap; gap: 6px; }
+html[lang="en"] #reviewState { white-space: normal; max-width: 100%; overflow-wrap: anywhere; min-width: 0; }
 body:has(.language-switch) .react-shell-header { padding-right: 100px; }
 @media (max-width: 560px) {
   body:has(.workflow-workbench[data-workflow-mobile="true"]) .language-switch { right: 68px; z-index: 10; }
