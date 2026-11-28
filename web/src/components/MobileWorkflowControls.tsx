@@ -219,7 +219,6 @@ export function MobileCandidateAdjustPanel() {
       <header>
         <div>
           <span>候选微调</span>
-          <small>绕切口中心调整 · 仅调整梭形草案</small>
         </div>
       </header>
       <div className="mobile-adjust-field">
@@ -255,7 +254,6 @@ export function MobileCandidateAdjustPanel() {
           }}
           onChange={(event) => setScalePct(event.currentTarget.value)}
         />
-        <small>0% 为基础梭形；长度和宽度围绕中心等比放大，不替代以毫米记录的医学安全切缘。</small>
       </div>
       <div className="mobile-adjust-field">
         <Label htmlFor="mobileFusiformAngle">切口方向 <FieldValue>{Number(angleDeg) > 0 ? "+" : ""}{angleDeg}°</FieldValue></Label>
@@ -290,7 +288,6 @@ export function MobileCandidateAdjustPanel() {
           }}
           onChange={(event) => setAngleDeg(event.currentTarget.value)}
         />
-        <small>拖动滑杆，以切口中心为轴心旋转；保持 3:1 并重新包住肿物，人工方向优先。</small>
       </div>
     </section>
   );
