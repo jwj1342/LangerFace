@@ -3595,7 +3595,7 @@ function applyTumorCommand(state: WorkflowIncisionState, event: Event) {
       if (state.boundaryActive) {
         state.selectionMode = false;
         state.markerMode = false;
-        setStatus(state, "自由轮廓手绘已开启：按住鼠标左键沿肿物边界描画，并让线条首尾相接。", "normal");
+        setStatus(state, "手动描绘边界已开启：按住鼠标左键沿肿物边界描画，并让线条首尾相接。", "normal");
       }
       break;
     case "toggle_boundary":

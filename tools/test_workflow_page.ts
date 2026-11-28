@@ -1089,7 +1089,7 @@ assert.match(tumorInputPanel, /workflow-tumor-transfer-actions[\s\S]*?id="export
   "tumor import and export share one presentation-only mobile visibility hook");
 assert.match(tumorInputPanel, /className="workflow-recalculate-action"[\s\S]*?id="runWorkflowBtn"/,
   "candidate recalculation has a presentation-only mobile visibility hook");
-assert.match(tumorInputPanel, /自由轮廓手绘/,
+assert.match(tumorInputPanel, /手动描绘边界/,
   "the merged panel names the continuous interaction as freehand drawing rather than discrete points");
 assert.doesNotMatch(incisionRail, /IncisionStatePanel/,
   "workflow removes the duplicate incision state card while the standalone incision page keeps it");
