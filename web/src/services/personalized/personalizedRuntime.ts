@@ -1,3 +1,4 @@
+import { t as translate } from "../../i18n/language.ts";
 /**
  * 表情 atlas 微调 Demo — 浏览器引导采集 UI / 会话
  *
@@ -637,20 +638,20 @@ function drawLegend(
   cctx.lineWidth = 3;
   cctx.beginPath(); cctx.moveTo(x, y - 3); cctx.lineTo(x + 14, y - 3); cctx.stroke();
   cctx.fillStyle = "#fce7f3";
-  cctx.fillText(`洋红：V9 个性化皮纹线（${lineCount} 条）`, x + 20, y);
+  cctx.fillText(translate(`洋红：V9 个性化皮纹线（${lineCount} 条）`), x + 20, y);
   cctx.strokeStyle = "rgba(150,160,175,0.85)";
   cctx.beginPath(); cctx.moveTo(x, y + 15); cctx.lineTo(x + 14, y + 15); cctx.stroke();
   cctx.fillStyle = "#cbd5e1";
-  cctx.fillText(`灰线：初始 atlas（${lineCount} 条）`, x + 20, y + 18);
+  cctx.fillText(translate(`灰线：初始 atlas（${lineCount} 条）`), x + 20, y + 18);
   cctx.strokeStyle = "rgba(67,217,255,0.92)";
   cctx.beginPath(); cctx.moveTo(x, y + 33); cctx.lineTo(x + 14, y + 33); cctx.stroke();
   cctx.fillStyle = "#b8efff";
-  cctx.fillText("青色：法向位移箭头", x + 20, y + 36);
+  cctx.fillText(translate("青色：法向位移箭头"), x + 20, y + 36);
   if (hasWrinkles) {
     cctx.fillStyle = "rgba(53,233,155,0.92)";
     cctx.fillRect(x, y + 48, 14, 4);
     cctx.fillStyle = "#bdf8dc";
-    cctx.fillText("绿色：多表情皱纹严格并集", x + 20, y + 54);
+    cctx.fillText(translate("绿色：多表情皱纹严格并集"), x + 20, y + 54);
   }
 }
 
@@ -990,13 +991,13 @@ function releaseMediaUrls(): void {
 // 人脸视频调试录制默认关闭；勾选后仍需一次显式同意，明确用途、留存位置和生命周期。
 function consentToDebugRecording(): boolean {
   if (!els.recordDebugMedia?.checked) return false;
-  const agreed = typeof confirm !== "function" || confirm(
+  const agreed = typeof confirm !== "function" || confirm(translate(
     "将录制静息及每个表情每轮的人脸视频与同步关键点。\n\n"
     + "用途：仅用于本机算法调试。\n"
     + "留存：只在当前标签页内存中，不写入本地存储；服务器模式下仅 YOLO 所需图像会发送给服务器推理。\n"
     + "生命周期：刷新、关闭页面、重新开始采集或点「丢弃调试录制」即清除。\n\n"
     + "确认开启人脸视频录制？",
-  );
+  ));
   if (!agreed) {
     els.recordDebugMedia.checked = false;
     return false;
@@ -1467,8 +1468,8 @@ function renderFinalExports(): void {
     sx.setLineDash([]);
     sx.fillStyle = "#e5e7eb";
     sx.font = "13px sans-serif";
-    sx.fillText(`初始 atlas（${seeds.length} 条）`, 8, SIZE + 18);
-    sx.fillText(`最终中性模板（${curves.length} 条）`, SIZE + 20, SIZE + 18);
+    sx.fillText(translate(`初始 atlas（${seeds.length} 条）`), 8, SIZE + 18);
+    sx.fillText(translate(`最终中性模板（${curves.length} 条）`), SIZE + 20, SIZE + 18);
     links.push(`<a href="${sideC.toDataURL("image/png")}" download="side_by_side.png">下载并排对比</a>`);
   } catch (_) {}
 
@@ -3159,6 +3160,9 @@ export function mountPersonalizedWorkbench() {
   els.debug?.addEventListener("click", downloadDebugPayload, options);
   els.discardDebugMedia?.addEventListener("click", discardDebugRecording, options);
   window.addEventListener("pagehide", releaseMediaUrls, options);
+  window.addEventListener("langerface:language-change", () => {
+    if (sess?.v6Result && !processing) renderFinalExports();
+  }, options);
   els.wrinkleMaskDownload?.addEventListener("click", () => downloadCanvas(els.wrinkleMaskCanvas, "wrinkle_mask_strict_union"), options);
   els.wrinkleSemanticDownload?.addEventListener("click", () => downloadCanvas(els.wrinkleSemanticCanvas, "wrinkle_mask_semantic_front"), options);
   els.wrinkleAlignmentDownload?.addEventListener("click", () => downloadCanvas(els.wrinkleAlignmentCanvas, "wrinkle_alignment_audit"), options);

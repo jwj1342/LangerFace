@@ -169,12 +169,14 @@ export function WorkflowCanvasOverlay() {
           <text data-workflow-marker-scan-label textAnchor="middle">扫描 20 mm</text>
         </g>
       </svg>
+      <div className="workflow-top-left">
       <Legend variant="canvas" aria-label="切口标注图例">
         <CanvasLegendItem swatchClassName="incision-center">切口中心</CanvasLegendItem>
         <CanvasLegendItem swatchClassName="lesion-center">病灶中心</CanvasLegendItem>
         <CanvasLegendItem swatchClassName="ring">肿物范围</CanvasLegendItem>
       </Legend>
       <div className="mobile-canvas-layer-controls"><WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile /></div>
+      </div>
       <MobileWorkflowExport />
       <MobileWorkflowMirror />
     </>

@@ -1,3 +1,4 @@
+import { sourceText } from "../i18n/language.ts";
 import { INCISION_SNAPSHOT_SCHEMA_VERSION } from "../lib/controllerSnapshotSchemas";
 import type { RstlSourceContract } from "./rstlSourceContract";
 
@@ -257,7 +258,7 @@ export interface IncisionSavedCandidateRecordLike {
 }
 
 export function incisionTextOf(el?: IncisionTextLike | null, fallback = "") {
-  return el?.textContent || fallback;
+  return sourceText(el) || fallback;
 }
 
 export function incisionTitleOf(el?: IncisionTextLike | null) {

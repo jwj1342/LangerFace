@@ -1,3 +1,4 @@
+import { t as translate } from "../i18n/language.ts";
 import {
   captureImageViewState,
   clearCanvasDisplayFit,
@@ -343,7 +344,7 @@ export function showCameraPlaceholder(message = ""): void {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `${Math.max(18, Math.round(width / 46))}px system-ui, sans-serif`;
-  ctx.fillText(message, width / 2, height / 2);
+  ctx.fillText(translate(message), width / 2, height / 2);
   ctx.restore();
 }
 

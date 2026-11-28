@@ -1,3 +1,4 @@
+import { sourceText } from "../i18n/language.ts";
 // Live workbench runtime: wires DOM events and model bootstrap under the React route adapter.
 import { bindDom, clearDomBinding, els } from "./liveDom.ts";
 import { fitCanvasDisplayToStage, observeCanvasStageResize, panImageViewBy, transformImageViewGesture, zoomImageViewAt, zoomImageViewByFactorAt } from "./liveCanvasFit.ts";
@@ -244,7 +245,7 @@ function visibleRecordingCanvases(): RecordingExtraCanvas[] {
     renderState.zoomCards.forEach((zc: LiveZoomCard) => {
       if (!zc?.canvas || !zc.canvas.width || !zc.canvas.height) return;
       if (zc.card?.offsetParent === null) return;
-      const label = zc.card?.querySelector(".tag")?.textContent || "细节放大窗";
+      const label = sourceText(zc.card?.querySelector(".tag")) || "细节放大窗";
       extras.push({ label, canvas: zc.canvas });
     });
   }

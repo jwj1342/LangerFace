@@ -1,3 +1,4 @@
+import { sourceText } from "../i18n/language";
 import { useEffect, useState } from "react";
 import { useIncisionStore } from "../stores/incisionStore";
 import { isDeveloperMode } from "../services/developerMode";
@@ -43,7 +44,7 @@ export function WorkflowStageStatus() {
       return;
     }
     const update = () => {
-      const message = messageElement.textContent?.trim() || "";
+      const message = sourceText(messageElement).trim() || "";
       // Compact chrome keeps this node hidden; its class controls message expiry.
       setUploadFeedback(!messageElement.classList.contains("hidden") && UPLOAD_ERROR_MESSAGES.has(message)
         ? message : null);
