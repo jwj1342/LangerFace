@@ -3932,7 +3932,7 @@ body:has(.dark-workbench-page) {
   }
   .workflow-workbench[data-workflow-mobile="true"][data-mobile-panel] .workflow-mobile-sheet:not([hidden]) {
     position: absolute; top: auto; bottom: calc(100% + var(--phone-photo-bottom-gap, 0px)); height: auto; max-height: min(210px, 32dvh, var(--phone-photo-panel-height, 210px));
-    padding: 0 10px 6px; box-sizing: border-box; background: transparent; box-shadow: none;
+    padding: 0 10px 6px; box-sizing: border-box; background: rgb(64 64 64 / 30%); box-shadow: none;
     left: var(--phone-photo-left, 0px); right: var(--phone-photo-right, 0px);
     color: var(--clinical-text-primary); border-color: var(--clinical-dark-border-strong); border-radius: 8px 8px 0 0;
     backdrop-filter: none; font-size: 12px;
@@ -4014,7 +4014,7 @@ body:has(.dark-workbench-page) {
   #canvas-file-save p { font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
 }
 
-/* Photo overlays have no filled backing, including selected/disabled controls. */
+/* Controls stay transparent over the lightly tinted photo tool panel. */
 @media (max-width: 560px) {
   .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet,
   .workflow-workbench[data-workflow-mobile="true"] .canvas-legend,

@@ -45,7 +45,9 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
     return page.locator(".main-wrap").evaluate((el, b) => el.clientHeight >= b!.height - 1, box);
   }).toBe(true);
   const box = await canvas.boundingBox();
+  await page.getByRole("button", {name:"收起操作面板"}).click();
   await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.75 } });
+  await page.getByRole("button", {name:"切口设计",exact:true}).click();
   await page.getByRole("button", { name: "识别已放置圆圈内的肿物" }).click();
   await expect(page.locator("[data-workflow-candidate]")).toHaveAttribute("d", /^M /, { timeout: 45000 });
   await page.locator(".workflow-marker-toggle").click();

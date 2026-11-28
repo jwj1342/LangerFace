@@ -47,7 +47,7 @@ test.describe("phone workflow layout", () => {
       expect(await page.locator("#canvas").boundingBox()).toEqual(originalCanvas);
       expect(sheet!.y).toBeLessThan(stage!.y + stage!.height);
       expect(sheet!.height).toBeLessThanOrEqual(211);
-      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+      expect(await page.locator(".workflow-mobile-sheet").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgba(64, 64, 64, 0.3)");
       await button.click();
       await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
     }
