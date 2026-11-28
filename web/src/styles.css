@@ -4005,3 +4005,10 @@ body:has(.dark-workbench-page) {
     border: 1px solid var(--clinical-dark-border-strong); font-size: 10px; font-weight: 500;
   }
 }
+
+@media (max-width: 560px) and (pointer: coarse) {
+  #canvas-file-save { font-size: 12px; line-height: 1.45; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  #canvas-file-save h2 { font-size: 14px; line-height: 1.4; font-weight: 600; }
+  #canvas-file-save :is(button, a) { font-size: 12px; line-height: 1.4; }
+  #canvas-file-save p { font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+}

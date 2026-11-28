@@ -14,6 +14,14 @@ test.describe("phone workflow layout", () => {
     await page.evaluate(() => Reflect.set(window, "layoutNodes", ["canvas", "wrinkleDetectBtn", "refine2dBtn", "reviewerName"]
       .map(id => document.getElementById(id))));
     const layers = page.locator(".mobile-canvas-layer-controls .mobile-layer-grid");
+    const legend = await page.locator(".canvas-legend").boundingBox();
+    const layerBox = await layers.boundingBox();
+    expect(legend!.x).toBeLessThan(12);
+    expect(layerBox!.x).toBeLessThan(12);
+    expect(layerBox!.y).toBeGreaterThanOrEqual(legend!.y + legend!.height);
+    const selectedStyle = await layers.locator("button").first().evaluate(el => {
+      const style = getComputedStyle(el); return {color:style.color,background:style.backgroundColor,border:style.borderColor};
+    });
     for (const name of ["皮纹线", "皱纹", "切口"]) {
       const button = layers.getByRole("button", { name, exact: true });
       await expect(button).toHaveAttribute("aria-pressed", "true");
@@ -52,6 +60,7 @@ test.describe("phone workflow layout", () => {
     await page.getByRole("button", { name: "收起操作面板" }).click();
     await page.getByRole("button", { name: "照片视频导出" }).click();
     await expect(page.getByRole("group", { name: "导出选项" })).toBeVisible();
+    expect(await page.locator(".mobile-export-options .btn").first().evaluate(el => getComputedStyle(el).fontSize)).toBe("11px");
     await expect(page.getByRole("button", { name: "导出图片", exact: true })).toBeDisabled();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("group", { name: "导出选项" })).toHaveCount(0);
@@ -73,9 +82,21 @@ test.describe("phone workflow layout", () => {
         await expect(page.locator(".mobile-workflow-dock")).toHaveCount(0);
         await expect(page.locator(".workflow-live-rail #wrinkleDetectBtn")).toBeVisible();
         await expect(page.locator(".stage-top .workflow-marker-toggle")).toBeVisible();
+        expect(await page.locator(".desktop-layer-controls .workflow-layer-toggle").first().evaluate(el => {
+          const style=getComputedStyle(el);return {color:style.color,background:style.backgroundColor,border:style.borderColor};
+        })).toEqual(selectedStyle);
       }
     }
     await uploadGeneratedPhoto(page, "single", "#fileInput");
+    await expect(page.locator("#refine2dBtn")).toBeEnabled({ timeout: 45000 });
+    const photoBox = await page.locator("#canvas").boundingBox();
+    const photoTransform = await page.locator("#canvas").evaluate(el => getComputedStyle(el).transform);
+    for (const name of ["皮纹线调整", "皱纹检测", "切口设计"]) {
+      await page.getByRole("button", { name, exact:true }).click();
+      expect(await page.locator("#canvas").boundingBox()).toEqual(photoBox);
+      expect(await page.locator("#canvas").evaluate(el => getComputedStyle(el).transform)).toEqual(photoTransform);
+      await page.getByRole("button", {name:"收起操作面板"}).click();
+    }
     await page.getByRole("button", { name: "皮纹线调整", exact: true }).click();
     await expect(page.locator("#refine2dBtn")).toBeEnabled({ timeout: 45000 });
     await page.locator("#refine2dBtn").click();
