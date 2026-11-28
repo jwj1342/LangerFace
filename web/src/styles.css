@@ -3851,15 +3851,6 @@ body:has(.dark-workbench-page) {
 }
 
 /* Tablet: one scrollable column of existing controls beside a stable canvas. */
-.workflow-device-selector {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding-bottom: 12px;
-}
-.workflow-device-selector select { min-height: 44px; min-width: 0; }
 .workflow-workbench.app[data-workflow-layout="tablet"] {
   grid-template-columns: clamp(280px, 34vw, 360px) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -3926,7 +3917,7 @@ body:has(.dark-workbench-page) {
 .workflow-workbench[data-workflow-layout="tablet"] .stage-body { padding: 8px; gap: 8px; min-height: 0; }
 .workflow-workbench[data-workflow-layout="tablet"] .main-wrap { min-height: 0; }
 .workflow-workbench[data-workflow-layout="tablet"] .zoom-strip { max-height: 130px; }
-/* A manually selected tablet layout also remains usable in split-screen. */
+/* Keep narrow tablet and split-screen windows usable. */
 @media (max-width: 600px) {
   .workflow-workbench.app[data-workflow-layout="tablet"] {
     grid-template-columns: minmax(0, 1fr);

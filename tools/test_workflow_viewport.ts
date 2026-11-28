@@ -34,37 +34,23 @@ for (const [width, points, coarse, expected] of [
   assert.equal(exports.narrowTouchWorkflowViewportActive(), expected === "mobile");
   assert.equal(exports.tabletWorkflowViewportActive(), expected === "tablet");
 }
-for (const blocked of [false, true]) {
-  const { exports, state, listeners } = fixture(1024, 5, true, null, blocked);
-  let calls = 0;
-  const cleanup = exports.subscribeWorkflowViewport(() => calls++);
-  assert.equal(listeners.size, 6);
-  exports.setWorkflowLayoutPreference("desktop");
-  assert.equal(exports.workflowLayoutMode(), "desktop");
-  assert.equal(calls, 1);
-  state.width = 390;
-  assert.equal(exports.workflowLayoutMode(), "desktop", "manual choice survives resize");
-  exports.setWorkflowLayoutPreference("tablet");
-  assert.equal(exports.workflowLayoutMode(), "tablet");
-  exports.setWorkflowLayoutPreference("auto");
-  assert.equal(exports.workflowLayoutMode(), "mobile");
-  state.width = 820;
+const { exports: api, state, listeners } = fixture(1024, 5, true, "desktop");
+assert.equal(api.workflowLayoutMode(), "tablet", "obsolete saved choices cannot override detection");
+let changes = 0;
+const cleanup = api.subscribeWorkflowViewport(() => changes++);
+assert.equal(listeners.size, 4);
+for (const [width, expected] of [[390, "mobile"], [1180, "tablet"], [1920, "desktop"], [820, "tablet"]] as const) {
+  state.width = width;
   listeners.get("resize")?.();
-  assert.equal(exports.workflowLayoutMode(), "tablet", "automatic mode follows rotation");
-  cleanup();
-  assert.equal(listeners.size, 0);
+  assert.equal(api.workflowLayoutMode(), expected, "automatic layout follows viewport changes");
 }
-assert.equal(fixture(1024, 5, true, "desktop").exports.workflowLayoutMode(), "desktop", "saved preference survives reload");
-assert.equal(fixture(390, 5, true, "invalid").exports.workflowLayoutMode(), "mobile");
-const sync = fixture(1024, 5, true);
-sync.exports.subscribeWorkflowViewport(() => {});
-sync.exports.setWorkflowLayoutPreference("desktop");
-sync.state.saved = "tablet";
-sync.listeners.get("storage")?.({ key: "unrelated" });
-assert.equal(sync.exports.workflowLayoutMode(), "desktop");
-sync.listeners.get("storage")?.({ key: "langerface.workflow-layout" });
-assert.equal(sync.exports.workflowLayoutMode(), "tablet", "another tab can update the preference");
+assert.equal(changes, 4);
+cleanup();
+assert.equal(listeners.size, 0);
+assert.equal(fixture(390, 5, true, "tablet").exports.workflowLayoutMode(), "mobile");
+assert.equal(fixture(1024, 0, false, "tablet").exports.workflowLayoutMode(), "desktop");
+assert.equal(fixture(820, 5, true, null, true).exports.workflowLayoutMode(), "tablet", "storage is not needed");
 const exports: Record<string, () => unknown> = {};
 runInNewContext(code, { exports });
 assert.equal(exports.workflowLayoutMode(), "desktop");
-console.log("PASS workflow viewport: automatic device layouts, overrides, persistence, rotation, storage failure and cleanup");
+console.log("PASS workflow viewport: automatic layouts, ignored obsolete preferences, rotation, cleanup and server safety");
