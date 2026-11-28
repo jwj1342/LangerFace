@@ -10,7 +10,7 @@ export function WorkflowIncisionRail() {
     <>
       <WorkbenchBrand
         eyebrow="切口研究工具"
-        title="切口规划与候选审阅"
+        title="切口规划"
         action={<StatusBadge>单页工作流</StatusBadge>}
       />
       <WorkflowMobileDisclosure title="切口规划">
