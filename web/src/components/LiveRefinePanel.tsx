@@ -15,7 +15,7 @@ export function LiveRefinePanel() {
         <Button variant="workbench" id="refineResetBtn" type="button" disabled>恢复</Button>
       </ButtonRow>
       <div className="live-refine-panel hidden" id="refine2dPanel">
-        <div className="live-refine-quality hidden" id="refine2dQuality" data-state="idle" role="status" />
+        <div className="live-refine-quality hidden" id="refine2dQuality" data-state="idle" role="status" aria-atomic="true" />
         <Hint id="refine2dHint">点按“微调”后，单指拖动线条；双指可缩放图片。</Hint>
         <ButtonRow className="live-refine-modes">
           <Button variant="workbench" id="refinePointBtn" type="button" aria-pressed="true">拖点</Button>

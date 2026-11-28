@@ -255,4 +255,65 @@ test.describe("phone workflow layout", () => {
     await page.screenshot({ path: test.info().outputPath("phone-320-marker-retry.png") });
   });
 
+  test("phone feedback wraps across full rows without hiding review or wrinkle messages", async ({ page }) => {
+    await page.goto("/app/workflow");
+    await expect(page.locator(".mobile-upload-action")).toBeEnabled();
+    await uploadGeneratedPhoto(page, "single", "#fileInput");
+    await page.getByRole("button", {name:"皮纹线调整",exact:true}).click();
+    await expect(page.locator("#refine2dBtn")).toBeEnabled({timeout:45000});
+    await page.locator("#refine2dBtn").click();
+    // Presentation fixtures exercise the real status nodes with long messages;
+    // they do not replace or claim to test detector/quality outcomes.
+    const warning = "需要复核：检测到新增曲线交叉 2 处；邻线过密 3 处。请调整、撤销或在导出前由医生确认。";
+    const messages = [
+      "正在加载皱纹模型（28.4 / 47.4 MB），请稍候…",
+      "正在检测皱纹并整理结果，请稍候。首次检测可能需要较长时间。",
+      "已完成皱纹检测；未发现可用皱纹，请更换正面、清晰、光线均匀的照片后重试。",
+      "Failed to load model chunk /compat/personalized/model/wrinkle-yolov8s-seg-640.onnx.part00: HTTP 404；请稍后重试。",
+    ];
+    const assertReadable = async (selector: string) => {
+      const node = page.locator(selector);
+      await node.scrollIntoViewIfNeeded();
+      const metrics = await node.evaluate(el => {
+        const box=el.getBoundingClientRect(), style=getComputedStyle(el);
+        return {width:box.width, height:box.height, overflow:el.scrollWidth > el.clientWidth + 1,
+          font:style.fontSize,whiteSpace:style.whiteSpace};
+      });
+      const sheet = await page.locator(".workflow-mobile-sheet-scroll").boundingBox();
+      expect(metrics.width).toBeGreaterThan(sheet!.width * 0.85);
+      expect(metrics.height).toBeLessThan(120);
+      expect(metrics.overflow).toBe(false);
+      expect(metrics.font).toBe("11px");
+      expect(metrics.whiteSpace).toBe("normal");
+      await expect(node).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    };
+    for (const width of [320,393,560]) {
+      await page.setViewportSize({width,height:740});
+      await page.getByRole("button", {name:"皮纹线调整",exact:true}).click();
+      if (!await page.locator(".workflow-mobile-sheet").isVisible()) {
+        await page.getByRole("button", {name:"皮纹线调整",exact:true}).click();
+      }
+      await page.locator("#refine2dQuality").evaluate((el,text) => {
+        el.textContent=text;el.classList.remove("hidden");(el as HTMLElement).dataset.state="warning";
+      }, warning);
+      await assertReadable("#refine2dQuality");
+      await page.locator("#refine2dHint").evaluate(el => { el.textContent="照片结果已进入微调：单指拖动选中的采样点，双指缩放图片；修改后请查看质量提示并由医生复核。"; });
+      await assertReadable("#refine2dHint");
+      await page.locator("#refinePointCount").scrollIntoViewIfNeeded();
+      await expect(page.locator("#refinePointCount")).toBeInViewport();
+      await page.locator("#refine2dQuality").scrollIntoViewIfNeeded();
+      await page.screenshot({path:test.info().outputPath(`phone-${width}-review-warning.png`)});
+      await page.getByRole("button", {name:"皱纹检测",exact:true}).click();
+      for (const message of messages) {
+        await page.locator("#wrinkleStatus").evaluate((el,text) => {el.textContent=text;}, message);
+        await assertReadable("#wrinkleStatus");
+        await expect(page.locator("#wrinkleStatus")).toHaveText(message);
+      }
+      await page.locator("#wrinkleRestoreBtn").scrollIntoViewIfNeeded();
+      await expect(page.locator("#wrinkleRestoreBtn")).toBeInViewport();
+      await page.screenshot({path:test.info().outputPath(`phone-${width}-wrinkle-message.png`)});
+    }
+  });
+
 });

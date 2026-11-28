@@ -22,7 +22,7 @@ export function LiveWrinklePanel() {
       </div>
       <div className="live-refine-status">
         <span>检测状态</span>
-        <span id="wrinkleStatus">等待照片、视频或摄像头</span>
+        <span id="wrinkleStatus" role="status" aria-live="polite" aria-atomic="true">等待照片、视频或摄像头</span>
       </div>
       <div className="hidden" id="wrinkleSummary" aria-hidden="true" />
       <ButtonRow className="live-wrinkle-actions">

@@ -4035,3 +4035,42 @@ body:has(.dark-workbench-page) {
     background: var(--side); color: var(--clinical-text-primary); text-shadow: none;
   }
 }
+
+/* Phone feedback spans the whole panel instead of entering narrow control columns. */
+@media (max-width: 560px) {
+  .workflow-workbench[data-workflow-mobile="true"] #refine2dQuality,
+  .workflow-workbench[data-workflow-mobile="true"] #refine2dHint {
+    grid-column: 1 / -1;
+    min-width: 0; width: 100%; box-sizing: border-box;
+  }
+  .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet :is(.hint, .workbench-note, .live-refine-quality, #refine2dHint, #wrinkleStatus, #reviewSaveFeedback) {
+    min-width: 0; max-width: 100%; margin: 0;
+    font-size: 11px; line-height: 1.5; font-weight: 400;
+    white-space: normal; word-break: normal; overflow-wrap: anywhere;
+    overflow: visible; text-overflow: clip; text-align: left;
+  }
+  .workflow-workbench[data-workflow-mobile="true"] #refine2dQuality {
+    padding: 6px 8px; margin: 3px 0; border-radius: 5px;
+  }
+  .workflow-workbench[data-workflow-mobile="true"] #refine2dQuality[data-state="warning"] {
+    color: #ffd58a; background: rgb(51 37 14 / 50%);
+  }
+  .workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-sheet #liveWrinkleCard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "actions" "status" "restore";
+    gap: 6px;
+  }
+  .workflow-workbench[data-workflow-mobile="true"] #liveWrinkleCard .live-refine-status {
+    display: block; min-width: 0; width: 100%; box-sizing: border-box;
+    padding: 6px 8px; margin: 0; border-radius: 5px;
+    background: rgb(64 64 64 / 30%);
+    border-left: 2px solid var(--clinical-dark-border-strong);
+  }
+  .workflow-workbench[data-workflow-mobile="true"] #wrinkleStatus {
+    display: block; width: 100%; color: var(--clinical-text-primary);
+  }
+  .workflow-workbench[data-workflow-mobile="true"] #wrinkleRestoreBtn {
+    justify-self: end; margin: 0;
+  }
+  .workflow-workbench[data-workflow-mobile="true"] #refine2dPanel:not(.hidden) { row-gap: 5px; }
+}
