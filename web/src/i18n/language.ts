@@ -3,8 +3,9 @@ import messages from "./zh-en.json" with { type: "json" };
 export type Language = "zh" | "en";
 const key = "langerface.language";
 const listeners = new Set<() => void>();
-let language: Language = "zh";
-try { language = localStorage.getItem(key) === "en" ? "en" : "zh"; } catch { /* Session-only preference. */ }
+const preferredLanguage = (value: string | null): Language => value === "zh" ? "zh" : "en";
+let language: Language = "en";
+try { language = preferredLanguage(localStorage.getItem(key)); } catch { /* Session-only preference. */ }
 export const getLanguage = () => language;
 export function subscribeLanguage(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
@@ -39,9 +40,9 @@ export function sourceText(node: { textContent?: string | null } | null | undefi
   return Array.from(node.childNodes).map(sourceText).join("");
 }
 export function setLanguage(next: Language): void {
+  try { localStorage.setItem(key, next); } catch { /* Keep working without storage. */ }
   if (next === language) return;
   language = next;
-  try { localStorage.setItem(key, next); } catch { /* Keep working without storage. */ }
   listeners.forEach(listener => listener());
 }
 
@@ -121,7 +122,7 @@ export function mountInterfaceLanguage(): () => void {
     window.dispatchEvent(new CustomEvent("langerface:language-change", { detail: language }));
   };
   const unsubscribe = subscribeLanguage(refresh);
-  const storage = (event: StorageEvent) => { if (event.key === key) setLanguage(event.newValue === "en" ? "en" : "zh"); };
+  const storage = (event: StorageEvent) => { if (event.key === key || event.key === null) setLanguage(preferredLanguage(event.newValue)); };
   window.addEventListener("storage", storage);
   refresh();
   return () => { observer.disconnect(); unsubscribe(); window.removeEventListener("storage", storage); texts.clear(); attributes.clear(); };

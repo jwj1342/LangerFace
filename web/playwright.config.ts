@@ -23,6 +23,15 @@ export default defineConfig({
   outputDir: "test-results/playwright",
   use: {
     baseURL: "http://127.0.0.1:4173",
+    // Legacy UI assertions intentionally target Chinese copy. The language
+    // suite overrides this state to verify the English first-visit default.
+    storageState: {
+      cookies: [],
+      origins: [4173, 4174, 4175, 4176].map(port => ({
+        origin: `http://127.0.0.1:${port}`,
+        localStorage: [{ name: "langerface.language", value: "zh" }],
+      })),
+    },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { uploadGeneratedPhoto } from "./support/incisionPhoto";
 
+// Language checks start with no preference; other UI suites explicitly use Chinese.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 async function untranslated(page: Page) {
   return page.evaluate(() => {
     const missing = new Set<string>();
@@ -24,8 +27,8 @@ async function untranslated(page: Page) {
 test('English covers workbenches and language preference survives navigation and reload', async ({ page }) => {
   test.setTimeout(120000);
   await page.goto('/app/workflow');
-  await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name:'English', exact:true })).toHaveAttribute('aria-pressed','true');
   for (const route of ['/app/workflow','/app','/app/live','/app/incision','/app/settings/atlas','/app/settings/developer','/app/annotate','/app/surgery','/app/personalized','/app/v6-review']) {
     await page.goto(route);
     const ready = route === '/app' ? '.dashboard-workbench-page'
@@ -44,6 +47,8 @@ test('English covers workbenches and language preference survives navigation and
   await page.getByRole('button', {name:'中文',exact:true}).click();
   await expect(page.locator('html')).toHaveAttribute('lang','zh-CN');
   await expect(page.getByText('审核你自己的 V6 输出', {exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang','zh-CN');
 });
 
 test.describe('phone language switch', () => {
@@ -52,6 +57,7 @@ test.describe('phone language switch', () => {
     const errors:string[]=[];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/app/workflow');
+    await page.getByRole('button',{name:'中文',exact:true}).click();
     await expect(page.locator('.mobile-upload-action')).toBeEnabled();
     await uploadGeneratedPhoto(page,'single','#fileInput');
     await expect(page.locator('#refine2dBtn')).toBeEnabled({timeout:45000});
@@ -115,7 +121,6 @@ test.describe('phone language switch', () => {
   test('switch works when browser storage is unavailable',async({page})=>{
     await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError');}});});
     await page.goto('/app/workflow');
-    await page.getByRole('button',{name:'English',exact:true}).click();
     await expect(page.locator('html')).toHaveAttribute('lang','en');
     await expect(page.getByRole('button',{name:'Export photo or video'})).toHaveText('Export');
     await page.getByRole('button',{name:'中文',exact:true}).click();
