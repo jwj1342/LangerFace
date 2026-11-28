@@ -23,7 +23,8 @@ export function english(source: string): string {
   return source.replace(pattern, match => catalog[match])
     .replace(/(\d)\s*条(?=[\s。，；·/）]|$)/g, "$1 lines")
     .replace(/(\d)\s*个(?=[\s。，；·/）]|$)/g, "$1")
-    .replace(/(\d)\s*点(?=[\s。，；·/）]|$)/g, "$1 points");
+    .replace(/(\d)\s*点(?=[\s。，；·/）]|$)/g, "$1 points")
+    .replace(/(\d)\s*分(?=[\s.。，；·/）]|$)/g, "$1 points");
 }
 export const t = (source: string): string => language === "en" ? english(source) : source;
 const sourceTexts = new WeakMap<Text, { source: string; painted: string }>();
@@ -53,10 +54,10 @@ export function mountInterfaceLanguage(): () => void {
   const texts = new Map<Text, { source: string; painted: string }>();
   const attributes = new Map<Element, Map<string, { source: string; painted: string }>>();
   const names = ["title", "placeholder", "aria-label", "aria-description", "aria-valuetext", "alt"];
-  const excluded = "script,style,textarea,[contenteditable=true],[data-i18n-ignore],#developerSourceFileName,#langerface-wrinkle-debug-snapshot";
+  const excluded = "script,style,[contenteditable=true],[data-i18n-ignore],#developerSourceFileName,#langerface-wrinkle-debug-snapshot";
   const ignored = (element: Element | null) => !element || Boolean(element.closest(excluded));
   const paintText = (node: Text) => {
-    if (ignored(node.parentElement)) return;
+    if (ignored(node.parentElement) || node.parentElement?.closest("textarea")) return;
     const previous = texts.get(node);
     const source = previous && node.data === previous.painted ? previous.source : node.data;
     if (!previous && !/[\u3400-\u9fff]/u.test(source)) return;

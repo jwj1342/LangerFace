@@ -28,9 +28,15 @@ test('English covers workbenches and language preference survives navigation and
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   for (const route of ['/app/workflow','/app','/app/live','/app/incision','/app/settings/atlas','/app/settings/developer','/app/annotate','/app/surgery','/app/personalized','/app/v6-review']) {
     await page.goto(route);
+    const ready = route === '/app' ? '.dashboard-workbench-page'
+      : route.includes('/settings/') ? '.settings-workbench-page'
+      : route.endsWith('/personalized') ? '.personalized-page'
+      : route.endsWith('/v6-review') ? '.v6-review-page'
+      : `.${route.split('/').pop()}-workbench`;
+    await expect(page.locator(ready).first()).toBeVisible();
+    await page.locator('details').evaluateAll(elements => elements.forEach(el => { (el as HTMLDetailsElement).open=true; }));
     await expect(page.getByRole('button', { name:'English', exact:true })).toHaveAttribute('aria-pressed','true');
     await expect(page.locator('html')).toHaveAttribute('lang','en');
-    await expect.poll(() => page.locator('body').innerText()).not.toContain('Loading the current workbench module.');
     await expect.poll(() => untranslated(page), {timeout:15000, message:route}).toEqual([]);
   }
   await page.reload();
