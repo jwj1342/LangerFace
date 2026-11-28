@@ -8,7 +8,7 @@ export function LiveRefinePanel() {
   return (
     <Card id="liveRefineCard">
       <Label>医生微调</Label>
-      <Hint className="live-inline-top">单指拖动皮纹线，双指缩放和移动图片。</Hint>
+      <Hint className="live-inline-top">缩放图像，拖动张力线进行微调</Hint>
       <ButtonRow className="live-refine-primary-actions">
         <Button variant="workbench" id="refine2dBtn" type="button" disabled aria-pressed="false">微调</Button>
         <Button variant="workbench" id="refineUndoBtn" type="button" disabled>撤销</Button>
