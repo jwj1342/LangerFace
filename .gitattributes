@@ -14,3 +14,5 @@ local_outputs/recovery-packages/ui-sync-final-20261128/** -text linguist-generat
 local_outputs/recovery-packages/ui-bilingual-20261129/** -text linguist-generated=true
 
 local_outputs/recovery-packages/ui-bilingual-final-20261129/** -text linguist-generated=true
+
+local_outputs/recovery-packages/pr250-device-marker-review-20261129/** -text linguist-generated=true
