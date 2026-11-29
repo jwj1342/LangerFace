@@ -42,6 +42,18 @@ height 640, without manually collapsing or reopening the sheet.
 Exact-head GitHub CI remains a separate result to be checked after pushing.
 PR #250's earlier `d291070` CI does not validate this source.
 
+CI follow-up identified two obsolete test assumptions: the status fixture used
+the host desktop identity for synthetic unknown touch devices, and a workflow
+helper still waited to collapse the now-hidden marker sheet. The fixture now
+supplies consistent UA, platform and client hints, preserves the unknown-device
+fallback matrix, and checks identified phones and touch desktops across resize.
+All 54 development/production/query/input combinations passed locally; both
+intentional status-defect injections were rejected. The workflow helper now
+asserts the sheet is hidden before tapping directly. This changes tests only;
+the complete workflow regression file passed 10 tests with its 1 original skip;
+the accepted runtime digest and local.24 package remain identical. The frozen
+recovery package stays unchanged, with test follow-ups recoverable from Git.
+
 ## Operator facts and boundaries
 
 The operator was shown the local preview bound to `53ea886` and the full new
