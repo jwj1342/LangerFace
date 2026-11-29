@@ -127,60 +127,138 @@ test.describe("phone workflow layout", () => {
 
   test("lower photo marker placement stays reachable and confirms recognition", async ({ page }) => {
     test.setTimeout(180_000);
+    await page.addInitScript(() => {
+      window.addEventListener("langerface:incision-state", event => {
+        Reflect.set(window, "repairTestState", (event as CustomEvent).detail);
+      });
+      Reflect.set(window, "repairTestImages", []);
+      const OriginalWorker = window.Worker;
+      Object.defineProperty(window, "Worker", { value: class extends OriginalWorker {
+        postMessage(message: unknown, transfer: Transferable[] = []) {
+          const call = message as { id: string; type?: string; path?: string[];
+            argumentList: Array<{ value: unknown }> };
+          // Keep the real successful detector path; inject only a repairable
+          // result for the UI repair contract, without changing controller/store state.
+          if (call.type === "APPLY" && call.path?.[0] === "detectControlledMarker"
+            && Reflect.get(window, "repairTestResult")) {
+            const { data } = call.argumentList[0].value as { data: Uint8ClampedArray };
+            let hash = 2166136261;
+            for (const byte of data) hash = Math.imul(hash ^ byte, 16777619);
+            Reflect.get(window, "repairTestImages").push(hash >>> 0);
+            const seed = call.argumentList[1].value as { x: number; y: number };
+            setTimeout(() => this.dispatchEvent(new MessageEvent("message", { data: {
+              id: call.id, type: "RAW", value: {
+                ok: false, failure_code: "edge_discontinuous", center: null, boundary: [],
+                area_px: 0, bbox: null, geometry_mode: null, seed_relation: null,
+                marker_area_px: 0, marker_bbox: null, confidence: 0, candidate_count: 0, warnings: [],
+                rejected_boundary: [{ x: seed.x - 8, y: seed.y }, { x: seed.x, y: seed.y - 8 },
+                  { x: seed.x + 8, y: seed.y }], rejected_reasons: ["edge_discontinuous"],
+              },
+            } })));
+            return;
+          }
+          super.postMessage(message, transfer);
+        }
+      } });
+    });
     for (const width of [320, 393, 560]) {
-    await page.setViewportSize({ width, height: 640 });
-    await page.goto("/app/workflow");
-    await expect(page.locator("#workflowStageStatus")).toContainText("切口规划资产已就绪", { timeout: 45_000 });
-    await uploadGeneratedPhotoWithControlledMarkers(page,
-      [{ xRatio: 0.72, yRatio: 0.75, radiusRatio: 0.02, filled: true }], "#fileInput");
-    await expect(page.locator("#livePill")).toContainText("照片", { timeout: 45_000 });
-    await page.getByRole("button", { name: "皮纹线调整", exact: true }).tap();
-    const refine = page.locator("#refine2dBtn");
-    await refine.tap();
-    await expect(refine).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "切口设计", exact: true }).tap();
-    const toggle = page.locator(".workflow-marker-toggle");
-    const canvas = page.locator("#canvas");
-    const before = await canvas.boundingBox();
-    await toggle.tap();
-    await expect(refine).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
-    const tools = page.locator(".workflow-mobile-marker-tools");
-    await expect(tools.locator(".workflow-marker-toggle")).toHaveText("退出标记");
-    const confirm = tools.getByRole("button", { name: "识别已放置圆圈内的肿物" });
-    await expect(confirm).toBeDisabled();
-    await page.getByRole("button", { name: "照片视频导出" }).tap();
-    await expect(page.getByRole("group", { name: "导出选项" })).toBeVisible();
-    await expect(confirm).toBeDisabled();
-    await page.getByRole("button", { name: "照片视频导出" }).tap();
-    expect(await canvas.boundingBox()).toEqual(before);
-    // No collapse/reopen step: entering marker mode must expose the lower photo.
-    expect(await canvas.evaluate(el => {
-      const box = el.getBoundingClientRect();
-      return document.elementFromPoint(box.left + box.width * 0.5, box.top + box.height * 0.75) === el;
-    })).toBe(true);
-    const box = await canvas.boundingBox();
-    await canvas.tap({ position: { x: box!.width * 0.5, y: box!.height * 0.75 } });
-    // Also place on the actual cheek marker, at the same lower-photo height.
-    await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.75 } });
-    await expect(page.locator("[data-workflow-marker-scan]")).toBeVisible();
-    await expect(confirm).toBeEnabled();
-    const toolBox = await tools.boundingBox();
-    const stageBox = await page.locator(".workflow-workbench > .stage").boundingBox();
-    expect(toolBox!.y).toBeGreaterThanOrEqual(stageBox!.y + stageBox!.height);
-    expect(toolBox!.y + toolBox!.height).toBeLessThanOrEqual(640);
-    await expect(confirm).toBeInViewport();
-    await expect(toggle).toBeInViewport();
-    await page.screenshot({ path: test.info().outputPath(`lower-photo-marker-ready-${width}.png`) });
-    await confirm.tap();
-    await expect(page.locator("[data-workflow-boundary]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
-    await expect(page.locator("[data-workflow-candidate]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
-    await page.screenshot({ path: test.info().outputPath("lower-photo-marker-recognized.png") });
-    await toggle.tap();
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(refine).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator(".mobile-upload-action")).toBeVisible();
-    await expect(page.locator('[data-mobile-panel-slot="incision"] .workflow-marker-toggle')).toBeVisible();
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto("/app/workflow");
+      await expect(page.locator("#workflowStageStatus")).toContainText("切口规划资产已就绪", { timeout: 45_000 });
+      await uploadGeneratedPhotoWithControlledMarkers(page,
+        [{ xRatio: 0.72, yRatio: 0.75, radiusRatio: 0.02, filled: true }], "#fileInput");
+      await expect(page.locator("#livePill")).toContainText("照片", { timeout: 45_000 });
+      await page.getByRole("button", { name: "皮纹线调整", exact: true }).tap();
+      const refine = page.locator("#refine2dBtn");
+      await refine.tap();
+      await expect(refine).toHaveAttribute("aria-pressed", "true");
+      await page.getByRole("button", { name: "切口设计", exact: true }).tap();
+      const toggle = page.locator(".workflow-marker-toggle");
+      const canvas = page.locator("#canvas");
+      const before = await canvas.boundingBox();
+      await toggle.tap();
+      await expect(refine).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
+      const tools = page.locator(".workflow-mobile-marker-tools");
+      await expect(tools.locator(".workflow-marker-toggle")).toHaveText("退出标记");
+      const confirm = tools.getByRole("button", { name: "识别已放置圆圈内的肿物" });
+      await expect(confirm).toBeDisabled();
+      await page.getByRole("button", { name: "照片视频导出" }).tap();
+      await expect(page.getByRole("group", { name: "导出选项" })).toBeVisible();
+      await expect(confirm).toBeDisabled();
+      await page.getByRole("button", { name: "照片视频导出" }).tap();
+      expect(await canvas.boundingBox()).toEqual(before);
+      // No collapse/reopen step: entering marker mode must expose the lower photo.
+      expect(await canvas.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return document.elementFromPoint(box.left + box.width * 0.5, box.top + box.height * 0.75) === el;
+      })).toBe(true);
+      const box = await canvas.boundingBox();
+      await canvas.tap({ position: { x: box!.width * 0.5, y: box!.height * 0.75 } });
+      // Also place on the actual cheek marker, at the same lower-photo height.
+      await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.75 } });
+      await expect(page.locator("[data-workflow-marker-scan]")).toBeVisible();
+      await expect(confirm).toBeEnabled();
+      const toolBox = await tools.boundingBox();
+      const stageBox = await page.locator(".workflow-workbench > .stage").boundingBox();
+      expect(toolBox!.y).toBeGreaterThanOrEqual(stageBox!.y + stageBox!.height);
+      expect(toolBox!.y + toolBox!.height).toBeLessThanOrEqual(640);
+      await expect(confirm).toBeInViewport();
+      await expect(toggle).toBeInViewport();
+      await page.screenshot({ path: test.info().outputPath(`lower-photo-marker-ready-${width}.png`) });
+      await confirm.tap();
+      await expect(page.locator("[data-workflow-boundary]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
+      await expect(page.locator("[data-workflow-candidate]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
+      await page.screenshot({ path: test.info().outputPath("lower-photo-marker-recognized.png") });
+      await page.evaluate(() => Reflect.set(window, "repairTestResult", true));
+      await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.75 } });
+      await confirm.tap();
+      const repair = tools.locator(".workflow-repair-toggle");
+      const clear = tools.locator(".workflow-clear-repair");
+      await expect(repair).toBeEnabled();
+      await expect(clear).toBeDisabled();
+      for (const language of ["English", "中文"]) {
+        await page.getByRole("button", { name: language, exact: true }).tap();
+        for (const button of [toggle, repair, clear, tools.locator(".workflow-mobile-marker-confirm")]) {
+          await expect(button).toBeVisible();
+          await expect(button).toBeInViewport();
+          expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+        }
+        await page.screenshot({ path: test.info().outputPath(`phone-repair-ready-${language}-${width}.png`) });
+      }
+      expect(await canvas.boundingBox()).toEqual(before);
+      await repair.tap();
+      await expect(repair).toHaveAttribute("aria-pressed", "true");
+      const touch = await page.context().newCDPSession(page);
+      try {
+        // A finished finger stroke, not an inertial swipe: raw CDP touchMove/end
+        // can leave Chromium consuming the next tap to stop the synthetic fling.
+        // This still dispatches native touch/pointer events to the real controller.
+        await touch.send("Input.synthesizeScrollGesture", {
+          x: box!.x + box!.width * 0.5, y: box!.y + box!.height * 0.75,
+          xDistance: -box!.width * 0.21, yDistance: 0,
+          gestureSourceType: "touch", preventFling: true, speed: 150,
+        });
+      } finally { await touch.detach(); }
+      await expect.poll(() => page.evaluate(() => Reflect.get(window, "repairTestState")?.workflowTools?.repairCount)).toBe(1);
+      await expect(page.locator("[data-workflow-repairs] .workflow-repair-stroke")).toHaveCount(1);
+      await expect(clear).toBeEnabled();
+      await page.screenshot({ path: test.info().outputPath(`phone-repair-stroke-${width}.png`) });
+      await clear.tap();
+      await expect.poll(() => page.evaluate(() => Reflect.get(window, "repairTestState")?.workflowTools?.repairCount)).toBe(0);
+      await expect(page.locator("[data-workflow-repairs] .workflow-repair-stroke")).toHaveCount(0);
+      await expect(clear).toBeDisabled();
+      await expect(repair).toBeEnabled();
+      const inputs = await page.evaluate(() => Reflect.get(window, "repairTestImages") as number[]);
+      expect(inputs).toHaveLength(3);
+      expect(inputs[1]).not.toBe(inputs[0]);
+      expect(inputs[2]).toBe(inputs[0]);
+      await page.screenshot({ path: test.info().outputPath(`phone-repair-cleared-${width}.png`) });
+      await toggle.tap();
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await expect(refine).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator(".mobile-upload-action")).toBeVisible();
+      await expect(page.locator('[data-mobile-panel-slot="incision"] .workflow-marker-toggle')).toBeVisible();
     }
   });
 
@@ -244,6 +322,18 @@ test.describe("phone workflow layout", () => {
       expect(bounds.slider.right).toBeLessThanOrEqual(bounds.scan.right);
     }
     await page.screenshot({ path: test.info().outputPath("phone-320-pending-marker.png") });
+    await expect(tools.locator(".workflow-repair-toggle")).toBeDisabled();
+    await expect(tools.locator(".workflow-clear-repair")).toBeDisabled();
+    await page.getByRole("button", { name: "English", exact: true }).tap();
+    for (const selector of [".workflow-marker-toggle", ".workflow-repair-toggle", ".workflow-clear-repair",
+      ".workflow-marker-cancel", ".workflow-mobile-marker-confirm"]) {
+      const button = tools.locator(selector);
+      await expect(button).toBeVisible();
+      await expect(button).toBeInViewport();
+      expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
+    }
+    await page.screenshot({ path: test.info().outputPath("phone-320-pending-marker-en.png") });
+    await page.getByRole("button", { name: "中文", exact: true }).tap();
     await cancel.tap();
     await expect(tools.locator(".workflow-canvas-tools")).toHaveAttribute("data-marker-busy", "false");
     await expect(page.locator("[data-workflow-marker-scan]")).toBeVisible();
