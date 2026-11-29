@@ -200,7 +200,9 @@ for (const layout of scrollLayouts) {
       viewport: { width: layout.width, height: layout.height },
       hasTouch: layout.touch,
       userAgent: layout.mobile ? PHONE_UA : layout.touch ? TABLET_UA : DESKTOP_UA,
-      isMobile: layout.touch,
+      // Chromium's isMobile also emits a mobile UA hint. Touch tablets must
+      // not advertise a contradictory phone hint beside their tablet UA.
+      isMobile: layout.mobile,
       deviceScaleFactor: 1,
     });
     if (!layout.touch) await emulateMouseOnly(context);
