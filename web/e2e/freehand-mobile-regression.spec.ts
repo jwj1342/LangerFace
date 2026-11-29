@@ -644,14 +644,19 @@ test("mobile freehand exits an empty session and draws after leaving controlled 
     const layout = await page.locator(".workflow-workbench").evaluate((root) => {
       const stageElement = root.querySelector<HTMLElement>(":scope > .stage");
       const pane = root.querySelector<HTMLElement>(".workflow-mobile-sheet-scroll");
-      if (!stageElement || !pane) return null;
+      const dock = root.querySelector<HTMLElement>(".mobile-workflow-dock");
+      if (!stageElement || !pane || !dock) return null;
       const stageBox = stageElement.getBoundingClientRect();
       const paneBox = pane.getBoundingClientRect();
+      const dockBox = dock.getBoundingClientRect();
       const paneStyle = getComputedStyle(pane);
       return {
         rootHeight: root.getBoundingClientRect().height,
         stageHeight: stageBox.height,
         stageTop: stageBox.top,
+        dockTop: dockBox.top,
+        dockHeight: dockBox.height,
+        dockBottom: dockBox.bottom,
         paneTop: paneBox.top,
         paneOverflowY: paneStyle.overflowY,
         paneScrollbarWidth: paneStyle.scrollbarWidth,
@@ -660,8 +665,12 @@ test("mobile freehand exits an empty session and draws after leaving controlled 
     });
     expect(layout).not.toBeNull();
     expect(layout!.rootHeight).toBeCloseTo(viewport.height, 0);
-    const expectedStageHeight = viewport.height - 142;
+    // The compact dock occupies 90px; the sheet overlays the remaining stage.
+    expect(layout!.dockHeight).toBeCloseTo(90, 0);
+    expect(layout!.dockBottom).toBeCloseTo(viewport.height, 0);
+    const expectedStageHeight = viewport.height - layout!.dockHeight;
     expect(layout!.stageHeight).toBeCloseTo(expectedStageHeight, 0);
+    expect(layout!.stageTop + layout!.stageHeight).toBeCloseTo(layout!.dockTop, 0);
     expect(layout!.paneTop).toBeLessThan(layout!.stageTop + layout!.stageHeight);
     expect(layout!.paneOverflowY).toBe("auto");
     expect(layout!.paneScrollbarWidth).toBe("thin");
@@ -702,7 +711,8 @@ test("mobile freehand exits an empty session and draws after leaving controlled 
   await expect(page.locator("#ellipseRatio")).toHaveCount(0);
 
   const markerStageHeight = await stage.evaluate((element) => element.getBoundingClientRect().height);
-  expect(markerStageHeight).toBeCloseTo(844 - 142, 0);
+  const markerDock = await page.locator(".mobile-workflow-dock").boundingBox();
+  expect(markerStageHeight).toBeCloseTo(844 - markerDock!.height, 0);
 
   await page.setViewportSize({ width: 430, height: 711 });
   await expect.poll(async () => Math.round((await page.locator("#canvas").boundingBox())?.width || 0))
