@@ -16,3 +16,5 @@ local_outputs/recovery-packages/ui-bilingual-20261129/** -text linguist-generate
 local_outputs/recovery-packages/ui-bilingual-final-20261129/** -text linguist-generated=true
 
 local_outputs/recovery-packages/pr250-device-marker-review-20261129/** -text linguist-generated=true
+
+local_outputs/recovery-packages/pr250-phone-repair-controls-20261130/** -text linguist-generated=true
