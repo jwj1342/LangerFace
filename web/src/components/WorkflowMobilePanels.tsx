@@ -9,6 +9,7 @@ export interface WorkflowMobilePanelLayout {
   select: (panel: WorkflowMobilePanel | null) => void;
   slots: Record<WorkflowMobilePanel, HTMLDivElement>;
   markerActive: boolean;
+  markerSlot: HTMLDivElement;
 }
 
 export const WorkflowMobilePanelContext = createContext<WorkflowMobilePanelLayout | null>(null);
@@ -42,11 +43,11 @@ function PlacedSection({ panel, children, layout }: {
     node.className = "workflow-mobile-section-host";
     return node;
   });
-  const { mobile, slots } = layout;
+  const { mobile, slots, markerActive, markerSlot } = layout;
   useLayoutEffect(() => {
-    const target = mobile ? slots[panel] : anchor.current;
+    const target = mobile ? panel === "incision" && markerActive ? markerSlot : slots[panel] : anchor.current;
     target?.append(host);
-  }, [host, mobile, panel, slots]);
+  }, [host, mobile, panel, slots, markerActive, markerSlot]);
   useLayoutEffect(() => () => host.remove(), [host]);
   return <><div ref={anchor} className="workflow-mobile-section-anchor" />{createPortal(children, host)}</>;
 }

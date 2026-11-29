@@ -38,3 +38,10 @@ test results are recorded separately in LangerFace-Local's UI update queue.
 No model, recognition threshold, medical rule or paper figure changes here.
 Decision-support visualization remains neither surgical instructions nor a
 diagnostic tool; Stage 1/Stage 2 remain engineering candidates.
+
+PR #250 review follow-up: while phone controlled-marker mode is active, the
+incision sheet is hidden and its existing tool nodes move into the reserved
+bottom dock. The canvas retains its size and the lower photo remains directly
+touchable without collapsing a panel. Confirm, exit, scan size and cancellation
+stay available; exiting restores the incision sheet. Regression checks cover
+320, 393 and 560 CSS px at 640 px height, recognition and cancellation/retry.

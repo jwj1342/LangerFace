@@ -126,7 +126,9 @@ test.describe("phone workflow layout", () => {
   });
 
   test("lower photo marker placement stays reachable and confirms recognition", async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
+    for (const width of [320, 393, 560]) {
+    await page.setViewportSize({ width, height: 640 });
     await page.goto("/app/workflow");
     await expect(page.locator("#workflowStageStatus")).toContainText("切口规划资产已就绪", { timeout: 45_000 });
     await uploadGeneratedPhotoWithControlledMarkers(page,
@@ -142,8 +144,8 @@ test.describe("phone workflow layout", () => {
     const before = await canvas.boundingBox();
     await toggle.tap();
     await expect(refine).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator(".workflow-mobile-sheet")).toBeVisible();
-    const tools = page.locator(".workflow-mobile-incision-content");
+    await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
+    const tools = page.locator(".workflow-mobile-marker-tools");
     await expect(tools.locator(".workflow-marker-toggle")).toHaveText("退出标记");
     const confirm = tools.getByRole("button", { name: "识别已放置圆圈内的肿物" });
     await expect(confirm).toBeDisabled();
@@ -152,9 +154,7 @@ test.describe("phone workflow layout", () => {
     await expect(confirm).toBeDisabled();
     await page.getByRole("button", { name: "照片视频导出" }).tap();
     expect(await canvas.boundingBox()).toEqual(before);
-    // Transparent controls overlay the photo; collapse them to mark beneath
-    // their interactive area, then reopen without moving the image or marker.
-    await page.getByRole("button", {name:"收起操作面板"}).tap();
+    // No collapse/reopen step: entering marker mode must expose the lower photo.
     expect(await canvas.evaluate(el => {
       const box = el.getBoundingClientRect();
       return document.elementFromPoint(box.left + box.width * 0.5, box.top + box.height * 0.75) === el;
@@ -164,11 +164,14 @@ test.describe("phone workflow layout", () => {
     // Also place on the actual cheek marker, at the same lower-photo height.
     await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.75 } });
     await expect(page.locator("[data-workflow-marker-scan]")).toBeVisible();
-    await page.getByRole("button", {name:"切口设计",exact:true}).tap();
     await expect(confirm).toBeEnabled();
     const toolBox = await tools.boundingBox();
-    expect(toolBox!.y).toBeLessThan((await page.locator(".mobile-workflow-dock").boundingBox())!.y);
-    await page.screenshot({ path: test.info().outputPath("lower-photo-marker-ready.png") });
+    const stageBox = await page.locator(".workflow-workbench > .stage").boundingBox();
+    expect(toolBox!.y).toBeGreaterThanOrEqual(stageBox!.y + stageBox!.height);
+    expect(toolBox!.y + toolBox!.height).toBeLessThanOrEqual(640);
+    await expect(confirm).toBeInViewport();
+    await expect(toggle).toBeInViewport();
+    await page.screenshot({ path: test.info().outputPath(`lower-photo-marker-ready-${width}.png`) });
     await confirm.tap();
     await expect(page.locator("[data-workflow-boundary]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
     await expect(page.locator("[data-workflow-candidate]")).toHaveAttribute("d", /^M /, { timeout: 45_000 });
@@ -178,6 +181,7 @@ test.describe("phone workflow layout", () => {
     await expect(refine).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator(".mobile-upload-action")).toBeVisible();
     await expect(page.locator('[data-mobile-panel-slot="incision"] .workflow-marker-toggle')).toBeVisible();
+    }
   });
 
 
@@ -210,10 +214,8 @@ test.describe("phone workflow layout", () => {
     await page.locator(".workflow-marker-toggle").tap();
     const canvas = page.locator("#canvas");
     const box = await canvas.boundingBox();
-    await page.getByRole("button", {name:"收起操作面板"}).tap();
     await canvas.tap({ position: { x: box!.width * 0.72, y: box!.height * 0.50 } });
-    await page.getByRole("button", {name:"切口设计",exact:true}).tap();
-    const tools = page.locator(".workflow-mobile-incision-content");
+    const tools = page.locator(".workflow-mobile-marker-tools");
     const confirm = tools.getByRole("button", { name: "识别已放置圆圈内的肿物" });
     await expect(confirm).toBeEnabled();
     await confirm.tap();

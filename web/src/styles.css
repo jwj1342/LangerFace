@@ -4139,3 +4139,29 @@ body:has(.language-switch) .react-shell-header { padding-right: 100px; }
 }
 .workflow-portrait-guard strong { font-size: 18px; font-weight: 700; }
 .workflow-portrait-guard p { max-width: 460px; font-size: 13px; line-height: 1.6; }
+
+/* Keep the photo fully touchable while marking. Reuse the existing 90px dock
+   instead of overlaying or resizing the canvas; move the same tool nodes. */
+.workflow-mobile-marker-tools { display: none; }
+.workflow-workbench[data-workflow-mobile="true"][data-mobile-marker-active="true"] .mobile-workflow-dock {
+  visibility: hidden;
+}
+.workflow-workbench[data-workflow-mobile="true"][data-mobile-marker-active="true"] .workflow-mobile-marker-tools {
+  display: block; position: absolute; inset: 0; z-index: 11;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--clinical-dark-panel); color: var(--clinical-text-primary);
+}
+.workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-marker-tools .workflow-canvas-tools {
+  display: grid; grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr);
+  grid-template-rows: 34px 34px; gap: 6px; block-size: 74px; width: 100%;
+}
+.workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-marker-tools .workflow-marker-toggle { grid-area: 1 / 1; }
+.workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-marker-tools .workflow-mobile-marker-confirm { grid-area: 2 / 1; }
+.workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-marker-tools .workflow-marker-scan {
+  grid-area: 2 / 2; grid-template-columns: max-content minmax(0, 1fr); font-size: 11px;
+}
+.workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-marker-tools .workflow-marker-cancel { grid-area: 1 / 2; }
+.workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-marker-tools :is(.workflow-repair-toggle, .workflow-clear-repair, .workflow-developer-source-name) { display: none; }
+.workflow-workbench[data-workflow-mobile="true"] .workflow-mobile-marker-tools .btn {
+  min-height: 34px; height: 34px; white-space: normal; font-size: 11px;
+}
