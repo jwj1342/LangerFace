@@ -1,3 +1,4 @@
+import { PHONE_UA , TABLET_UA , DESKTOP_UA } from "./support/deviceIdentity";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 import { uploadGeneratedPhoto, uploadGeneratedPhotoWithControlledMarkers } from "./support/incisionPhoto";
@@ -51,7 +52,7 @@ test.describe.configure({ mode: "serial" });
 test.use({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 1,
-  hasTouch: true,
+  hasTouch: true, userAgent: PHONE_UA,
   isMobile: true,
 });
 
@@ -198,6 +199,7 @@ for (const layout of scrollLayouts) {
       baseURL,
       viewport: { width: layout.width, height: layout.height },
       hasTouch: layout.touch,
+      userAgent: layout.mobile ? PHONE_UA : layout.touch ? TABLET_UA : DESKTOP_UA,
       isMobile: layout.touch,
       deviceScaleFactor: 1,
     });
@@ -288,7 +290,7 @@ test("workflow gesture assertion detects a locked existing mobile pane", async (
 
 test("workflow wheel assertion detects a locked narrow fallback root", async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, isMobile: false,
+    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, userAgent: DESKTOP_UA, isMobile: false,
   });
   try {
     await emulateMouseOnly(context);
@@ -316,7 +318,7 @@ test("workflow wheel assertion detects a locked narrow fallback root", async ({ 
 test("narrow mouse layout preserves the original canvas and real refine quality",
   { tag: "@source-contract" }, async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, isMobile: false,
+    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, userAgent: DESKTOP_UA, isMobile: false,
   });
   try {
     await emulateMouseOnly(context);
@@ -378,7 +380,7 @@ test("narrow mouse layout preserves the original canvas and real refine quality"
 test("width transitions retain desktop controls and layer state on fine pointers",
   { tag: "@source-contract" }, async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL, viewport: { width: 900, height: 900 }, hasTouch: false, isMobile: false,
+    baseURL, viewport: { width: 900, height: 900 }, hasTouch: false, userAgent: DESKTOP_UA, isMobile: false,
   });
   try {
     await emulateMouseOnly(context);
@@ -526,7 +528,7 @@ test("desktop workflow keeps the three-column shell while status text remains hi
     baseURL,
     viewport: { width: 1440, height: 960 },
     deviceScaleFactor: 1,
-    hasTouch: false,
+    hasTouch: false, userAgent: DESKTOP_UA,
     isMobile: false,
   });
   const page = await context.newPage();

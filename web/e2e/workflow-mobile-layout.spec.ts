@@ -1,8 +1,9 @@
+import { PHONE_UA } from "./support/deviceIdentity";
 import { expect, test } from "@playwright/test";
 import { uploadGeneratedPhoto, uploadGeneratedPhotoWithControlledMarkers } from "./support/incisionPhoto";
 
 test.describe("phone workflow layout", () => {
-  test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
+  test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, userAgent: PHONE_UA, isMobile: true });
 
   test("compact tools remain independent and bound across panels and device layouts", async ({ page }) => {
     const errors: string[] = [];
@@ -70,9 +71,9 @@ test.describe("phone workflow layout", () => {
     await expect(page.getByRole("button", { name: "更多", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "水平镜像", exact: true })).toHaveCount(0);
     for (const width of [320, 393, 560, 1440, 393]) {
-      await page.setViewportSize({ width, height: width === 1440 ? 960 : 852 });
+      await page.setViewportSize({ width, height: width === 1440 ? 1700 : 852 });
       expect(await page.evaluate(() => Reflect.get(window, "layoutNodes").every((node: Element) => node === document.getElementById(node.id)))).toBe(true);
-      if (width <= 560) {
+      {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         const upload = await page.locator(".mobile-upload-action").boundingBox();
         const camera = await page.locator(".mobile-camera-action").boundingBox();
@@ -81,15 +82,13 @@ test.describe("phone workflow layout", () => {
         for (const ring of await page.locator(".mobile-action-ring").all()) {
           const box = await ring.boundingBox(); expect(box!.width).toEqual(box!.height);
         }
-      } else {
-        await expect(page.locator(".mobile-workflow-dock")).toHaveCount(0);
-        await expect(page.locator(".workflow-live-rail #wrinkleDetectBtn")).toBeVisible();
-        await expect(page.locator(".stage-top .workflow-marker-toggle")).toBeVisible();
-        expect(await page.locator(".desktop-layer-controls .workflow-layer-toggle").first().evaluate(el => {
+        await expect(page.locator(".workflow-workbench")).toHaveAttribute("data-workflow-layout", "mobile");
+        expect(await layers.locator("button").first().evaluate(el => {
           const style=getComputedStyle(el);return {color:style.color,border:style.borderColor};
         })).toEqual(selectedStyle);
       }
     }
+
     await uploadGeneratedPhoto(page, "single", "#fileInput");
     await expect(page.locator("#refine2dBtn")).toBeEnabled({ timeout: 45000 });
     const photoBox = await page.locator("#canvas").boundingBox();

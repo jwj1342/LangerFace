@@ -1,3 +1,4 @@
+import { PHONE_UA , DESKTOP_UA } from "./support/deviceIdentity";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -148,7 +149,7 @@ test("simplified workflow keeps one confirmed current record and removes candida
 
 for (const mobile of [false, true]) {
   test.describe(`simplified workflow ${mobile ? "mobile" : "desktop"}`, () => {
-    test.use({ viewport: mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 }, hasTouch: mobile, isMobile: mobile });
+    test.use({ viewport: mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 }, hasTouch: mobile, userAgent: mobile ? PHONE_UA : DESKTOP_UA, isMobile: mobile });
     test("does not save or restore drafts and omits retired controls", async ({ page }) => {
       test.setTimeout(150_000);
       await captureReviewState(page);

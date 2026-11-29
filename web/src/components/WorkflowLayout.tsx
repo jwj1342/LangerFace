@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 
 import { WorkbenchFrame } from "./WorkbenchLayout";
-import { narrowTouchWorkflowViewportActive, tabletWorkflowViewportActive, subscribeWorkflowViewport } from "../services/workflowViewport";
+import { narrowTouchWorkflowViewportActive, tabletWorkflowViewportActive, phoneLandscapeActive, subscribeWorkflowViewport } from "../services/workflowViewport";
 import { useIncisionStore } from "../stores/incisionStore";
 import { WorkflowMobilePanelContext, type WorkflowMobilePanel } from "./WorkflowMobilePanels";
 
@@ -17,6 +17,8 @@ interface WorkflowLayoutProps {
 export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail }: WorkflowLayoutProps) {
   const [mobileViewport, setMobileViewport] = useState(narrowTouchWorkflowViewportActive);
   const [tabletViewport, setTabletViewport] = useState(tabletWorkflowViewportActive);
+  const [landscape, setLandscape] = useState(phoneLandscapeActive);
+  const phoneBlocked = mobileViewport && landscape;
   const markerActive = useIncisionStore(state => Boolean(state.snapshot?.workflowTools?.controlledMarkerMode));
   const paneRef = useRef<HTMLDivElement>(null);
   const incisionSlotRef = useRef<HTMLDivElement>(null);
@@ -45,6 +47,7 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
     const syncViewport = () => {
       setMobileViewport(narrowTouchWorkflowViewportActive());
       setTabletViewport(tabletWorkflowViewportActive());
+      setLandscape(phoneLandscapeActive());
     };
     syncViewport();
     return subscribeWorkflowViewport(syncViewport);
@@ -91,7 +94,7 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
 
   return (
     <WorkflowMobilePanelContext.Provider value={{ mobile: mobileViewport, selected, select, slots, markerActive }}>
-    <WorkbenchFrame workspace="workflow" data-workflow-layout={mobileViewport ? "mobile" : tabletViewport ? "tablet" : "desktop"} data-workflow-mobile={String(mobileViewport)} data-mobile-marker-active={String(mobileViewport && markerActive)} data-mobile-panel={mobileViewport ? selected || "closed" : undefined}>
+    <WorkbenchFrame workspace="workflow" inert={phoneBlocked} data-phone-orientation-blocked={String(phoneBlocked)} data-workflow-layout={mobileViewport ? "mobile" : tabletViewport ? "tablet" : "desktop"} data-workflow-mobile={String(mobileViewport)} data-mobile-marker-active={String(mobileViewport && markerActive)} data-mobile-panel={mobileViewport ? selected || "closed" : undefined}>
       {stage}
       <div ref={paneRef} className="workflow-mobile-operation-pane" aria-label={tabletViewport ? "平板操作台" : "移动端操作台"}>
         <div className="workflow-mobile-recovery-slot" />
@@ -111,6 +114,10 @@ export function WorkflowLayout({ liveRail, mobileOperations, stage, incisionRail
       {createPortal(liveRail, rails.live, "workflow-live")}
       {createPortal(incisionRail, rails.incision, "workflow-incision")}
     </WorkbenchFrame>
+    {phoneBlocked && <div className="workflow-portrait-guard" role="alert">
+      <strong>请将手机转为竖屏使用</strong>
+      <p>照片、标记和医生确认将保留，转回竖屏后可继续操作。</p>
+    </div>}
     </WorkflowMobilePanelContext.Provider>
   );
 }

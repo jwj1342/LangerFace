@@ -2147,5 +2147,7 @@
   "皱纹检测结果已失效，请重新检测后再微调": "Wrinkle result expired. Detect again before refinement.",
   "LangerFace · 实时 RSTL 映射": "LangerFace · Live skin-line mapping",
   "LangerFace · React 工具入口": "LangerFace · Tools",
-  "React 工具入口": "Tools"
+  "React 工具入口": "Tools",
+  "请将手机转为竖屏使用": "Please hold your phone in portrait orientation",
+  "照片、标记和医生确认将保留，转回竖屏后可继续操作。": "Your photo, markings and clinician confirmation are preserved. Rotate back to portrait to continue."
 }

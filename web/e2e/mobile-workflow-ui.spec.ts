@@ -1,3 +1,4 @@
+import { PHONE_UA } from "./support/deviceIdentity";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -19,7 +20,7 @@ test.describe.configure({ mode: "serial" });
 test.use({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 1,
-  hasTouch: true,
+  hasTouch: true, userAgent: PHONE_UA,
   isMobile: true,
 });
 

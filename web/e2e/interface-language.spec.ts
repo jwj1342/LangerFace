@@ -1,3 +1,4 @@
+import { PHONE_UA } from "./support/deviceIdentity";
 import { expect, test, type Page } from "@playwright/test";
 import { uploadGeneratedPhoto } from "./support/incisionPhoto";
 
@@ -52,7 +53,7 @@ test('English covers workbenches and language preference survives navigation and
 });
 
 test.describe('phone language switch', () => {
-  test.use({viewport:{width:393,height:852},hasTouch:true,isMobile:true});
+  test.use({viewport:{width:393,height:852},hasTouch:true,userAgent:PHONE_UA,isMobile:true});
   test('fits left of export; preserves photo, nodes, edits, option values and dynamic feedback', async ({ page }) => {
     const errors:string[]=[];
     page.on('pageerror', error => errors.push(error.message));

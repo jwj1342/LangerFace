@@ -1,7 +1,8 @@
+import { PHONE_UA } from "./support/deviceIdentity";
 import { expect, test, type Page } from "@playwright/test";
 import { installGeneratedCamera, uploadGeneratedPhoto, uploadGeneratedPhotoWithControlledMarkers } from "./support/incisionPhoto";
 
-test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
+test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, userAgent: PHONE_UA, isMobile: true });
 
 async function nextCamera(page: Page) {
   await installGeneratedCamera(page);
@@ -32,6 +33,9 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
     });
     window.addEventListener("langerface:live-state", event => Reflect.set(window, "cameraLiveState", (event as CustomEvent).detail));
   });
+  await page.addInitScript(() => Object.defineProperty(screen.orientation, "type", {
+    configurable: true, get: () => innerWidth > innerHeight ? "landscape-primary" : "portrait-primary",
+  }));
   await page.goto("/app/workflow");
   await expect(page.locator(".mobile-upload-action")).toBeEnabled();
   await uploadGeneratedPhotoWithControlledMarkers(page, [{ xRatio: 0.72, yRatio: 0.75, radiusRatio: 0.02, filled: true }], "#fileInput");
@@ -56,9 +60,24 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
   await expect(page.locator("#saveReviewBtn")).toHaveText("已确认");
   await page.evaluate(() => { Reflect.set(window, "watchCameraReview", true); Reflect.set(window, "lostReviews", []); });
   const confirmedPath = await page.locator("[data-workflow-candidate]").getAttribute("d");
+  await page.setViewportSize({width:852,height:393});
+  await expect(page.getByRole("alert")).toContainText("请将手机转为竖屏使用");
+  await expect(page.locator(".workflow-workbench")).toHaveAttribute("inert", "");
+  await page.setViewportSize({width:393,height:852});
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(await page.locator("[data-workflow-candidate]").getAttribute("d")).toBe(confirmedPath);
+  await expect(page.locator("#saveReviewBtn")).toHaveText("已确认");
+  await expect(page.locator("#reviewerName")).toHaveValue("测试医生");
+  expect(await page.evaluate(() => Reflect.get(window,"lostReviews"))).toEqual([]);
+
   await page.getByRole("button", { name: "English", exact: true }).click();
   await expect(page.locator("#saveReviewBtn")).toHaveText("Confirmed");
   await expect(page.locator("#reviewerName")).toHaveValue("测试医生");
+  await page.setViewportSize({width:852,height:393});
+  await expect(page.getByRole("alert")).toContainText("Please hold your phone in portrait orientation");
+  await page.setViewportSize({width:393,height:852});
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.locator("#saveReviewBtn")).toHaveText("Confirmed");
   expect(await page.locator("[data-workflow-candidate]").getAttribute("d")).toBe(confirmedPath);
   expect(await page.evaluate(() => Reflect.get(window, "lostReviews"))).toEqual([]);
   await page.getByRole("button", { name: "中文", exact: true }).click();

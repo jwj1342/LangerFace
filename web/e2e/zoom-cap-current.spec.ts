@@ -1,3 +1,4 @@
+import { PHONE_UA , DESKTOP_UA } from "./support/deviceIdentity";
 import { expect, test } from "@playwright/test";
 
 import { uploadGeneratedPhoto } from "./support/incisionPhoto";
@@ -25,6 +26,7 @@ test("incision photo zoom reaches the desktop and touch-mobile caps", async ({ b
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       hasTouch: viewport.hasTouch,
+      userAgent: viewport.hasTouch ? PHONE_UA : DESKTOP_UA,
       isMobile: viewport.hasTouch,
     });
     const page = await context.newPage();
@@ -56,6 +58,7 @@ test("main photo view zoom reaches the desktop and touch-mobile caps", async ({ 
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
       hasTouch: viewport.hasTouch,
+      userAgent: viewport.hasTouch ? PHONE_UA : DESKTOP_UA,
       isMobile: viewport.hasTouch,
     });
     const page = await context.newPage();
