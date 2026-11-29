@@ -76,7 +76,7 @@ test("reviewed incision survives camera flips, mirroring, failed switch and retu
   await page.setViewportSize({width:393,height:852});
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.locator("#saveReviewBtn")).toHaveText("Confirmed");
-  expect(await page.locator("[data-workflow-candidate]").getAttribute("d")).toBe(confirmedPath);
+  await expect(page.locator("[data-workflow-candidate]")).toHaveAttribute("d", confirmedPath!);
   expect(await page.evaluate(() => Reflect.get(window, "lostReviews"))).toEqual([]);
   await page.getByRole("button", { name: "中文", exact: true }).click();
   await expect(page.locator("#saveReviewBtn")).toHaveText("已确认");
