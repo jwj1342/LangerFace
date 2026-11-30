@@ -1,3 +1,4 @@
+import { smoothProfileRstlLines, trimProfileRstlMasks } from "./profileRstlVisibility.ts";
 // 2D 渲染：线条叠加、细节放大窗、统计面板。
 import { SOLID, BAND, ZOOM_REGIONS } from "./constants.ts";
 import { liveBenchmark, sampleBenchmarkLines } from "./liveBenchmark.ts";
@@ -892,9 +893,12 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   const pairFilteredLines = temporaryCrossPairExperimentEnabled()
     ? experimentDisplayLines.filter((line) => !temporaryCrossPairLineHidden(line.name))
     : experimentDisplayLines;
-  const displayLines = temporarySingleLineExperimentEnabled()
+  const selectedDisplayLines = temporarySingleLineExperimentEnabled()
     ? pairFilteredLines.filter((line) => !temporarySingleLineHidden(line.name))
     : pairFilteredLines;
+  const displayLines = sourceState.sourceKind === "image" && !refineActive
+    ? smoothProfileRstlLines(selectedDisplayLines, lm)
+    : selectedDisplayLines;
   if (temporaryCrossPairExperimentEnabled() && crossPairExperimentDiagnosticKey !== `${experimentDisplayLines.length}:${displayLines.length}`) {
     crossPairExperimentDiagnosticKey = `${experimentDisplayLines.length}:${displayLines.length}`;
     console.info("[rstl-cross-hide] " + JSON.stringify({
@@ -1015,11 +1019,14 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
     // their current visibility/hand masks are always recomputed above.
     const liveSource = sourceState.sourceKind === "video" || sourceState.sourceKind === "camera";
     const liveOverlayActive = Boolean(renderState.incisionOverlay);
-    const safeMasks = sourceState.sourceKind === "image" || sourceState.paused
+    const topologyMasks = sourceState.sourceKind === "image" || sourceState.paused
       ? staticPhotoMasks(displayLines, rawMasks, hardExcludedMasks)
       : liveSource || liveOverlayActive
         ? rawMasks
         : buildLiveTopologyMasks(displayLines, rawMasks, hardExcludedMasks, lm, W, H);
+    const safeMasks = sourceState.sourceKind === "image"
+      ? trimProfileRstlMasks(displayLines, topologyMasks, lm, projectedSegmentsCross)
+      : topologyMasks;
     if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("rstlCrossDebugAll") === "1") {
       ctx.save();
       ctx.fillStyle = "#ff3030";
@@ -1079,7 +1086,7 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
     const evidenceLines = getWrinkleEvidenceLines();
     const evidenceColors = [
       ["forehead", "#ff9f1c"],
-      ["frown", "#ff4d6d"],
+      ["frown", "#4be57a"],
       ["wrinkle", "#00d4ff"],
       ["", "#ff832b"],
     ] as const;

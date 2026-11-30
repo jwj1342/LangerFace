@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import { pillowWrinkleWorkingTransform } from "../web/src/services/pillowBilinear.ts";
 
 const requireWeb = createRequire(new URL("../web/package.json", import.meta.url));
 const ts = requireWeb("typescript") as typeof import("../web/node_modules/typescript/lib/typescript.js");
@@ -41,7 +42,7 @@ async function delayedPhotoScenario(destination: "photo" | "camera" | "restored-
       AbortSignal,
       YOLO_WRINKLE_MODEL_SHA256: "model-hash",
       YOLO_WRINKLE_ONNX_VERSION: "test",
-      wrinkleWorkingTransform: () => ({ scale: 1 }),
+      pillowWrinkleWorkingTransform,
       toWrinkleWorkingPoint: (point: unknown) => point,
       numericFingerprint: async () => "fingerprint",
       wrinkleWorkerInstance: () => ({ seedYoloEvidence: async (request: { lines: Array<{ id: string }> }) => {
@@ -139,5 +140,24 @@ state.status = "detected";
 expectSummary(false, "YOLO 已检测");
 state.status = "applied";
 expectSummary(false, "共调整");
+
+const brow = { name: "standard_field_0109_left", region: "orbital_brow_upturn_v11" };
+const forehead = { name: "forehead", region: "forehead_bridge_arc_v15" };
+const colorState = {
+  status: "applied",
+  standardLines: [brow, forehead].map(line => ({ ...line, pts: [[0, 0], [1, 1]] })),
+  autoRefinedLines: [brow, forehead].map(line => ({ ...line, pts: [[0, 0], [2, 1]] })),
+  diagnostics: {
+    forehead_attraction_records: [{ final_accepted: true, rstl_curve_name: brow.name }],
+  },
+};
+const highlight = actualFunction("function getRefinementHighlightColor(",
+  "\nexport function updateLiveWrinkleMeshTracking", { state: colorState },
+  "getRefinementHighlightColor") as (line: typeof brow, index: number) => string | null;
+assert.equal(highlight(brow, 0), "#39E875",
+  "a brow-only attraction record must not color the moved brow curve orange");
+assert.equal(highlight(forehead, 1), "#FF7A00", "forehead curves retain their orange highlight");
+colorState.autoRefinedLines[0].pts = colorState.standardLines[0].pts;
+assert.equal(highlight(brow, 0), null, "an unchanged brow curve is not highlighted");
 
 console.log("Live wrinkle review regressions passed");

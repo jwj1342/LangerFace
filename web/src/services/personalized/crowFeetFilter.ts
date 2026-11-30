@@ -23,7 +23,7 @@ const FACE_OVAL = [
 // The MediaPipe oval stops near the visible forehead skin on high-angle
 // clinical photos. Keep a larger forehead-only margin so long horizontal
 // forehead wrinkles are not rejected as outside-face lines.
-const FOREHEAD_REGION_EXTENSION_RATIO = 0.08;
+const FOREHEAD_REGION_EXTENSION_RATIO = 0.122;
 
 function finitePoint(point: readonly number[] | undefined): point is readonly [number, number] {
   return Boolean(point) && Number.isFinite(point?.[0]) && Number.isFinite(point?.[1]);
@@ -167,14 +167,14 @@ export function selectNoseDorsumWrinkleLines<T extends WrinkleLineForRegionFilte
     const meanY = ys.reduce((sum, value) => sum + value, 0) / ys.length;
     const spanX = Math.max(...xs) - Math.min(...xs);
     const spanY = Math.max(...ys) - Math.min(...ys);
-    const endPointCount = Math.ceil(line.points.length * 0.1);
+    const endPointCount = Math.ceil(line.points.length * 0.15);
     const insideCount = line.points.filter((point) => withinBridge(point)).length;
     const tipsStayNearBridge = line.points.every((point, index) =>
       withinBridge(point)
         || ((index < endPointCount || index >= line.points.length - endPointCount)
-          && withinBridge(point, faceWidth * 0.01)));
+          && withinBridge(point, faceWidth * 0.015)));
     return withinBridge([meanX, meanY])
-      && insideCount / line.points.length >= 0.9
+      && insideCount / line.points.length >= 0.85
       && tipsStayNearBridge
       && spanX >= Math.max(faceWidth * 0.025, spanY * 1.5);
   }).sort((left, right) => {
