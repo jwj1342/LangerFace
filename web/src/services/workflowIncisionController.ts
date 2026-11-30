@@ -1346,7 +1346,7 @@ function savedCandidateUsable(state: WorkflowIncisionState, record: DynamicRecor
   const frame = sourceState.planning2d?.getFrameState();
   const source = record.workflow_source;
   const sourceChanged = frame?.kind === "image" && source?.photo_revision === frame.revision
-    && source.rstl_fingerprint !== projectedRstlFingerprint(activeProjectedRstlLines());
+    && source.rstl_fingerprint !== currentPhotoEditFingerprint();
   if (!record.workflow_source_invalidated && !sourceChanged) return true;
   record.workflow_source_invalidated = true;
   if (state.activeReviewRecordId === record.id) invalidateCandidate(state);
@@ -1588,6 +1588,13 @@ function activeProjectedRstlLines(): readonly ProjectedRstlLineInput[] | null {
     : null;
 }
 
+// The candidate consumes visible photo runs, but its review belongs to the
+// saved photo edits. Switching layers or projecting onto camera replaces
+// the render snapshot without changing those edits.
+function currentPhotoEditFingerprint(): string | null {
+  return projectedRstlFingerprint(renderState.refine2d.lines);
+}
+
 function projectedRstlFingerprint(lines: readonly ProjectedRstlLineInput[] | null): string | null {
   if (!lines?.length) return null;
   let hash = 2166136261;
@@ -1600,11 +1607,8 @@ function projectedRstlFingerprint(lines: readonly ProjectedRstlLineInput[] | nul
   lines.forEach((line, lineIndex) => {
     write(`${lineIndex}|${line.name || ""}|${line.region || ""}|${line.hidden ? 1 : 0}|`);
     for (const [start, length] of line.hiddenPointRuns || []) write(`${start}:${length};`);
-    for (const run of line.visiblePhotoRuns || [line.pts]) {
-      if (line.visiblePhotoRuns) write("|");
-      for (const point of run) {
-        write(`${Number(point[0]).toFixed(2)},${Number(point[1]).toFixed(2)},${Number(point[2]).toFixed(3)};`);
-      }
+    for (const point of line.pts) {
+      write(`${Number(point[0]).toFixed(2)},${Number(point[1]).toFixed(2)},${Number(point[2]).toFixed(3)};`);
     }
   });
   return `photo-rstl-v1:${lines.length}:${(hash >>> 0).toString(16).padStart(8, "0")}`;
@@ -1614,7 +1618,7 @@ function reconcileProjectedRstlSnapshot(state: WorkflowIncisionState): boolean {
   const frame = sourceState.planning2d?.getFrameState();
   // Photo-source invalidation must not revoke normal cross-media projection.
   if (frame?.kind !== "image") return false;
-  const currentFingerprint = projectedRstlFingerprint(activeProjectedRstlLines());
+  const currentFingerprint = currentPhotoEditFingerprint();
   state.lastProjectedRstlFingerprint = currentFingerprint;
   for (const record of state.saved) {
     if (record.workflow_source?.photo_revision === frame.revision
@@ -1682,7 +1686,7 @@ async function runWorkflow(state: WorkflowIncisionState, explicit = false, prese
   const photoProjection = frame ? workflowPhotoProjection(state, frame) : null;
   const atlas = activeAtlas(state);
   const projectedRstlLines = activeProjectedRstlLines();
-  const rstlFingerprint = projectedRstlFingerprint(projectedRstlLines);
+  const rstlFingerprint = currentPhotoEditFingerprint();
   state.pendingRstlFingerprint = rstlFingerprint;
   state.lastProjectedRstlFingerprint = rstlFingerprint;
   const queriedDirection = frame?.source && frame.landmarks?.length && state.centerRef
@@ -1724,7 +1728,7 @@ async function runWorkflow(state: WorkflowIncisionState, explicit = false, prese
       publish(state, "workflow_stale_source");
       return { status: "stale", requestId };
     }
-    const currentRstlFingerprint = projectedRstlFingerprint(activeProjectedRstlLines());
+    const currentRstlFingerprint = currentPhotoEditFingerprint();
     if (currentRstlFingerprint !== rstlFingerprint) {
       invalidateCandidate(state, "皮纹线在候选生成期间已更新，旧结果已丢弃；请重新生成候选。");
       state.lastProjectedRstlFingerprint = currentRstlFingerprint;
@@ -1770,7 +1774,7 @@ async function runWorkflow(state: WorkflowIncisionState, explicit = false, prese
   } catch (error) {
     if (!state.mounted || requestId !== state.workflowRequestId) return { status: "stale", requestId };
     if ((sourceRevision !== null && sourceState.planning2d?.getFrameState().revision !== sourceRevision)
-      || projectedRstlFingerprint(activeProjectedRstlLines()) !== rstlFingerprint) {
+      || currentPhotoEditFingerprint() !== rstlFingerprint) {
       invalidateCandidate(state, "候选来源在生成期间已变化，请重新生成。");
       publish(state, "workflow_stale_failure");
       return { status: "stale", requestId };

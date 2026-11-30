@@ -282,7 +282,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(staleMarker)), {
 const transitionNames = ["createState", "publishLiveOverlayState", "invalidateCandidate", "markCandidatePendingReview", "revokeActiveRecord",
   "invalidateSavedSources", "savedCandidateUsable", "activateRecord", "loadSavedCandidateState", "loadAndActivateRecord",
   "toggleSavedCandidateReviewStatus", "handleLibraryCommand", "reconcileProjectedRstlSnapshot",
-  "activeProjectedRstlLines", "projectedRstlFingerprint", "activatedCandidateShouldSurviveSourceChange",
+  "activeProjectedRstlLines", "currentPhotoEditFingerprint", "projectedRstlFingerprint", "activatedCandidateShouldSurviveSourceChange",
   "cameraIncisionActionsDisabled", "blockCameraIncisionAction",
   "applyTumorCommand", "importTumor", "runWorkflow"];
 const transitionSource = controllerAst.statements.filter((node: any) => ts.isFunctionDeclaration(node)
