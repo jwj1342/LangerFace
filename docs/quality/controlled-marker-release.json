@@ -326,19 +326,19 @@
   },
   "operatorEvaluation": {
     "status": "accepted",
-    "sourceDigest": "1d478ca31fde098c000b64883379e2756acdd236ce5861a1eb69613aa2b31ead",
-    "evidence": "docs/quality/PR250_DEVICE_MARKER_REVIEW_2026-11-29.md",
-    "confirmedAt": "2026-11-29T16:43:45.092679+00:00",
-    "operatorStatement": "已查看并接受，文件均已保存",
-    "note": "Explicit response to the current 78f2dc5 preview and 1d478ca3 source digest. UI acceptance only; not medical or physical-device validation, HF deployment or merge authorization."
+    "sourceDigest": "4396309f0572c3e388d3ff0a6c5fcef2090421516171ebe191ac88f8f13fe6bd",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-camera-review",
+    "confirmedAt": "2026-11-30",
+    "operatorStatement": "已确认最终版",
+    "note": "操作者确认已查看并接受最终版本，涉及的编辑器文件均已保存。"
   },
   "editorSaveConfirmation": {
     "status": "confirmed",
-    "sourceDigest": "1d478ca31fde098c000b64883379e2756acdd236ce5861a1eb69613aa2b31ead",
-    "evidence": "docs/quality/PR250_DEVICE_MARKER_REVIEW_2026-11-29.md",
-    "confirmedAt": "2026-11-29T16:43:45.092679+00:00",
-    "operatorStatement": "已查看并接受，文件均已保存",
-    "note": "Explicit response to the current 78f2dc5 preview and 1d478ca3 source digest. UI acceptance only; not medical or physical-device validation, HF deployment or merge authorization."
+    "sourceDigest": "4396309f0572c3e388d3ff0a6c5fcef2090421516171ebe191ac88f8f13fe6bd",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-camera-review",
+    "confirmedAt": "2026-11-30",
+    "operatorStatement": "已确认最终版",
+    "note": "操作者确认已查看并接受最终版本，涉及的编辑器文件均已保存。"
   },
   "history": [
     {
