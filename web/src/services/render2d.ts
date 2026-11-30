@@ -1,3 +1,5 @@
+import { smooth0119EndpointDisplayLines, standardDisplayBaseline } from "./rstlDisplayBaseline.ts";
+import { readRstlVisibilitySample, projectedSegmentsCross, trimProfileRstlMasks } from "./profileRstlVisibility.ts";
 // 2D 渲染：线条叠加、细节放大窗、统计面板。
 import { SOLID, BAND, ZOOM_REGIONS } from "./constants.ts";
 import { liveBenchmark, sampleBenchmarkLines } from "./liveBenchmark.ts";
@@ -86,106 +88,6 @@ let liveTopologyCache: LiveTopologyCache = {
   suppressed: null,
   framesSinceCheck: 0,
 };
-
-const RSTL_0119_NAMES = new Set([
-  "standard_field_0119_left",
-  "standard_field_0119_right",
-]);
-const RSTL_0118_NAMES = new Set([
-  "standard_field_0118_left",
-  "standard_field_0118_right",
-]);
-type DisplayMappedLine = MappedAtlasLine & {
-  hidden?: boolean;
-  hiddenPointRuns?: Array<[number, number]>;
-};
-
-/**
- * The 0119 cheek fan seeds have an endpoint zig-zag after surface projection.
- * Smooth only a short window at both ends for display; the atlas and mapped
- * middle section remain unchanged. Z is preserved so occlusion/depth ordering
- * continues to use the original surface depth.
- */
-function smooth0119EndpointDisplayLines(lines: readonly DisplayMappedLine[], height: number): DisplayMappedLine[] {
-  return lines.map((line) => {
-    const is0119 = RSTL_0119_NAMES.has(line.name);
-    const is0118 = RSTL_0118_NAMES.has(line.name);
-    if ((!is0119 && !is0118) || line.pts.length < 12) return line;
-    let points = line.pts.map((point) => [...point] as Vec3);
-    // Keep the correction local. A wider/stronger pass can move a cheek line
-    // into the face-hull edge or its neighbour and make it appear missing.
-    const passes = 6;
-    const window = Math.min(is0118 ? 24 : 12, Math.floor(points.length / 4));
-    // Include the join sample in the 0118 smoothing pass. Otherwise the
-    // original direction jump can simply move to the first untouched point.
-    const startWindow = is0118 ? window + 1 : window;
-    for (let pass = 0; pass < passes; pass += 1) {
-      const next = [...points];
-      for (let index = 1; index < startWindow; index += 1) {
-        next[index] = [...points[index]] as Vec3;
-        next[index][0] = 0.25 * points[index - 1][0] + 0.5 * points[index][0] + 0.25 * points[index + 1][0];
-        next[index][1] = 0.25 * points[index - 1][1] + 0.5 * points[index][1] + 0.25 * points[index + 1][1];
-      }
-      for (let index = is0118 ? points.length : points.length - window + 1;
-        index < points.length - 1; index += 1) {
-        next[index] = [...points[index]] as Vec3;
-        next[index][0] = 0.25 * points[index - 1][0] + 0.5 * points[index][0] + 0.25 * points[index + 1][0];
-        next[index][1] = 0.25 * points[index - 1][1] + 0.5 * points[index][1] + 0.25 * points[index + 1][1];
-      }
-      points = next;
-    }
-    // The nose-side endpoint is the first sample for the 0119 cheek fan.
-    // Rebuild only that short cap with a cubic Hermite segment so its tangent
-    // joins the untouched middle smoothly instead of flattening into a bump.
-    const startCount = startWindow - 1;
-    const start0 = [...points[0]] as Vec3;
-    const startN = [...points[startCount]] as Vec3;
-    const tangentSpan = Math.min(4, startCount);
-    const startTangent = [
-      (points[tangentSpan][0] - start0[0]) * (startCount / tangentSpan),
-      (points[tangentSpan][1] - start0[1]) * (startCount / tangentSpan),
-    ];
-    const outsideSpan = Math.min(tangentSpan, points.length - 1 - startCount);
-    const endTangent = [
-      (points[startCount + outsideSpan][0] - startN[0]) * (startCount / outsideSpan),
-      (points[startCount + outsideSpan][1] - startN[1]) * (startCount / outsideSpan),
-    ];
-    for (let index = 1; index < startCount; index += 1) {
-      const t = index / startCount;
-      const t2 = t * t;
-      const t3 = t2 * t;
-      const h00 = 2 * t3 - 3 * t2 + 1;
-      const h10 = t3 - 2 * t2 + t;
-      const h01 = -2 * t3 + 3 * t2;
-      const h11 = t3 - t2;
-      points[index][0] = h00 * start0[0] + h10 * startTangent[0]
-        + h01 * startN[0] + h11 * endTangent[0];
-      points[index][1] = h00 * start0[1] + h10 * startTangent[1]
-        + h01 * startN[1] + h11 * endTangent[1];
-    }
-    if (is0118) return { ...line, pts: points };
-    // Lower only the outer endpoint tail. The displacement ramps from zero
-    // at the join to a few pixels at the endpoint, so the middle and tangent
-    // remain unchanged.
-    const tailStart = points.length - window;
-    const maxDown = Math.max(1, Math.min(7, height * 0.0044));
-    for (let index = tailStart; index < points.length; index += 1) {
-      const t = (index - tailStart) / Math.max(1, points.length - 1 - tailStart);
-      points[index][1] += maxDown * t;
-    }
-    // Remove the residual end-cap rebound. Rebuild only the tail's vertical
-    // travel with a monotone smoothstep, so it cannot rise again at the last
-    // samples after the downward offset is applied.
-    const tailStartY = points[tailStart][1];
-    const tailEndY = Math.max(points.at(-1)![1], tailStartY + 1);
-    for (let index = tailStart; index < points.length; index += 1) {
-      const t = (index - tailStart) / Math.max(1, points.length - 1 - tailStart);
-      const eased = t * t * (3 - 2 * t);
-      points[index][1] = tailStartY + (tailEndY - tailStartY) * eased;
-    }
-    return { ...line, pts: points };
-  });
-}
 
 type AnyRecord = Record<string, any>;
 type IncisionZoomRegion = { kind: "incision_overlay" };
@@ -380,28 +282,6 @@ function currentFaceExpression() {
     eyeBlinkLeft: sourceState.eyeBlinkLeft,
     eyeBlinkRight: sourceState.eyeBlinkRight,
   };
-}
-
-function orientation2d(a: Vec3, b: Vec3, c: Vec3): number {
-  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-}
-
-/** Strict crossing test for projected RSTL segments. Endpoint touches are
- * deliberately excluded: neighbouring samples often share a pixel after a
- * side-pose projection and should not create artificial gaps. */
-function projectedSegmentsCross(a: [Vec3, Vec3], b: [Vec3, Vec3]): boolean {
-  const ab = orientation2d(a[0], a[1], b[0]);
-  const ac = orientation2d(a[0], a[1], b[1]);
-  const ba = orientation2d(b[0], b[1], a[0]);
-  const bb = orientation2d(b[0], b[1], a[1]);
-  const scale = Math.max(
-    Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1]),
-    Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]),
-    1,
-  );
-  const eps = scale * 1e-5;
-  return ((ab > eps && ac < -eps) || (ab < -eps && ac > eps))
-    && ((ba > eps && bb < -eps) || (ba < -eps && bb > eps));
 }
 
 function pointSegmentDistance2d(point: Vec3, segment: [Vec3, Vec3]): number {
@@ -832,10 +712,8 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   // the raw mapped frame. The display result may already include a committed
   // live transport; writing that result back as the baseline would apply the
   // same accepted displacement again on the next redraw.
-  const baselineDisplayLines = smooth0119EndpointDisplayLines(mapped, H);
-  // Photo-camera edits and their transport both use the displayed projection
-  // as their baseline. Avoid smoothing an already edited projection again.
-  const allDisplayLines = photoBaseline
+  const baselineDisplayLines = standardDisplayBaseline(mapped, lm, H, sourceState.sourceKind === "image");
+  const allDisplayLines = sourceState.sourceKind === "image" || photoBaseline
     ? getDisplayLines(baselineDisplayLines)
     : smooth0119EndpointDisplayLines(getDisplayLines(mapped), H);
   if (sourceState.sourceKind === "image" || sourceState.paused) {
@@ -915,7 +793,9 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   const visibleLineIndices = refineActive ? null : lineIndicesForDensity(displayLines || [], renderState.densityFrac);
   const hasMasks = masks.length > 0;
   // 外推的额头弧线要按头部包络 + 肤色再裁一次，否则会画到头发/背景/脸外（#141）
-  const foreheadSample = shouldDrawRstlLayer() ? readForeheadImageData(W, H) : null;
+  const needsPhotoSnapshot = sourceState.sourceKind === "image";
+  const foreheadSample = readRstlVisibilitySample(needsPhotoSnapshot, shouldDrawRstlLayer(),
+    () => readForeheadImageData(W, H));
   const photoHairMask = sourceState.sourceKind === "image" ? currentRstlPhotoHairMask() : null;
   const skinVisible = buildForeheadSkinVisibility(
     photoHairMask ? null : foreheadSample?.image || null,
@@ -957,7 +837,10 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   ctx.globalAlpha = renderState.opacity; ctx.lineWidth = Math.max(2, W / 1300);
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   let count = 0;
-  if (canDrawAtlas && shouldDrawRstlLayer() && mobileRstlLayerVisible()) {
+  const showRstl = shouldDrawRstlLayer() && mobileRstlLayerVisible();
+  const photoRunsByLine = needsPhotoSnapshot
+    ? displayLines.map((): Vec3[][] => []) : null;
+  if (canDrawAtlas && (showRstl || photoRunsByLine)) {
     const drawEntries: Array<{
       line: MappedAtlasLine;
       index: number;
@@ -1015,11 +898,14 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
     // their current visibility/hand masks are always recomputed above.
     const liveSource = sourceState.sourceKind === "video" || sourceState.sourceKind === "camera";
     const liveOverlayActive = Boolean(renderState.incisionOverlay);
-    const safeMasks = sourceState.sourceKind === "image" || sourceState.paused
+    const topologyMasks = sourceState.sourceKind === "image" || sourceState.paused
       ? staticPhotoMasks(displayLines, rawMasks, hardExcludedMasks)
       : liveSource || liveOverlayActive
         ? rawMasks
         : buildLiveTopologyMasks(displayLines, rawMasks, hardExcludedMasks, lm, W, H);
+    const safeMasks = sourceState.sourceKind === "image"
+      ? trimProfileRstlMasks(displayLines, topologyMasks, lm, projectedSegmentsCross)
+      : topologyMasks;
     if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("rstlCrossDebugAll") === "1") {
       ctx.save();
       ctx.fillStyle = "#ff3030";
@@ -1063,6 +949,8 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
               && lowerFaceVisible(point) && chinAppearanceVisible(point)))
           : [run];
         for (const photoRun of photoRuns) {
+          photoRunsByLine?.[li].push(photoRun);
+          if (!showRstl) continue;
           ctx.beginPath(); ctx.moveTo(photoRun[0][0], photoRun[0][1]);
           for (let i = 1; i < photoRun.length; i++) ctx.lineTo(photoRun[i][0], photoRun[i][1]);
           ctx.stroke();
@@ -1070,16 +958,20 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
       }
       if (isPartner) ctx.setLineDash([]);
       ctx.globalAlpha = savedAlpha;
-      count++;
+      if (showRstl) count++;
     }
   }
   if (sample) sample.stages.rstlStrokes = performance.now() - linesStart;
   const wrinklesStart = sample ? performance.now() : 0;
+  renderState.photoRstlSnapshot = photoRunsByLine ? {
+    source: sourceState.source, system: renderState.system,
+    lines: displayLines.map((line, index) => ({ ...line, visiblePhotoRuns: photoRunsByLine[index] })),
+  } : null;
   if (canDrawAtlas && shouldDrawWrinkleLayer() && mobileWrinkleLayerVisible()) {
     const evidenceLines = getWrinkleEvidenceLines();
     const evidenceColors = [
       ["forehead", "#ff9f1c"],
-      ["frown", "#ff4d6d"],
+      ["frown", "#4be57a"],
       ["wrinkle", "#00d4ff"],
       ["", "#ff832b"],
     ] as const;

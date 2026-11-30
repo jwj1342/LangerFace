@@ -241,6 +241,15 @@ export function buildChinAppearanceVisibility(
     ))
     .filter((value): value is Lab => Boolean(value));
   if (!reference.length) return () => false;
+  // Use skin halfway between each lip corner and its jaw landmark. In an
+  // oblique photo this captures the lit cheek even when the centre is shaded.
+  const lateral = [[61, 176], [291, 400]].flatMap(([mouthIndex, jawIndex]) => {
+    const mouth = landmarks?.[mouthIndex], jaw = landmarks?.[jawIndex];
+    if (!mouth || !jaw) return [];
+    const x = (mouth[0] + jaw[0]) / 2;
+    const color = sample(x, (mouth[1] + jaw[1]) / 2);
+    return color ? [{ x, color }] : [];
+  });
   return (point) => {
     if (!point) return false;
     // Apply the appearance gate through the entire lower-face band. This keeps
@@ -248,7 +257,15 @@ export function buildChinAppearanceVisibility(
     // outside the central chin reference.
     if (point[1] < lip[1] + chinHeight * 0.25) return true;
     const color = sample(point[0], point[1]);
-    return Boolean(color && Math.min(...reference.map((value) => labDistance(color, value))) <= 30);
+    if (!color) return false;
+    if (reference.some(value => labDistance(color, value) <= 30)) return true;
+    // Only extend coverage toward a same-side reference with matching skin
+    // chroma. This keeps pale, neutral support surfaces outside the new rule.
+    return lateral.some(ref => (ref.x - chin[0]) * (point[0] - chin[0]) > 0
+      && color[1] > 0 && color[2] > 0
+      && Math.hypot(color[1], color[2]) > 10
+      && Math.hypot(color[1] - ref.color[1], color[2] - ref.color[2]) <= 12
+      && labDistance(color, ref.color) <= 30);
   };
 }
 

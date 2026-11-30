@@ -1,3 +1,4 @@
+import { trimProfileRstlMasks } from "./profileRstlVisibility.ts";
 import {
   innerMouthTriangles,
   noseTriangles,
@@ -17,6 +18,7 @@ import type { Triangle, Vec3 } from "./softBody.ts";
 
 export interface RstlRenderLine extends MappedAtlasLine {
   hidden?: boolean;
+  hiddenPointRuns?: readonly (readonly [number, number])[];
 }
 
 export interface RstlRenderPlanEntry {
@@ -69,6 +71,7 @@ export function buildRstlRenderPlan({
   const hasHandMasks = handMasks.length > 0;
   const plan: RstlRenderPlanEntry[] = [];
 
+  const masks = lines.map((): number[] => []);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     if (!visibleLineIndices.has(lineIndex)) continue;
     const line = lines[lineIndex];
@@ -79,14 +82,17 @@ export function buildRstlRenderPlan({
       : line.pts.map(() => true);
     const mask = line.pts.map((point, pointIndex) => {
       const triangleIndex = line.tris[pointIndex];
+      if (line.hiddenPointRuns?.some(([start, length]) => pointIndex >= start && pointIndex < start + length)) return 0;
       if (innerMouth.has(triangleIndex)) return 0;
       if (!foreheadMask[pointIndex] || !pointVisible(point)) return 0;
-      if (triangleVisibility && !triangleVisibility[triangleIndex]) return 0;
+      if (triangleVisibility && Number.isInteger(triangleIndex) && !triangleVisibility[triangleIndex]) return 0;
       if (hasHandMasks && pointInHandMasks(toPoint2(point), handMasks)) return 0;
       return 1;
     });
-    const runs = visibleRuns(line.pts, mask);
-    plan.push({ lineIndex, line, runs });
+    masks[lineIndex] = mask;
+    plan.push({ lineIndex, line, runs: [] });
   }
+  const finalMasks = trimProfileRstlMasks(lines, masks, landmarks);
+  for (const entry of plan) entry.runs = visibleRuns(entry.line.pts, finalMasks[entry.lineIndex]);
   return plan;
 }

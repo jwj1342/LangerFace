@@ -1,5 +1,7 @@
 export interface WrinkleWorkingTransform {
   scale: number;
+  scaleX?: number;
+  scaleY?: number;
   offsetX: number;
   offsetY: number;
 }
@@ -65,8 +67,8 @@ export function toWrinkleWorkingPoint(
   working: WrinkleWorkingTransform,
 ): [number, number] {
   return [
-    point[0] * working.scale + working.offsetX,
-    point[1] * working.scale + working.offsetY,
+    point[0] * (working.scaleX ?? working.scale) + working.offsetX,
+    point[1] * (working.scaleY ?? working.scale) + working.offsetY,
   ];
 }
 
@@ -75,7 +77,7 @@ export function fromWrinkleWorkingPoint(
   working: WrinkleWorkingTransform,
 ): [number, number] {
   return [
-    (point[0] - working.offsetX) / working.scale,
-    (point[1] - working.offsetY) / working.scale,
+    (point[0] - working.offsetX) / (working.scaleX ?? working.scale),
+    (point[1] - working.offsetY) / (working.scaleY ?? working.scale),
   ];
 }

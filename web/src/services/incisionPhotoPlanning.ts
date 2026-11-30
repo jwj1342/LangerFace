@@ -180,6 +180,7 @@ export function incisionPhotoStatusPresentation({
 
 export interface IncisionPhotoGeometry {
   rstl: MappedAtlasLine[];
+  visibleRstl: MappedAtlasLine[];
   center: Vec3 | null;
   planningCenter: Vec3 | null;
   lesionToPlanningCenterPx: number | null;
@@ -334,6 +335,7 @@ export interface IncisionPhotoRenderInput {
 }
 
 export interface ProjectedRstlLineInput {
+  visiblePhotoRuns?: Vec3[][];
   name?: string;
   region?: string;
   pts: readonly Vec3[];
@@ -1938,7 +1940,7 @@ export function buildIncisionPhotoGeometry({
   const rstl = staticPhotoAtlasMapping.map(atlasLines, landmarks, triangles);
   const directionReferenceRstl = projectedRstlLines?.length
     ? visibleCurrentProjectedRstlLines(projectedRstlLines, landmarks, triangles)
-    : visibleProjectedRstlLines(rstl, landmarks, triangles);
+    : visibleProjectedRstlLines(rstl, landmarks, triangles, candidateSkinVisible);
   const rstlBoundaryVisible: VisibilityPredicate = (point) => Boolean(
     point && projectedRstlUpperForeheadSupportsPoint(point, directionReferenceRstl),
   );
@@ -2176,6 +2178,7 @@ export function buildIncisionPhotoGeometry({
     : null;
   return {
     rstl,
+    visibleRstl: directionReferenceRstl,
     center: detectedCenter,
     planningCenter: renderedPlanningCenter,
     lesionToPlanningCenterPx: detectedCenter && renderedPlanningCenter
@@ -2287,59 +2290,27 @@ function visibleCurrentProjectedRstlLines(
   landmarks: Vec3[],
   triangles: Triangle[],
 ): VisibleProjectedRstlLine[] {
-  const visibleRuns: VisibleProjectedRstlLine[] = [];
-  lines.forEach((line, sourceLineIndex) => {
-    if (line.hidden || line.pts.length < 2) return;
-    const hiddenIndices = new Set<number>();
-    for (const [start, length] of line.hiddenPointRuns || []) {
-      const first = Math.max(0, Math.floor(Number(start)));
-      const end = Math.min(line.pts.length, first + Math.max(0, Math.floor(Number(length))));
-      for (let index = first; index < end; index += 1) hiddenIndices.add(index);
-    }
-    let runStart = 0;
-    for (let index = 0; index <= line.pts.length; index += 1) {
-      if (index < line.pts.length && !hiddenIndices.has(index)) continue;
-      if (index - runStart >= 2) {
-        const pts = line.pts.slice(runStart, index).map((point) => [...point] as Vec3);
-        const tris = line.tris?.slice(runStart, index).map(Number) || [];
-        const mapped: MappedAtlasLine = {
-          name: line.name || `projected-rstl-${sourceLineIndex}`,
-          region: line.region || "unknown",
-          pts,
-          tris,
-        };
-        // Current refine lines are already in photo coordinates. Preserve the
-        // live renderer's clipping when triangle provenance is available; a
-        // provenance-free line is treated as an explicitly visible snapshot.
-        const plannedRuns = tris.length === pts.length
-          ? buildRstlRenderPlan({
-            lines: [mapped],
-            landmarks,
-            triangles,
-            clip: true,
-            densityFraction: 1,
-          }).flatMap((entry) => entry.runs)
-          : [pts];
-        visibleRuns.push(...plannedRuns.filter((run) => run.length >= 2).map((run) => ({
-          ...mapped,
-          pts: run,
-          tris: [],
-          sourceLineIndex,
-        })));
-      }
-      runStart = index + 1;
-    }
-  });
-  return visibleRuns;
+  const mapped = lines.map((line, index) => ({
+    ...line, name: line.name || `projected-rstl-${index}`, region: line.region || "unknown",
+    pts: [...line.pts], tris: [...(line.tris || [])],
+  }));
+  if (lines.every(line => line.visiblePhotoRuns !== undefined)) {
+    return mapped.flatMap((line, sourceLineIndex) => line.visiblePhotoRuns!.map(pts => ({
+      ...line, pts, tris: [], sourceLineIndex,
+    })));
+  }
+  return visibleProjectedRstlLines(mapped, landmarks, triangles);
 }
 
 function visibleProjectedRstlLines(
   rstl: MappedAtlasLine[],
   landmarks: Vec3[],
   triangles: Triangle[],
+  skinVisible?: VisibilityPredicate,
 ): VisibleProjectedRstlLine[] {
   return buildRstlRenderPlan({
     lines: rstl,
+    skinVisible,
     landmarks,
     triangles,
     clip: true,
@@ -2689,18 +2660,8 @@ export function renderIncisionPhotoPlanning(input: IncisionPhotoRenderInput): In
   const skinVisible = canvasForeheadSkinVisibility(context, sourceWidth, sourceHeight, input.landmarks);
   const geometry = buildIncisionPhotoGeometry({ ...input, candidateSkinVisible: skinVisible });
 
-  const rstlRenderPlan = buildRstlRenderPlan({
-    lines: geometry.rstl,
-    landmarks: input.landmarks,
-    triangles: input.triangles,
-    clip: true,
-    densityFraction: 1,
-    skinVisible,
-  });
-  for (const entry of rstlRenderPlan) {
-    for (const run of entry.runs) {
-      drawPath(context, run, "rgba(255, 0, 200, 0.95)", strokeWidths.rstl);
-    }
+  for (const line of geometry.visibleRstl) {
+    drawPath(context, line.pts, "rgba(255, 0, 200, 0.95)", strokeWidths.rstl);
   }
   if (geometry.diameterEstimate.length >= 2) {
     context.setLineDash([8, 6]);

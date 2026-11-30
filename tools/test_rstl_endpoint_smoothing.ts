@@ -1,17 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import fs from 'node:fs';
-import { stripTypeScriptTypes } from 'node:module';
-
-const source = fs.readFileSync(new URL('../web/src/services/render2d.ts', import.meta.url), 'utf8');
-const start = source.indexOf('function smooth0119EndpointDisplayLines(');
-const end = source.indexOf('\ntype AnyRecord', start);
-assert.ok(start >= 0 && end > start, 'exercise the production endpoint smoother');
-const smooth = new Function('RSTL_0119_NAMES', 'RSTL_0118_NAMES',
-  stripTypeScriptTypes(source.slice(start, end)) + ';return smooth0119EndpointDisplayLines;')(
-    new Set(['standard_field_0119_left', 'standard_field_0119_right']),
-    new Set(['standard_field_0118_left', 'standard_field_0118_right']),
-  );
+import { smooth0119EndpointDisplayLines as smooth } from '../web/src/services/rstlDisplayBaseline.ts';
+import type { Vec3 } from '../web/src/services/softBody.ts';
 // Frozen output hashes were captured from the pre-optimization smoother.
 const expected: Record<string, string> = {
   "11:320": "01559d129292996b841ca750b7606d01291c3a9383e3a80b6e65008cf3a3e61d",
@@ -35,13 +25,13 @@ const expected: Record<string, string> = {
 };
 for (const count of [11, 12, 13, 40, 100, 250]) for (const height of [320, 640, 1400]) {
   const lines = ['0118_left', '0118_right', '0119_left', '0119_right', '0117_left'].map((name, i) => ({
-    name: 'standard_field_' + name, region: 'cheek', hiddenPointRuns: [[1, 2]],
+    name: 'standard_field_' + name, region: 'cheek', hiddenPointRuns: [[1, 2] as [number, number]], tris: [],
     pts: Array.from({ length: count }, (_, j) =>
-      [10 + j + Math.sin(j / 3), 80 + i * 10 + Math.cos(j / 4), -j / 50]),
+      [10 + j + Math.sin(j / 3), 80 + i * 10 + Math.cos(j / 4), -j / 50] as Vec3),
   }));
   const original = structuredClone(lines);
   const result = smooth(lines, height);
-  const hash = createHash('sha256').update(JSON.stringify(result)).digest('hex');
+  const hash = createHash('sha256').update(JSON.stringify(result.map(({tris, ...line}) => line))).digest('hex');
   assert.equal(hash, expected[`${count}:${height}`], 'exact pre-optimization numeric output');
   assert.deepStrictEqual(lines, original, 'smoothing must not mutate input or hidden runs');
   if (count >= 12) {

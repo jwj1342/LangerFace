@@ -1,3 +1,4 @@
+import { standardDisplayBaseline } from "./rstlDisplayBaseline.ts";
 import { FaceLandmarker } from "@mediapipe/tasks-vision";
 import visionWasmLoaderUrl from "../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js?url";
 import visionWasmBinaryUrl from "../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm?url";
@@ -33,8 +34,9 @@ import {
   fromWrinkleWorkingPoint,
   toWrinkleWorkingPoint,
   wrinkleSourceSize,
-  wrinkleWorkingTransform,
+  type WrinkleWorkingTransform,
 } from "./liveWrinkleMath.ts";
+import { buildPillowWrinklePixels, pillowWrinkleWorkingTransform } from "./pillowBilinear.ts";
 import { V6_RSTL_ALGORITHM } from "./personalized/v6RstlRefinementV9.ts";
 import {
   YOLO_WRINKLE_INPUT_SIZE,
@@ -90,12 +92,9 @@ export interface LiveWrinkleEvidenceLine {
   points: Array<[number, number]>;
 }
 
-interface WorkingFrame {
+interface WorkingFrame extends WrinkleWorkingTransform {
   imageData: ImageData;
   size: number;
-  scale: number;
-  offsetX: number;
-  offsetY: number;
 }
 
 interface FramewiseDetectionFrame {
@@ -298,22 +297,18 @@ export function buildWrinkleWorkingFrame(
   height: number,
   maximumSize = 1280,
 ): WorkingFrame {
-  const { size, scale, targetWidth, targetHeight, offsetX, offsetY } =
-    wrinkleWorkingTransform(width, height, maximumSize);
   const canvas = wrinkleWorkingScratch ||= document.createElement("canvas");
-  if (canvas.width !== size) canvas.width = size;
-  if (canvas.height !== size) canvas.height = size;
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
   const context = wrinkleWorkingContext ||= canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("无法建立皱纹检测画布");
-  context.fillStyle = "#000";
-  context.fillRect(0, 0, size, size);
-  context.drawImage(source, offsetX, offsetY, targetWidth, targetHeight);
+  context.clearRect(0, 0, width, height);
+  context.drawImage(source, 0, 0, width, height);
+  const original = context.getImageData(0, 0, width, height);
+  const { pixels, transform } = buildPillowWrinklePixels(original.data, width, height, maximumSize);
   return {
-    imageData: context.getImageData(0, 0, size, size),
-    size,
-    scale,
-    offsetX,
-    offsetY,
+    ...transform,
+    imageData: new ImageData(pixels, transform.size, transform.size),
   };
 }
 
@@ -339,11 +334,10 @@ function currentStandardLines(landmarks: Vec3[]): EditableRefineLine[] {
   }));
 }
 
-function currentDisplayedStandardLines(landmarks: Vec3[]): EditableRefineLine[] {
+function currentDisplayedStandardLines(landmarks: Vec3[], height: number): EditableRefineLine[] {
   const atlasLines = modelState.atlases[renderState.system] || modelState.atlases.rstl;
-  return cloneMappedLines(mapAtlas(atlasLines, landmarks, modelState.triangles as any[], {
-    ...RSTL_STANDARD_MAPPING_OPTIONS,
-  }));
+  const mapped = mapAtlas(atlasLines, landmarks, modelState.triangles as any[], RSTL_STANDARD_MAPPING_OPTIONS);
+  return cloneMappedLines(standardDisplayBaseline(mapped, landmarks, height, sourceState.sourceKind === "image"));
 }
 
 function wrinkleWorkerInstance(): LiveWrinklePipelineWorkerClient {
@@ -392,7 +386,7 @@ async function detectServerImageWrinkles(
       || !Array.isArray(payload.lines) || !payload.lines.length) {
     throw new Error("服务器返回了无效的皱纹中心线数据");
   }
-  const serverTransform = wrinkleWorkingTransform(payload.width, payload.height, working.size);
+  const serverTransform = pillowWrinkleWorkingTransform(payload.width, payload.height, working.size);
   const lines = payload.lines.map((line) => ({
     id: line.id,
     sourceComponentId: line.sourceComponentId,
@@ -448,10 +442,15 @@ function assertRefinementGate(diagnostics: Record<string, any>): void {
   const trajectoryGlabellar = String(diagnostics.glabellar_trajectory_attraction_version || "")
     .startsWith("forehead-trajectory-attraction-");
   const trajectoryAny = trajectoryForehead || trajectoryGlabellar;
-  if (!trajectoryAny && diagnostics.algorithm !== V6_RSTL_ALGORITHM) failures.push("algorithm");
-  if (!trajectoryAny && diagnostics.two_sided_nearest_matching !== true) failures.push("two_sided_nearest_matching");
-  if (!trajectoryAny && diagnostics.forehead_nearest_single_curve_matching !== true) failures.push("forehead_nearest_single_curve_matching");
-  if (!trajectoryAny && diagnostics.regional_nearest_single_curve_matching !== true) failures.push("regional_nearest_single_curve_matching");
+  const noseOnly = diagnostics.guidance_channels_isolated === true
+    && diagnostics.nose_bridge_evidence_line_count > 0
+    && diagnostics.forehead_evidence_line_count === 0
+    && diagnostics.glabellar_evidence_line_count === 0;
+  const checkLegacyMatching = !trajectoryAny && !noseOnly;
+  if (checkLegacyMatching && diagnostics.algorithm !== V6_RSTL_ALGORITHM) failures.push("algorithm");
+  if (checkLegacyMatching && diagnostics.two_sided_nearest_matching !== true) failures.push("two_sided_nearest_matching");
+  if (checkLegacyMatching && diagnostics.forehead_nearest_single_curve_matching !== true) failures.push("forehead_nearest_single_curve_matching");
+  if (checkLegacyMatching && diagnostics.regional_nearest_single_curve_matching !== true) failures.push("regional_nearest_single_curve_matching");
   // Forehead multi-curve attraction intentionally allows one wrinkle to own
   // several nearby forehead RSTL curves. Apply the legacy limits to the
   // remaining regional channels only.
@@ -692,11 +691,13 @@ export function getRefinementHighlightColor(
   // Newly generated nose-dorsum curves have no standard baseline to compare.
   if (!baseline) return region === "personalized_nose_dorsum_wrinkle_v1" ? "#00C8FF" : null;
   if (JSON.stringify(baseline.pts) === JSON.stringify(refined.pts)) return null;
+  // Brow curves retain their regional color even when the shared trajectory
+  // routine records their movement under forehead_attraction_records.
+  if (region === "orbital_brow_upturn_v11") return "#39E875";
   if (region.includes("forehead") || state.diagnostics?.forehead_attraction_records?.some(
     (record: Record<string, unknown>) => record.final_accepted === true && record.rstl_curve_name === line.name)) {
     return "#FF7A00";
   }
-  if (region === "orbital_brow_upturn_v11") return "#39E875";
   const noseIndices = new Set<number>(state.diagnostics?.nose_hybrid_refinement?.movedCurveIndices || []);
   if (region.includes("nose") || region === "brow_lower_bridge"
       || noseIndices.has(index) || region === "personalized_nose_dorsum_wrinkle_v1") {
@@ -983,7 +984,7 @@ async function runCurrentWrinkleAnalysis({ force = false }: { force?: boolean } 
       ? sourceState.imageCacheLM
       : sourceState.lastLM;
     const displayedStandardAtStart = displayedLandmarksAtStart?.length
-      ? currentDisplayedStandardLines(displayedLandmarksAtStart)
+      ? currentDisplayedStandardLines(displayedLandmarksAtStart, els.canvas.height)
       : null;
     const landmarks = await detectV9ReferenceLandmarks(
       source,
@@ -992,7 +993,7 @@ async function runCurrentWrinkleAnalysis({ force = false }: { force?: boolean } 
     );
     if (generation !== state.generation) return;
     state.standardLines = currentStandardLines(landmarks);
-    state.displayStandardLines = displayedStandardAtStart;
+    state.displayStandardLines = displayedStandardAtStart ?? currentDisplayedStandardLines(landmarks, els.canvas.height);
     const working = buildWrinkleWorkingFrame(
       source,
       sourceSize.width,
