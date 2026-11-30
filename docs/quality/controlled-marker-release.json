@@ -12,7 +12,7 @@
       "可恢复"
     ],
     "status": "candidate",
-    "sourceDigest": "4396309f0572c3e388d3ff0a6c5fcef2090421516171ebe191ac88f8f13fe6bd",
+    "sourceDigest": "95f65ca413cb538a2dedbb559ae5080fd384da1be976c1e1cfa6fc2ccc6f1e3e",
     "algorithmDigest": "a0c304232c9a9bf9c679f89cdce6e1fa8e829a6cd94ce066e4690d78c7d4b1dc",
     "changeSlug": "public-static-refinement-runtime-recovery",
     "previous": {
@@ -306,19 +306,19 @@
   },
   "archive": {
     "status": "verified",
-    "sourceDigest": "4396309f0572c3e388d3ff0a6c5fcef2090421516171ebe191ac88f8f13fe6bd",
-    "manifestPath": "local_outputs/recovery-packages/pr251-camera-review-final/manifest.json",
-    "manifestSha256": "fad1c1704706979fb8e4ca5451f634ba3ee4d90fd68e5ef472c7f44d8d05026a",
+    "sourceDigest": "95f65ca413cb538a2dedbb559ae5080fd384da1be976c1e1cfa6fc2ccc6f1e3e",
+    "manifestPath": "local_outputs/recovery-packages/pr251-photo-layer-restore/manifest.json",
+    "manifestSha256": "21619344806d1dcf7cf23a3f0a940dcdaeb95fc5c17dee75cbed38b93e8eebeb",
     "scopeConfigSha256": "7f42b89650fb60ef5ac930daf9024c4fd7e122f7c03b4cb4fc77e9fec527f5fb",
     "verifiedAt": "2026-11-30",
-    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-camera-review",
-    "note": "独立恢复包，含切换摄像头后的照片编辑身份修复。"
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-photo-layer-restore",
+    "note": "独立恢复包包含本轮显示基线、像素采样修复与测试。"
   },
   "scopeBoundaryReview": {
     "status": "confirmed",
-    "manifestSha256": "fad1c1704706979fb8e4ca5451f634ba3ee4d90fd68e5ef472c7f44d8d05026a",
+    "manifestSha256": "21619344806d1dcf7cf23a3f0a940dcdaeb95fc5c17dee75cbed38b93e8eebeb",
     "confirmedAt": "2026-11-29T16:43:45.092679+00:00",
-    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-camera-review",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-photo-layer-restore",
     "operatorStatement": "有新的comment，修正后推送",
     "confirmationKind": "explicit_pr250_repair_controls_review_fix_push_request",
     "scope": "Restore existing repair and clear-repair controls in the phone marker dock, with native-touch regressions. Product changes confined to shared CSS. No controller, detector, model, medical rule or paper figure changes.",

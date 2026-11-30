@@ -22,3 +22,4 @@ local_outputs/recovery-packages/pr250-device-marker-review-20261129/** -text lin
 local_outputs/recovery-packages/pr250-phone-repair-controls-20261130/** -text linguist-generated=true
 local_outputs/recovery-packages/pr251-master-integration/** -text linguist-generated=true
 local_outputs/recovery-packages/pr251-camera-review-final/** -text linguist-generated=true
+local_outputs/recovery-packages/pr251-photo-layer-restore/** -text linguist-generated=true
