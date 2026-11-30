@@ -1,3 +1,4 @@
+import { t as translate } from "../i18n/language.ts";
 import {
   captureImageViewState,
   clearCanvasDisplayFit,
@@ -51,7 +52,7 @@ import { loadVideoFirstFrame } from "./videoSource.ts";
 import { setLive, setMsg, setTransientMsg } from "./liveUi.ts";
 import { cancelFrame, drawSourceFrame, loop, redrawPausedFrame, requestFrame } from "./pipelineLoop.ts";
 import { ensureImageReady, ensureReady } from "./pipelineModels.ts";
-import { workflowCameraPhotoRequired, workflowOverlayMatchesPhoto } from "./workflowPhotoCamera.ts";
+import { beginWorkflowCameraTransition, workflowCameraPhotoRequired, workflowOverlayMatchesPhoto } from "./workflowPhotoCamera.ts";
 
 type SourceKind = "camera" | "video" | "image";
 let sourceOperationId = 0;
@@ -224,7 +225,9 @@ export async function startCamera(options: StartCameraOptions = {}): Promise<voi
     pendingStream = null;
   };
   if (cameraActive && !switching) {
-    restoreStaticSourceOrPlaceholder(renderState.incisionOverlay);
+    const endTransition = beginWorkflowCameraTransition(renderState.incisionOverlay);
+    try { restoreStaticSourceOrPlaceholder(renderState.incisionOverlay); }
+    finally { endTransition(); }
     els.cam.setAttribute("aria-pressed", "false");
     return;
   }
@@ -233,6 +236,7 @@ export async function startCamera(options: StartCameraOptions = {}): Promise<voi
     setTransientMsg(workflowCameraPhotoRequired);
     return;
   }
+  const endTransition = beginWorkflowCameraTransition(renderState.incisionOverlay);
   let restoreOverlay: typeof renderState.incisionOverlay = null;
   let leftPhoto = false;
   if (needsPhoto) {
@@ -319,6 +323,7 @@ export async function startCamera(options: StartCameraOptions = {}): Promise<voi
     setMsg(detail.message);
     sourceState.cameraError = detail.message;
   } finally {
+    endTransition();
     if (cameraPendingOperation === operationId) {
       cameraPendingOperation = null;
       sourceState.cameraPending = false;
@@ -339,7 +344,7 @@ export function showCameraPlaceholder(message = ""): void {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `${Math.max(18, Math.round(width / 46))}px system-ui, sans-serif`;
-  ctx.fillText(message, width / 2, height / 2);
+  ctx.fillText(translate(message), width / 2, height / 2);
   ctx.restore();
 }
 

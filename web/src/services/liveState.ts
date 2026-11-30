@@ -100,6 +100,7 @@ export interface RefinePick {
 
 export interface RefineHistoryEntry {
   label: string;
+  dirty: boolean;
   lines: EditableRefineLine[];
 }
 

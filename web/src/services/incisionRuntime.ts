@@ -1,3 +1,4 @@
+import { sourceText } from "../i18n/language.ts";
 import * as THREE from "three";
 
 import { compileIncisionOverlay, pointToSurfaceRef } from "./incisionOverlay.ts";
@@ -166,38 +167,38 @@ function currentTumorFormSnapshot() {
     boundaryMode: els.boundaryMode?.value,
     boundaryActive: Boolean(S.boundaryActive),
     boundaryPointCount: S.boundaryPoints?.length || 0,
-    boundaryStatus: els.boundaryStatus?.textContent || "",
+    boundaryStatus: sourceText(els.boundaryStatus) || "",
     boundaryStatusWarn: Boolean(els.boundaryStatus?.classList?.contains("warn")),
-    pickState: els.pickState?.textContent || "",
-    anatomyPreview: els.anatomyPreview?.textContent || "",
+    pickState: sourceText(els.pickState) || "",
+    anatomyPreview: sourceText(els.anatomyPreview) || "",
     anatomyPreviewWarn: Boolean(els.anatomyPreview?.classList?.contains("warn")),
   });
 }
 function currentSecondaryCueSnapshot() {
   return buildIncisionSecondaryCueSnapshot({
     present: Boolean(S.secondaryCues),
-    stateLabel: els.secondaryCueState?.textContent || "未导入",
-    summary: els.secondaryCueSummary?.textContent || "仅展示自然皱襞、皱纹和皮表肿物边界的低置信度线索；不会自动改变肿物边界或候选切口。",
+    stateLabel: sourceText(els.secondaryCueState) || "未导入",
+    summary: sourceText(els.secondaryCueSummary) || "仅展示自然皱襞、皱纹和皮表肿物边界的低置信度线索；不会自动改变肿物边界或候选切口。",
     manualConfirmed: Boolean(els.secondaryCueConfirmed?.checked),
   });
 }
 function currentPrivacyAuditSnapshot() {
   return buildIncisionPrivacyAuditSnapshot({
-    stateLabel: els.privacyState?.textContent || "本地几何",
-    message: els.privacyAudit?.textContent || "所有切口 workflow 均在浏览器本地执行，不配置或调用远程模型。",
+    stateLabel: sourceText(els.privacyState) || "本地几何",
+    message: sourceText(els.privacyAudit) || "所有切口 workflow 均在浏览器本地执行，不配置或调用远程模型。",
   });
 }
 function currentAssetLoadingSnapshot() {
   return buildIncisionAssetLoadingSnapshot({
     visible: !els.assetLoading?.classList?.contains("hidden"),
-    text: els.assetLoadingText?.textContent || "准备下载 MediaPipe 面部表面、个体化张力线和切口规划资产。",
+    text: sourceText(els.assetLoadingText) || "准备下载 MediaPipe 面部表面、个体化张力线和切口规划资产。",
   });
 }
 
 function currentHeadAssetSnapshot(): IncisionHeadAssetState {
   return S.headAsset || {
     id: "pending",
-    label: "RSTL 资产加载中",
+    label: "皮纹线资产加载中",
     topologyId: "unknown",
     topologyVersion: "unknown",
     vertexCount: 0,
@@ -258,12 +259,12 @@ function currentEditSnapshot() {
   return buildIncisionEditSnapshot({
     edit,
     tipAngleDeg: Number(els.tipAngle?.value || baseTipAngleDeg()),
-    statusLabel: els.editStatus?.textContent || "工具建议",
+    statusLabel: sourceText(els.editStatus) || "工具建议",
     statusActive: Boolean(els.editStatus?.classList?.contains("active")),
     editActive: incisionEditIsActive(edit),
     widthScaleVisible: !els.widthScaleWrap?.classList?.contains("hidden"),
     tipAngleVisible: !els.tipAngleWrap?.classList?.contains("hidden"),
-    historyLabel: els.editHistoryState?.textContent || "编辑版本：v1 · 无已提交调整",
+    historyLabel: sourceText(els.editHistoryState) || "编辑版本：v1 · 无已提交调整",
     undoDisabled: Boolean(els.undoEdit?.disabled),
     redoDisabled: Boolean(els.redoEdit?.disabled),
   });
@@ -304,7 +305,7 @@ function publishIncisionState(reason = "state_update") {
   if (!S.mounted || typeof window === "undefined" || !els.stageStatus) return;
   dispatchControllerEvent(INCISION_CONTROLLER_STATE_EVENT, buildIncisionControllerSnapshot({
     reason,
-    stageStatus: els.stageStatus?.textContent || "",
+    stageStatus: sourceText(els.stageStatus) || "",
     stageStatusTone: els.stageStatus?.dataset.tone === "warning" ? "warning" : "normal",
     assetLoading: currentAssetLoadingSnapshot(),
     headAsset: currentHeadAssetSnapshot(),

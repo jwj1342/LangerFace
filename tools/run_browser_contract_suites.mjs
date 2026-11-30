@@ -11,10 +11,8 @@ import { captureMarkerIdentity } from "./marker_runtime_identity.mts";
 // Fixed inventory approved with the routing change. Adding/removing a test
 // requires an explicit inventory update, rather than silently reducing coverage.
 export const EXPECTED = [
-  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","small phone pending marker controls fit and cancellation preserves retry"],"project":"chromium","suite":"production"},
-  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","lower photo marker placement stays reachable and confirms recognition"],"project":"chromium","suite":"production"},
-  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","original controls remain bound while phone panels switch and resize"],"project":"chromium","suite":"production"},
-  {"file":"web/e2e/workflow-entry.spec.ts","full_title_parts":["site root opens the workflow and the launcher retains all three tools"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["narrow mouse layout preserves the original canvas and real refine quality"],"project":"source-contract","suite":"source"},
+  {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["width transitions retain desktop controls and layer state on fine pointers"],"project":"source-contract","suite":"source"},
   {"file":"web/e2e/clinical-theme.spec.ts","full_title_parts":["public workflow entrypoints share the blue clinical action theme"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["workflow scroll and upload remain usable: fine393"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["workflow scroll and upload remain usable: fine560"],"project":"chromium","suite":"production"},
@@ -26,8 +24,6 @@ export const EXPECTED = [
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["workflow scroll and upload remain usable: desktop1440"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["workflow gesture assertion detects a locked existing mobile pane"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["workflow wheel assertion detects a locked narrow fallback root"],"project":"chromium","suite":"production"},
-  {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["narrow mouse layout preserves the original canvas and real refine quality"],"project":"source-contract","suite":"source"},
-  {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["width transitions retain desktop controls and layer state on fine pointers"],"project":"source-contract","suite":"source"},
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["desktop workflow keeps the three-column shell while status text remains hidden"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["a visibility-limited candidate prompts for a reviewer before confirmation"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/freehand-mobile-regression.spec.ts","full_title_parts":["mobile freehand exits an empty session and draws after leaving controlled marker"],"project":"chromium","suite":"production"},
@@ -44,11 +40,21 @@ export const EXPECTED = [
   {"file":"web/e2e/incision-workbench.spec.ts","full_title_parts":["live workbench controls use the same readable clinical theme"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/incision-workbench.spec.ts","full_title_parts":["mobile layout shows the 3D stage before the long review form"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/incision-workbench.spec.ts","full_title_parts":["clinical summary hides internal codes and exposes the rule validation boundary"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/interface-language.spec.ts","full_title_parts":["English covers workbenches and language preference survives navigation and reload"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/interface-language.spec.ts","full_title_parts":["phone language switch","fits left of export; preserves photo, nodes, edits, option values and dynamic feedback"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/interface-language.spec.ts","full_title_parts":["phone language switch","switch works when browser storage is unavailable"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/live-incision-overlay.spec.ts","full_title_parts":["approved incision reaches photo, uploaded video, and MediaStream camera"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/mobile-workflow-ui.spec.ts","full_title_parts":["phone review fixes stay visible, independent, and desktop-isolated"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/surgery-contrast.spec.ts","full_title_parts":["contrast helper composites ancestor backgrounds and reads placeholder color"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/surgery-contrast.spec.ts","full_title_parts":["surgery buttons remain readable across loading, hover, pressed, and selected states"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-camera-review.spec.ts","full_title_parts":["reviewed incision survives camera flips, mirroring, failed switch and returning to the same photo"],"project":"chromium","suite":"photo-camera"},
+  {"file":"web/e2e/workflow-entry.spec.ts","full_title_parts":["site root opens the workflow and the launcher retains all three tools"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-header-grid.spec.ts","full_title_parts":["phone workflow header uses a valid single-column grid"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","compact tools remain independent and bound across panels and device layouts"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","lower photo marker placement stays reachable and confirms recognition"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","small phone pending marker controls fit and cancellation preserves retry"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","phone feedback wraps across full rows without hiding review or wrinkle messages"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-mobile-layout.spec.ts","full_title_parts":["phone workflow layout","phone wrinkle guidance remains usable after restoring manual edits"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-regressions.spec.ts","full_title_parts":["photo risk policy preserves red opening violations and normal non-opening warnings"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-regressions.spec.ts","full_title_parts":["simplified workflow keeps one confirmed current record and removes candidate-library actions"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-regressions.spec.ts","full_title_parts":["PR226 v035 reviewed original generates and activates a fresh incision"],"project":"chromium","suite":"production"},
@@ -60,6 +66,8 @@ export const EXPECTED = [
   {"file":"web/e2e/workflow-regressions.spec.ts","full_title_parts":["subcutaneous overlay stays centered and controlled scan keeps its fixed range"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-regressions.spec.ts","full_title_parts":["simplified workflow desktop","does not save or restore drafts and omits retired controls"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/workflow-regressions.spec.ts","full_title_parts":["simplified workflow mobile","does not save or restore drafts and omits retired controls"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-tablet-layout.spec.ts","full_title_parts":["tablet touch layouts combine controls in one scroller and retain nodes across rotation and automatic resizing"],"project":"chromium","suite":"production"},
+  {"file":"web/e2e/workflow-tablet-layout.spec.ts","full_title_parts":["desktop and phone detect automatically and ignore obsolete saved overrides"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/zoom-cap-current.spec.ts","full_title_parts":["incision photo zoom reaches the desktop and touch-mobile caps"],"project":"chromium","suite":"production"},
   {"file":"web/e2e/zoom-cap-current.spec.ts","full_title_parts":["main photo view zoom reaches the desktop and touch-mobile caps"],"project":"chromium","suite":"production"}
 ];
@@ -653,7 +661,7 @@ export async function main(args = process.argv.slice(2)) {
   const npmCli = process.env.npm_execpath;
   const ci = { prepared: false, attached: false };
   try {
-    assert.equal(EXPECTED.length, 51);
+    assert.equal(EXPECTED.length, 59);
     assertInventory(EXPECTED, EXPECTED);
     assert.equal(SOURCE.length, 2);
     await assertPortsClosed();
@@ -692,6 +700,8 @@ export async function main(args = process.argv.slice(2)) {
     const selections = [
       { name: "production", config: "playwright.config.ts",
         expected: EXPECTED.filter(row => row.suite === "production"), extra: [] },
+      { name: "photo-camera", config: "playwright.photo-camera.config.ts",
+        expected: EXPECTED.filter(row => row.suite === "photo-camera"), extra: [] },
       ...SOURCE.map((row, index) => ({
         name: `source-${index + 1}`, config: "playwright.source-contract.config.ts", expected: [row],
         extra: ["--grep", `${row.full_title_parts.at(-1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s+@source-contract)?$`],
@@ -715,11 +725,11 @@ export async function main(args = process.argv.slice(2)) {
         assertIdentity(captureMarkerIdentity(undefined), expectedIdentity);
         const result = await run(selection.name, [playwright, "test", "--config", selection.config,
           ...selection.extra, "--workers=1", "--retries=0",
-          "--output", join(folder, selection.name)], selection.name === "production" ? 900_000 : 180_000, true);
+          "--output", join(folder, selection.name)], selection.name === "production" ? 900_000 : selection.name === "photo-camera" ? 300_000 : 180_000, true);
         assert.equal(result.code, 0, `${selection.name} failed`);
         const report = result.report();
         assertResults(report, selection.expected);
-        if (selection.name === "production") {
+        if (selection.name === "production" || selection.name === "photo-camera") {
           assertIdentity(JSON.parse(readFileSync(join(WEB, "dist/marker-runtime-identity.json"))), expectedIdentity);
         }
         state[selection.name] = { stats: report.stats, inventory: reportRows(report).map(key) };

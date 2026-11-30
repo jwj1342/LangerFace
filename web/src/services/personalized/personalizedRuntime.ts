@@ -1,3 +1,4 @@
+import { t as translate } from "../../i18n/language.ts";
 /**
  * 表情 atlas 微调 Demo — 浏览器引导采集 UI / 会话
  *
@@ -340,7 +341,7 @@ function updateGuide() {
     }
   } else if (sess.stage === "done") {
     els.guideTitle.textContent = "采集完成 · 对比结果";
-    els.guideSub.textContent = "绿色=皱纹严格并集，灰色=初始 RSTL，洋红=V9 个性化 RSTL，青色=法向位移";
+    els.guideSub.textContent = "绿色=皱纹严格并集，灰色=初始皮纹线，洋红=V9 个性化皮纹线，青色=法向位移";
     els.coach.classList.add("hidden");
     setMeters(0, 1);
   }
@@ -637,20 +638,20 @@ function drawLegend(
   cctx.lineWidth = 3;
   cctx.beginPath(); cctx.moveTo(x, y - 3); cctx.lineTo(x + 14, y - 3); cctx.stroke();
   cctx.fillStyle = "#fce7f3";
-  cctx.fillText(`洋红：V9 个性化 RSTL（${lineCount} 条）`, x + 20, y);
+  cctx.fillText(translate(`洋红：V9 个性化皮纹线（${lineCount} 条）`), x + 20, y);
   cctx.strokeStyle = "rgba(150,160,175,0.85)";
   cctx.beginPath(); cctx.moveTo(x, y + 15); cctx.lineTo(x + 14, y + 15); cctx.stroke();
   cctx.fillStyle = "#cbd5e1";
-  cctx.fillText(`灰线：初始 atlas（${lineCount} 条）`, x + 20, y + 18);
+  cctx.fillText(translate(`灰线：初始 atlas（${lineCount} 条）`), x + 20, y + 18);
   cctx.strokeStyle = "rgba(67,217,255,0.92)";
   cctx.beginPath(); cctx.moveTo(x, y + 33); cctx.lineTo(x + 14, y + 33); cctx.stroke();
   cctx.fillStyle = "#b8efff";
-  cctx.fillText("青色：法向位移箭头", x + 20, y + 36);
+  cctx.fillText(translate("青色：法向位移箭头"), x + 20, y + 36);
   if (hasWrinkles) {
     cctx.fillStyle = "rgba(53,233,155,0.92)";
     cctx.fillRect(x, y + 48, 14, 4);
     cctx.fillStyle = "#bdf8dc";
-    cctx.fillText("绿色：多表情皱纹严格并集", x + 20, y + 54);
+    cctx.fillText(translate("绿色：多表情皱纹严格并集"), x + 20, y + 54);
   }
 }
 
@@ -990,13 +991,13 @@ function releaseMediaUrls(): void {
 // 人脸视频调试录制默认关闭；勾选后仍需一次显式同意，明确用途、留存位置和生命周期。
 function consentToDebugRecording(): boolean {
   if (!els.recordDebugMedia?.checked) return false;
-  const agreed = typeof confirm !== "function" || confirm(
+  const agreed = typeof confirm !== "function" || confirm(translate(
     "将录制静息及每个表情每轮的人脸视频与同步关键点。\n\n"
     + "用途：仅用于本机算法调试。\n"
     + "留存：只在当前标签页内存中，不写入本地存储；服务器模式下仅 YOLO 所需图像会发送给服务器推理。\n"
     + "生命周期：刷新、关闭页面、重新开始采集或点「丢弃调试录制」即清除。\n\n"
     + "确认开启人脸视频录制？",
-  );
+  ));
   if (!agreed) {
     els.recordDebugMedia.checked = false;
     return false;
@@ -1416,7 +1417,7 @@ function renderFinalExports(): void {
       </div>`).join("");
     els.compareSummary.innerHTML =
       `<div style="font-size:13px;font-weight:700;margin-bottom:2px">最终曲线 ${curves.length}/${seeds.length} · 直接证据 ${refinedLines} 条 · 连续场移动 ${movedLines} 条</div>
-       <div class="hint" style="margin-bottom:6px">绿=皱纹并集 · 灰=初始 RSTL · 洋红=V6 结果 · 青=法向位移</div>
+       <div class="hint" style="margin-bottom:6px">绿=皱纹并集 · 灰=初始皮纹线· 洋红=V6 结果 · 青=法向位移</div>
        <div style="font-size:12px;font-weight:600;margin-bottom:2px">全线平均偏移 ${cmp.meanAll.toFixed(1)}px · 移动点 ${(coverage * 100).toFixed(0)}%</div>
        ${lines || "<span class='hint'>暂无对比数据</span>"}`;
   }
@@ -1467,8 +1468,8 @@ function renderFinalExports(): void {
     sx.setLineDash([]);
     sx.fillStyle = "#e5e7eb";
     sx.font = "13px sans-serif";
-    sx.fillText(`初始 atlas（${seeds.length} 条）`, 8, SIZE + 18);
-    sx.fillText(`最终中性模板（${curves.length} 条）`, SIZE + 20, SIZE + 18);
+    sx.fillText(translate(`初始 atlas（${seeds.length} 条）`), 8, SIZE + 18);
+    sx.fillText(translate(`最终中性模板（${curves.length} 条）`), SIZE + 20, SIZE + 18);
     links.push(`<a href="${sideC.toDataURL("image/png")}" download="side_by_side.png">下载并排对比</a>`);
   } catch (_) {}
 
@@ -1548,7 +1549,7 @@ function renderFinalExports(): void {
   links.push(`<a download="curves_compare.json" href="${URL.createObjectURL(blob)}">下载对比 JSON</a>`);
   if (sess?.v6Result?.payload) {
     const v6Blob = new Blob([JSON.stringify(sess.v6Result.payload, null, 2)], { type: "application/json" });
-    links.push(`<a download="personalized_rstl.json" href="${URL.createObjectURL(v6Blob)}">下载 V9 个性化 RSTL JSON</a>`);
+    links.push(`<a download="personalized_rstl.json" href="${URL.createObjectURL(v6Blob)}">下载 V9 个性化皮纹线JSON</a>`);
   }
   if (sess?.v6Result?.activeAtlas) {
     const atlasBlob = new Blob([JSON.stringify(sess.v6Result.activeAtlas, null, 2)], { type: "application/json" });
@@ -1867,7 +1868,7 @@ async function runLocalYoloV6(session: RuntimeSession): Promise<RuntimeSession> 
   const confidenceMap = fused.confidence || null;
   const directionQ = fused.directionQ || null;
 
-  setLocalPipelineStatus("正在按皱纹位置与走势执行 RSTL V9 局部法向微调…", 76);
+  setLocalPipelineStatus("正在按皱纹位置与走势执行皮纹线V9 局部法向微调…", 76);
   const seeds = session.displaySeeds || session.seeds || [];
   const refined = await refineV6({
     seeds,
@@ -2708,7 +2709,7 @@ function runSession(lmPx: Point2[], bs: BlendshapeDict, now: number): void {
         }
         const loadedAtlas = atlasLines;
         const loadedTriangles = triangles;
-        if (!loadedAtlas || !loadedTriangles) throw new Error("面部拓扑或 RSTL atlas 尚未加载");
+        if (!loadedAtlas || !loadedTriangles) throw new Error("面部拓扑或皮纹线atlas 尚未加载");
         const mesh3 = (sess.refMesh || []).map((p: Point2): Point3 => [p[0], p[1], 0]);
         if (mesh3.length < 100) throw new Error("关键点不足");
         const masks = buildMasksFromMesh(sess.refMesh, SIZE);
@@ -2724,7 +2725,7 @@ function runSession(lmPx: Point2[], bs: BlendshapeDict, now: number): void {
         }));
         if (topologySeeds.length !== loadedAtlas.length
           || topologySeeds.some((line, id) => line.pts.length !== (loadedAtlas[id].points?.length || 0))) {
-          throw new Error("初始 RSTL 的曲线或点数未保持");
+          throw new Error("初始皮纹线的曲线或点数未保持");
         }
         sess.q0 = prior.q0;
         sess.seeds = topologySeeds;
@@ -3159,6 +3160,9 @@ export function mountPersonalizedWorkbench() {
   els.debug?.addEventListener("click", downloadDebugPayload, options);
   els.discardDebugMedia?.addEventListener("click", discardDebugRecording, options);
   window.addEventListener("pagehide", releaseMediaUrls, options);
+  window.addEventListener("langerface:language-change", () => {
+    if (sess?.v6Result && !processing) renderFinalExports();
+  }, options);
   els.wrinkleMaskDownload?.addEventListener("click", () => downloadCanvas(els.wrinkleMaskCanvas, "wrinkle_mask_strict_union"), options);
   els.wrinkleSemanticDownload?.addEventListener("click", () => downloadCanvas(els.wrinkleSemanticCanvas, "wrinkle_mask_semantic_front"), options);
   els.wrinkleAlignmentDownload?.addEventListener("click", () => downloadCanvas(els.wrinkleAlignmentCanvas, "wrinkle_alignment_audit"), options);

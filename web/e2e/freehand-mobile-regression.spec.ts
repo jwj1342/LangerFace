@@ -1,3 +1,4 @@
+import { PHONE_UA , TABLET_UA , DESKTOP_UA } from "./support/deviceIdentity";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 import { uploadGeneratedPhoto, uploadGeneratedPhotoWithControlledMarkers } from "./support/incisionPhoto";
@@ -10,7 +11,12 @@ async function openPhoneIncision(page: Page, section?: string) {
   if (!await slot.isVisible()) await page.getByRole("button", { name: "切口设计", exact: true }).click();
   if (section) {
     const summary = slot.locator("summary").filter({ hasText: section });
-    if (await summary.locator("..").getAttribute("open") === null) await summary.click();
+    // Planning/adjustment are permanently expanded in the compact phone UI.
+    if (await summary.count()) {
+      if (await summary.locator("..").getAttribute("open") === null) await summary.click();
+    } else {
+      await expect(slot.getByText(section, { exact: true }).first()).toBeVisible();
+    }
   }
 }
 
@@ -46,7 +52,7 @@ test.describe.configure({ mode: "serial" });
 test.use({
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 1,
-  hasTouch: true,
+  hasTouch: true, userAgent: PHONE_UA,
   isMobile: true,
 });
 
@@ -139,16 +145,18 @@ async function dragUpFrom(page: Page, start: { x: number; y: number }) {
   }
 }
 
-async function expectGestureScrolls(page: Page, target: "pane" | "root" | "document", timeout = 10_000, touch = true) {
+async function expectGestureScrolls(page: Page, target: "pane" | "tablet" | "root" | "document", timeout = 10_000, touch = true) {
   const offset = () => page.evaluate((kind) => (
     kind === "pane" ? document.querySelector(".workflow-mobile-sheet-scroll")?.scrollTop ?? 0
+      : kind === "tablet" ? document.querySelector(".workflow-mobile-operation-pane")?.scrollTop ?? 0
       : kind === "root" ? document.querySelector(".workflow-workbench")?.scrollTop ?? 0
         : document.scrollingElement?.scrollTop ?? 0
   ), target);
   const before = await offset();
   const viewport = page.viewportSize();
   if (!viewport) throw new Error("scroll test requires a fixed viewport");
-  const sheet = target === "pane" ? await page.locator(".workflow-mobile-sheet-scroll").boundingBox() : null;
+  const sheet = target === "pane" ? await page.locator(".workflow-mobile-sheet-scroll").boundingBox()
+    : target === "tablet" ? await page.locator(".workflow-mobile-operation-pane").boundingBox() : null;
   const start = sheet ? { x: sheet.x + 6, y: sheet.y + sheet.height - 10 } : { x: 10, y: viewport.height - 24 };
   if (touch) await dragUpFrom(page, start);
   else {
@@ -191,7 +199,10 @@ for (const layout of scrollLayouts) {
       baseURL,
       viewport: { width: layout.width, height: layout.height },
       hasTouch: layout.touch,
-      isMobile: layout.touch,
+      userAgent: layout.mobile ? PHONE_UA : layout.touch ? TABLET_UA : DESKTOP_UA,
+      // Chromium's isMobile also emits a mobile UA hint. Touch tablets must
+      // not advertise a contradictory phone hint beside their tablet UA.
+      isMobile: layout.mobile,
       deviceScaleFactor: 1,
     });
     if (!layout.touch) await emulateMouseOnly(context);
@@ -199,7 +210,10 @@ for (const layout of scrollLayouts) {
     try {
       await page.goto("/app/workflow?developer=1");
       await expect(page.locator("#workflowStageStatus")).toContainText("切口规划资产已就绪", { timeout: 45_000 });
-      const scrollTarget = layout.mobile ? "pane" : layout.width <= 560 ? "root" : "document";
+      // The live adapter mounts asynchronously after incision assets; its styles and state must be ready.
+      await expect(page.locator("#modelBadge")).toContainText("照片模型就绪", { timeout: 45_000 });
+      const scrollTarget = layout.mobile ? "pane" : layout.width <= 560 ? "root"
+        : layout.touch && layout.width <= 1400 ? "tablet" : "document";
       await expect(page.locator('[data-workflow-mobile="true"] > .workflow-mobile-operation-pane')).toHaveCount(layout.mobile ? 1 : 0);
       await expect(page.locator(".mobile-workflow-dock")).toHaveCount(layout.mobile ? 1 : 0);
       await expect(page.locator('[data-workflow-mobile="true"] .workflow-mobile-recovery-slot')).toHaveCount(layout.mobile ? 1 : 0);
@@ -278,7 +292,7 @@ test("workflow gesture assertion detects a locked existing mobile pane", async (
 
 test("workflow wheel assertion detects a locked narrow fallback root", async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, isMobile: false,
+    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, userAgent: DESKTOP_UA, isMobile: false,
   });
   try {
     await emulateMouseOnly(context);
@@ -306,13 +320,14 @@ test("workflow wheel assertion detects a locked narrow fallback root", async ({ 
 test("narrow mouse layout preserves the original canvas and real refine quality",
   { tag: "@source-contract" }, async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, isMobile: false,
+    baseURL, viewport: { width: 393, height: 726 }, hasTouch: false, userAgent: DESKTOP_UA, isMobile: false,
   });
   try {
     await emulateMouseOnly(context);
     const page = await context.newPage();
     await page.goto("/app/workflow?developer=1");
     await expect(page.locator("#workflowStageStatus")).toContainText("切口规划资产已就绪");
+    await expect(page.locator("#modelBadge")).toContainText("照片模型就绪", { timeout: 45_000 });
     await assertSourceRuntime(page);
     const result = await page.evaluate(async () => {
       const fitPath = "/src/services/liveCanvasFit.ts";
@@ -332,7 +347,7 @@ test("narrow mouse layout preserves the original canvas and real refine quality"
       const state = renderState.refine2d;
       state.active = true;
       state.latestAutoLines = [line("a", 100), line("b", 140)];
-      state.undoStack = [{ label: "synthetic-layout-regression",
+      state.undoStack = [{ label: "synthetic-layout-regression", dirty: true,
         lines: [line("a", 100), line("b", 110.204)] }];
       undoRefine();
       const box = els.canvas.getBoundingClientRect();
@@ -340,7 +355,7 @@ test("narrow mouse layout preserves the original canvas and real refine quality"
       const root = document.querySelector<HTMLElement>(".workflow-workbench")!;
       root.scrollTop = 200;
       els.upload.focus();
-      state.undoStack = [{ label: "after-scroll-and-focus",
+      state.undoStack = [{ label: "after-scroll-and-focus", dirty: true,
         lines: [line("a", 100), line("b", 110.204)] }];
       undoRefine();
       return { width: box.width, height: box.height, left: box.left,
@@ -357,6 +372,7 @@ test("narrow mouse layout preserves the original canvas and real refine quality"
     expect(result.hidden).toBe(true);
     expect(result.afterScrollAndFocusBox).toEqual(result.originalBox);
     expect(result.quality).toEqual(result.originalQuality);
+    await expect(page.locator("#modelBadge")).toContainText("照片模型就绪", { timeout: 45_000 });
     await assertSourceRuntime(page);
   } finally {
     await context.close();
@@ -366,13 +382,14 @@ test("narrow mouse layout preserves the original canvas and real refine quality"
 test("width transitions retain desktop controls and layer state on fine pointers",
   { tag: "@source-contract" }, async ({ browser, baseURL }) => {
   const context = await browser.newContext({
-    baseURL, viewport: { width: 900, height: 900 }, hasTouch: false, isMobile: false,
+    baseURL, viewport: { width: 900, height: 900 }, hasTouch: false, userAgent: DESKTOP_UA, isMobile: false,
   });
   try {
     await emulateMouseOnly(context);
     const page = await context.newPage();
     await page.goto("/app/workflow?developer=1");
     await expect(page.locator("#workflowStageStatus")).toContainText("切口规划资产已就绪");
+    await expect(page.locator("#modelBadge")).toContainText("照片模型就绪", { timeout: 45_000 });
     await assertSourceRuntime(page);
     await page.evaluate(async () => {
       const path = "/src/services/mobileWorkflowVisibility.ts";
@@ -423,6 +440,7 @@ test("width transitions retain desktop controls and layer state on fine pointers
     }
     await page.mouse.up();
     await expect.poll(() => page.locator("[data-workflow-boundary]").getAttribute("d")).toMatch(/^M /);
+    await expect(page.locator("#modelBadge")).toContainText("照片模型就绪", { timeout: 45_000 });
     await assertSourceRuntime(page);
   } finally {
     await context.close();
@@ -512,7 +530,7 @@ test("desktop workflow keeps the three-column shell while status text remains hi
     baseURL,
     viewport: { width: 1440, height: 960 },
     deviceScaleFactor: 1,
-    hasTouch: false,
+    hasTouch: false, userAgent: DESKTOP_UA,
     isMobile: false,
   });
   const page = await context.newPage();
@@ -630,14 +648,19 @@ test("mobile freehand exits an empty session and draws after leaving controlled 
     const layout = await page.locator(".workflow-workbench").evaluate((root) => {
       const stageElement = root.querySelector<HTMLElement>(":scope > .stage");
       const pane = root.querySelector<HTMLElement>(".workflow-mobile-sheet-scroll");
-      if (!stageElement || !pane) return null;
+      const dock = root.querySelector<HTMLElement>(".mobile-workflow-dock");
+      if (!stageElement || !pane || !dock) return null;
       const stageBox = stageElement.getBoundingClientRect();
       const paneBox = pane.getBoundingClientRect();
+      const dockBox = dock.getBoundingClientRect();
       const paneStyle = getComputedStyle(pane);
       return {
         rootHeight: root.getBoundingClientRect().height,
         stageHeight: stageBox.height,
         stageTop: stageBox.top,
+        dockTop: dockBox.top,
+        dockHeight: dockBox.height,
+        dockBottom: dockBox.bottom,
         paneTop: paneBox.top,
         paneOverflowY: paneStyle.overflowY,
         paneScrollbarWidth: paneStyle.scrollbarWidth,
@@ -646,8 +669,12 @@ test("mobile freehand exits an empty session and draws after leaving controlled 
     });
     expect(layout).not.toBeNull();
     expect(layout!.rootHeight).toBeCloseTo(viewport.height, 0);
-    const expectedStageHeight = viewport.height - 142;
+    // The compact dock occupies 90px; the sheet overlays the remaining stage.
+    expect(layout!.dockHeight).toBeCloseTo(90, 0);
+    expect(layout!.dockBottom).toBeCloseTo(viewport.height, 0);
+    const expectedStageHeight = viewport.height - layout!.dockHeight;
     expect(layout!.stageHeight).toBeCloseTo(expectedStageHeight, 0);
+    expect(layout!.stageTop + layout!.stageHeight).toBeCloseTo(layout!.dockTop, 0);
     expect(layout!.paneTop).toBeLessThan(layout!.stageTop + layout!.stageHeight);
     expect(layout!.paneOverflowY).toBe("auto");
     expect(layout!.paneScrollbarWidth).toBe("thin");
@@ -688,7 +715,8 @@ test("mobile freehand exits an empty session and draws after leaving controlled 
   await expect(page.locator("#ellipseRatio")).toHaveCount(0);
 
   const markerStageHeight = await stage.evaluate((element) => element.getBoundingClientRect().height);
-  expect(markerStageHeight).toBeCloseTo(844 - 142, 0);
+  const markerDock = await page.locator(".mobile-workflow-dock").boundingBox();
+  expect(markerStageHeight).toBeCloseTo(844 - markerDock!.height, 0);
 
   await page.setViewportSize({ width: 430, height: 711 });
   await expect.poll(async () => Math.round((await page.locator("#canvas").boundingBox())?.width || 0))

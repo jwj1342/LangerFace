@@ -181,7 +181,7 @@ assert.deepEqual(resultAfterTransfer, expectedFallback, "post-transfer failure k
 
 const refineModule = ts.createSourceFile("liveRefine2d.ts", read("web/src/services/liveRefine2d.ts"), ts.ScriptTarget.Latest, true);
 const projectedRefineNames = ["beginFrozenRefineSession", "setLatestAutoLines", "projectPhotoRstlBaseline",
-  "startPhotoRstlProjection", "getDisplayLines", "commitRefineForLive", "toggleRefine2d"];
+  "startPhotoRstlProjection", "getDisplayLines", "commitRefineForLive", "finishRefine2d", "finishRefineDrag", "toggleRefine2d"];
 const projectedRefineSource = refineModule.statements.filter((node: any) => ts.isFunctionDeclaration(node)
   && projectedRefineNames.includes(node.name?.text))
   .map((node: any) => node.getText(refineModule).replace(/^export /, "")).join("\n");
@@ -267,6 +267,7 @@ function controllerHarness() {
     sourceState: { sourceKind: "image", paused: false, workflowPhotoCamera: false, planning2d: { getFrameState: () => frame, setOverlaySummary() {} } },
     renderState: render, neutralIncisionEdit: neutral, cloneIncisionEdit: (edit: any) => ({ ...edit }),
     workflowOverlayMatchesPhoto: (overlay: any, source: object) => overlay?.photo === source,
+    workflowCameraTransitionRetainsOverlay: (overlay: any) => Boolean(overlay?.cameraTransition),
     cancelCandidateRecompute() {}, cancelMobileEditPreview() {}, cancelWorkflowDraftRestoreRetry() {},
     scheduleWorkflowDraftRestoreRetry() {}, resetMarkerRepair() {},
     completeWorkflowDraftRestoreRequest() {},
@@ -390,6 +391,20 @@ await stateRegression("confirmation reuses the complete legacy load-and-activate
   assert.deepEqual(h.state.result.candidate.polyline, h.record.candidate.polyline);
   assert.equal(h.state.activeReviewRecordId, h.record.id);
   assert.equal(h.render.incisionOverlay.id, h.record.id);
+});
+await stateRegression("camera switch gap preserves only a photo-bound active transition", () => {
+  const h = controllerHarness();
+  h.api.activateRecord(h.state, h.record);
+  h.context.sourceState.workflowPhotoCamera = true;
+  h.frame.kind = "";
+  h.render.incisionOverlay = { photo: h.frame.source, cameraTransition: true };
+  assert.equal(h.api.activatedCandidateShouldSurviveSourceChange(h.state), true);
+  h.render.incisionOverlay.cameraTransition = false;
+  assert.equal(h.api.activatedCandidateShouldSurviveSourceChange(h.state), false);
+  h.render.incisionOverlay.cameraTransition = true;
+  h.frame.kind = "image";
+  h.frame.source = {};
+  assert.equal(h.api.activatedCandidateShouldSurviveSourceChange(h.state), false, "new photo must require fresh review");
 });
 await stateRegression("camera mode rejects incision generation without clearing the candidate", async () => {
   const h = controllerHarness();
@@ -548,7 +563,7 @@ const loadLayout = (source: string, phone: boolean, shared?: unknown) => {
       ),
     };
     if (name === "../services/workflowViewport") return {
-      narrowTouchWorkflowViewportActive: () => phone, subscribeWorkflowViewport: () => () => {},
+      narrowTouchWorkflowViewportActive: () => phone, tabletWorkflowViewportActive: () => false, phoneLandscapeActive: () => false, subscribeWorkflowViewport: () => () => {},
     };
     if (name === "../lib/cn") return { cn: (...values: unknown[]) => twMerge(clsx(values)) };
     if (name === "./WorkbenchLayout") return shared;
@@ -586,17 +601,18 @@ for (const phone of [false, true]) {
     const { WorkflowLayout } = loadLayout(layout, phone, layoutExports) as Record<string, typeof react.Component>;
     const actual = h(WorkflowLayout, { stage: stageFixture, liveRail: liveFixture, incisionRail: incisionFixture, mobileOperations: operations });
     const expected = h("div", { className: "app clinical-compat-workbench workflow-workbench",
-      "data-workflow-mobile": String(phone), "data-mobile-marker-active": "false", "data-mobile-panel": phone ? "closed" : undefined }, stageFixture,
+      "data-phone-orientation-blocked": "false",
+      "data-workflow-layout": phone ? "mobile" : "desktop", "data-workflow-mobile": String(phone), "data-mobile-marker-active": "false", "data-mobile-panel": phone ? "closed" : undefined }, stageFixture,
         h("div", { className: "workflow-mobile-operation-pane", "aria-label": "移动端操作台" },
           h("div", { className: "workflow-mobile-recovery-slot" }),
-          h("section", { className: "workflow-mobile-sheet", hidden: true, "aria-label": "更多" },
+          h("section", { className: "workflow-mobile-sheet", hidden: true, "aria-label": "皮纹线调整" },
             h("header", { className: "workflow-mobile-sheet-heading" },
-              h("strong", null, "更多"), h("button", { type: "button", "aria-label": "收起操作面板" }, h(requireWeb("lucide-react").ChevronDown, { size: 18, "aria-hidden": true }))),
+              h("strong", null, "皮纹线调整"), h("button", { type: "button", "aria-label": "收起操作面板" }, h(requireWeb("lucide-react").ChevronDown, { size: 18, "aria-hidden": true }))),
             h("div", { className: "workflow-mobile-sheet-scroll" },
-              ...["texture", "incision", "more"].map(name => h("div", { "data-mobile-panel-slot": name, hidden: true })))),
+              ...["texture", "incision", "refine"].map(name => h("div", { "data-mobile-panel-slot": name, hidden: true })))),
           h("div", { className: "workflow-mobile-marker-tools", "aria-label": "标记操作" }),
           phone ? operations : null),
-        h("aside", { "aria-label": "实时 RSTL 操作台", className: "sidebar workflow-live-rail live-workbench" }, liveFixture),
+        h("aside", { "aria-label": "实时皮纹线操作台", className: "sidebar workflow-live-rail live-workbench" }, liveFixture),
         h("aside", { "aria-label": "切口规划操作台", className: "sidebar workflow-incision-rail incision-workbench" }, incisionFixture));
     assert.equal(canonicalMarkup(actual), canonicalMarkup(expected), `phone=${phone}: stable workflow shell and portal payloads`);
   }
@@ -633,8 +649,8 @@ assert.match(styles, /\.workflow-canvas-tools\s*{[^}]*grid-template-rows:\s*40px
   "phone workflow reserves the second tool row so entering controlled marking preserves image height");
 assert.match(canvasTools, /data-marker-mode={String\(markerMode\)}[\s\S]*?data-marker-busy={String\(markerBusy\)}/,
   "phone tool layout exposes marker state without changing command semantics");
-assert.match(liveWrinklePanel, /className="hidden"[\s\S]*?id="wrinkleSummary"/,
-  "verbose wrinkle-stage details remain hidden at every viewport size");
+assert.match(liveWrinklePanel, /<Hint className="hidden"[^>]*id="wrinkleSummary"[^>]*role="status"/,
+  "wrinkle guidance feedback starts hidden and is accessible when the controller shows a reason");
 assert.match(liveWrinklePanel, /<ButtonRow className="live-wrinkle-actions">/,
   "the two wrinkle actions share the full card width evenly");
 assert.ok(styles.includes(".btn-row.live-wrinkle-actions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}"),
@@ -681,7 +697,7 @@ assert.match(workflowDraftSession, /globalThis\.sessionStorage/,
   "workflow recovery stays within the current browser-tab session");
 assert.doesNotMatch(workflowDraftSession, /indexedDB|localStorage/,
   "workflow recovery cannot grow into a persistent browser case database");
-assert.match(workbench, /workflowActions={<WorkflowMobileSection panel="incision" canvasTools><WorkflowCanvasTools\s*\/><\/WorkflowMobileSection>}/,
+assert.match(workbench, /workflowActions={<WorkflowMobileSection panel="incision"><WorkflowCanvasTools\s*\/><\/WorkflowMobileSection>}/,
   "workflow retains the desktop stage tools and places those same controls in the phone incision panel");
 assert.match(workbench, /workflowOverlay={<WorkflowCanvasOverlay\s*\/>}/, "workflow keeps only the incision drawing layer over the shared canvas");
 assert.match(workbench, /workflowStatus={<WorkflowStageStatus\s*\/>}/, "workflow places incision status in the shared stage header");
@@ -914,6 +930,8 @@ assert.match(controller, /incisionPhotoStatusPresentation\(/,
 assert.match(incisionRail, /<TumorInputPanel\s+showDepthControl={false}\s+continuousFreehand\s+simplifiedWorkflow\s*\/>/,
   "workflow hides the non-operative depth control and explicitly enables continuous freehand drawing");
 assert.match(tumorInputPanel, /showDepthControl\s*=\s*true/, "the standalone incision page retains its legacy depth-control default");
+assert.match(tumorInputPanel, /id="workflowActionStatus"[\s\S]*?snapshot\?\.stageStatus/,
+  "the merged workflow exposes controller feedback below the recalculation action");
 assert.match(tumorInputPanel, /visible={!cutaneous\s*&&\s*showDepthControl}/, "depth data remains mounted behind an explicit presentation boundary");
 assert.match(controller, /controlledMarkerScale\?\.sourceRevision === frame\.revision/, "workflow caches one marker scale per photo revision");
 assert.match(controller, /state\.controlledMarkerScale = null;[\s\S]*?state\.photoFrameRevision = frame\.revision/, "a new photo revision invalidates the cached marker scale");
@@ -1071,10 +1089,10 @@ assert.doesNotMatch(styles, /\.mobile-workflow-dock,\s*\.mobile-candidate-adjust
   "candidate adjustment is not hidden with the mobile-only operations dock");
 assert.match(liveWrinklePanel, /WorkflowLayerVisibilityButtons/,
   "the desktop wrinkle panel mounts the same shared layer switches as the phone dock");
-assert.match(mobileControls, /function WorkflowLayerVisibilityButtons[\s\S]*?>RSTL<[\s\S]*?>皱纹<[\s\S]*?>切口线</,
+assert.match(mobileControls, /function WorkflowLayerVisibilityButtons[\s\S]*?>皮纹线<[\s\S]*?>皱纹<[\s\S]*?>\{mobile \? "切口" : "切口线"\}</,
   "the shared switch group exposes independent RSTL, wrinkle, and incision visibility controls");
-assert.match(mobileControls, /WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile/,
-  "the phone dock explicitly preserves the established mobile layer-button presentation");
+assert.match(canvasTools, /WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile/,
+  "the canvas overlay hosts the independent mobile layer switches");
 assert.match(mobileControls, /mobile \? "mobile-layer-toggle" : "workflow-layer-toggle"/,
   "shared layer behavior keeps phone and desktop visual classes separate");
 assert.match(styles, /\.workflow-workbench:where\(\[data-workflow-mobile="true"\]\) \.mobile-layer-toggle\[aria-pressed="true"\]\s*\{[^}]*color:\s*#e0f2fe;[^}]*background:\s*rgb\(8 145 178 \/ 18%\);[^}]*border-color:\s*#67e8f9;/s,
@@ -1089,7 +1107,7 @@ assert.match(tumorInputPanel, /workflow-tumor-transfer-actions[\s\S]*?id="export
   "tumor import and export share one presentation-only mobile visibility hook");
 assert.match(tumorInputPanel, /className="workflow-recalculate-action"[\s\S]*?id="runWorkflowBtn"/,
   "candidate recalculation has a presentation-only mobile visibility hook");
-assert.match(tumorInputPanel, /自由轮廓手绘/,
+assert.match(tumorInputPanel, /手动描绘边界/,
   "the merged panel names the continuous interaction as freehand drawing rather than discrete points");
 assert.doesNotMatch(incisionRail, /IncisionStatePanel/,
   "workflow removes the duplicate incision state card while the standalone incision page keeps it");
@@ -1250,10 +1268,10 @@ assert.match(styles, /\.workflow-workbench \.stage-top > #livePill\s*\{[^}]*disp
 assert.match(styles, /@media \(max-width:\s*560px\)[\s\S]*?\.workflow-workbench:where\(\[data-workflow-mobile="true"\]\) \.mobile-workflow-dock\s*\{[^}]*display:\s*grid;/,
   "the compact input and layer dock is exposed only on phone-class coarse pointers");
 for (const [command, count] of Object.entries({ upload_source: 1, camera_toggle: 2, pause_toggle: 1, recording_toggle: 1, image_export: 1 })) {
-  assert.equal((mobileControls.match(new RegExp(`liveCommands\\.source\\("${command}"(?:\\)|,)`, "g")) || []).length, count,
+  assert.equal((mobileControls.match(new RegExp(`(?:liveCommands|commands)\\.source\\("${command}"(?:\\)|,)`, "g")) || []).length, count,
     `the phone layout retains the original ${command} bindings, including camera facing selection`);
 }
-assert.match(mobileControls, /停止视频[\s\S]*?导出视频[\s\S]*?导出图片/,
+assert.match(mobileControls, /导出图片[\s\S]*?停止视频[\s\S]*?导出视频/,
   "the mobile dock distinguishes video recording from still PNG export");
 assert.match(liveSourceControls, /recording_toggle[\s\S]*?image_export/,
   "desktop source controls retain every phone export capability while keeping their desktop layout");
@@ -1373,8 +1391,8 @@ assert.match(controller, /workflowFusiformPlaneNormal\(baseResult\.candidate, fa
   "mobile direction adjustment rotates in the candidate's original plane instead of a potentially different nearby mesh plane");
 assert.match(controller, /scheduleMobileCandidateEdit[\s\S]*?requestAnimationFrame[\s\S]*?cancelMobileEditPreview/,
   "mobile adjustment previews are coalesced to one expensive candidate rebuild per display frame");
-assert.match(mobileControls, /梭形整体缩放[\s\S]*?不替代以毫米记录的医学安全切缘/,
-  "mobile copy distinguishes geometric scaling from the clinical margin parameter");
+assert.match(mobileControls, /htmlFor="mobileFusiformScale">切口整体缩放/,
+  "mobile scale control retains its geometric scaling label after explanatory notes are removed");
 assert.match(controller, /liveParameterCommands[\s\S]*?candidateRecomputeTimer = window\.setTimeout[\s\S]*?runWorkflow\(state, false, true\)/,
   "continuous tumor-parameter input keeps the visible candidate and debounces live recomputation");
 assert.match(controller, /committedParameterCommands[\s\S]*?runWorkflow\(state, false, true\)/,

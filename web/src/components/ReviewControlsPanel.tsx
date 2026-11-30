@@ -86,6 +86,7 @@ export function ReviewControlsPanel() {
         <span>医生审阅</span>
         <ReviewStatus tone={reviewTone(status)} id="reviewState">{reviewLabel(status)}</ReviewStatus>
       </CardHeader>
+      <WorkbenchNote id="reviewCameraNotice">医生审阅确认后才能开启摄像头，使用 AR 投影功能。</WorkbenchNote>
       <div className={cameraMode ? "workflow-disabled-field" : undefined}>
         <Label htmlFor="reviewerName">审阅人</Label>
         <Input

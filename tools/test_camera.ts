@@ -215,7 +215,7 @@ assert.doesNotMatch(
 );
 assert.match(
   pipelineSource,
-  /if \(cameraActive && !switching\) \{\s*restoreStaticSourceOrPlaceholder\(renderState\.incisionOverlay\)/,
+  /if \(cameraActive && !switching\) \{\s*const endTransition = beginWorkflowCameraTransition\(renderState\.incisionOverlay\);\s*try \{ restoreStaticSourceOrPlaceholder\(renderState\.incisionOverlay\); \}\s*finally \{ endTransition\(\); \}/,
   "the camera command is a real toggle whose off path restores the previous static source when available",
 );
 assert.match(

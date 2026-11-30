@@ -196,7 +196,7 @@ assert.ok(!compositeCalls.some((call) => call.op === "captureStream" && call.sou
 assert.ok(compositeCalls.some((call) => call.op === "drawImage" && call.source === "main-canvas"), "composite export draws main canvas");
 assert.ok(compositeCalls.some((call) => call.op === "drawImage" && call.source === "切口候选"), "composite export draws zoom canvas");
 assert.ok(compositeCalls.some((call) => call.op === "drawImage" && call.source === "3D 视图"), "composite export draws 3D canvas");
-assert.ok(compositeCalls.some((call) => call.op === "fillText" && call.args[0] === "切口候选"), "composite export labels zoom view");
+assert.ok(compositeCalls.some((call) => call.op === "fillText" && call.args[0] === "Incision candidate"), "composite export labels zoom view");
 assert.equal(compositeController.stop(), true);
 assert.ok(compositeCalls.some((call) => call.op === "cancelFrame" && call.id === 44), "composite painter is stopped");
 

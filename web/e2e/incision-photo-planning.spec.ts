@@ -60,7 +60,7 @@ test("patient photo is the mobile incision canvas and reuploads fail safely", as
   await markerButton.click();
   await expect(markerButton).toHaveAttribute("aria-pressed", "true");
   await clickPhotoRatio(page, marker);
-  const successfulPlanningStatus = /照片规划.*RSTL.*候选已叠加|已识别肿物边界并生成候选切口/;
+  const successfulPlanningStatus = /照片规划.*皮纹线.*候选已叠加|已识别肿物边界并生成候选切口/;
   await expect(status).toContainText(successfulPlanningStatus, { timeout: 45_000 });
   await expect(photoCanvas).toHaveAttribute("data-active", "true");
   await expect(page.locator("#incisionCanvas")).toHaveClass(/hidden/);

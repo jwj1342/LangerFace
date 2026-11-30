@@ -106,8 +106,8 @@ export function CandidateLibraryPanel({
               <CandidateRowStatus danger={item.statusDanger}>{item.statusLabel}</CandidateRowStatus>
             </CandidateRowTop>
             <CandidateRowMeta>{item.meta}</CandidateRowMeta>
-            <CandidateRowMeta>{item.reviewerLabel}</CandidateRowMeta>
-            <CandidateRowMeta>{item.reviewNotesLabel}</CandidateRowMeta>
+            <CandidateRowMeta>审阅人：<span data-i18n-ignore>{item.reviewerLabel.slice("审阅人：".length) === "未填写" ? "—" : item.reviewerLabel.slice("审阅人：".length)}</span></CandidateRowMeta>
+            <CandidateRowMeta>审阅备注：<span data-i18n-ignore>{item.reviewNotesLabel.slice("审阅备注：".length) === "无" ? "—" : item.reviewNotesLabel.slice("审阅备注：".length)}</span></CandidateRowMeta>
             <CandidateRowMeta
               className={item.overlayStatusWarning ? "candidate-overlay-status warning" : "candidate-overlay-status"}
               role="status"

@@ -412,6 +412,7 @@ Stage 2 切口 workflow 只在浏览器本地处理肿物参数、标准化坐�
 | **上手 / 协作** — `docs/onboarding/` | |
 | [ENVIRONMENT.md](docs/onboarding/ENVIRONMENT.md) | 本地 / 集群环境、venv、Node 24、测试与本地产物目录 |
 | [CONTRIBUTING.md](docs/onboarding/CONTRIBUTING.md) | 协作流程、测试约定、扩展点、PR 要求 |
+| [DEVICE_LAYOUT.md](docs/onboarding/DEVICE_LAYOUT.md) | 设备身份优先的界面分类、手机竖屏限制与底部标记操作 |
 | [ENGINEERING_LESSONS.md](docs/onboarding/ENGINEERING_LESSONS.md) | 多人并行协作踩过的坑、避坑规则与提交前清单 |
 | [LABELS.md](docs/onboarding/LABELS.md) | issue / PR 标签规范 |
 | **架构 / 数据** — `docs/architecture/` | |
@@ -429,6 +430,7 @@ Stage 2 切口 workflow 只在浏览器本地处理肿物参数、标准化坐�
 | [OBSERVABILITY.md](docs/quality/OBSERVABILITY.md) | 浏览器诊断 JSON、结构化事件字段、计数器与运行时指标（issue #51）|
 | [CI_CD_VERCEL.md](docs/quality/CI_CD_VERCEL.md) | Vercel 设置、Preview 访问策略、branch protection 与排障 |
 | [MARKER_RUNTIME_ACCEPTANCE.md](docs/quality/MARKER_RUNTIME_ACCEPTANCE.md) | 受控标记运行身份核验、本地样本最小回归包与验收边界 |
+| [PR250_DEVICE_MARKER_REVIEW_2026-11-29.md](docs/quality/PR250_DEVICE_MARKER_REVIEW_2026-11-29.md) | PR250 手机标记遮挡修复、设备 UI 与本次验收证据 |
 | [LESION_CANDIDATE_REVIEW.md](docs/quality/LESION_CANDIDATE_REVIEW.md) | 照片肿物候选与切口显示的复现、资源及未通过范围 |
 | [LABELS.md](docs/onboarding/LABELS.md) | issue / PR 标签规范 |
 | **临床 / 合规** — `docs/clinical/` | |

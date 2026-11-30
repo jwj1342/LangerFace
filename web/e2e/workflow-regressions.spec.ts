@@ -1,3 +1,4 @@
+import { PHONE_UA , DESKTOP_UA } from "./support/deviceIdentity";
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -97,12 +98,15 @@ async function preparePr226PhotoCandidate(page: Page) {
   const markerButton = page.getByTitle("点击照片中的受控黑色标记并识别边界");
   await markerButton.click();
   await expect(markerButton).toHaveAttribute("aria-pressed", "true");
-  await canvas.click({ position: point });
-  await expect(page.locator("#workflowStageStatus")).toContainText("候选已生成并等待审阅", { timeout: 45_000 });
-  if (await page.locator('[data-workflow-mobile="true"]').count() > 0) {
-    await markerButton.click();
-    await page.getByRole("button", { name: "切口设计", exact: true }).click();
+  const mobile = await page.locator('[data-workflow-mobile="true"]').count() > 0;
+  if (mobile) await expect(page.locator(".workflow-mobile-sheet")).toBeHidden();
+  if (mobile) await canvas.tap({ position: point });
+  else await canvas.click({ position: point });
+  if (mobile) {
+    await page.getByRole("button", { name: "识别已放置圆圈内的肿物" }).click();
   }
+  await expect(page.locator("#workflowStageStatus")).toContainText("候选已生成并等待审阅", { timeout: 45_000 });
+  if (mobile) await markerButton.click();
 }
 
 async function prepareControlledMarkerCandidateAt(
@@ -144,7 +148,7 @@ test("simplified workflow keeps one confirmed current record and removes candida
 
 for (const mobile of [false, true]) {
   test.describe(`simplified workflow ${mobile ? "mobile" : "desktop"}`, () => {
-    test.use({ viewport: mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 }, hasTouch: mobile, isMobile: mobile });
+    test.use({ viewport: mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 }, hasTouch: mobile, userAgent: mobile ? PHONE_UA : DESKTOP_UA, isMobile: mobile });
     test("does not save or restore drafts and omits retired controls", async ({ page }) => {
       test.setTimeout(150_000);
       await captureReviewState(page);
@@ -499,7 +503,7 @@ test("disabled workflow hints use a two-second mouse, touch, and keyboard releas
 
   await expect(page.locator("#diameterMm")).toBeHidden();
 
-  const markerMessage = "当前肿物边界由“自由轮廓手绘”的曲线决定，受控标记暂不参与候选生成；请切换为“椭圆近似”模式后使用。";
+  const markerMessage = "当前肿物边界由“手动描绘边界”的曲线决定，受控标记暂不参与候选生成；请切换为“椭圆近似”模式后使用。";
   const markerButton = page.getByRole("button", { name: "受控标记", exact: true });
   const markerTooltip = page.getByRole("tooltip", { name: markerMessage });
   await expect(markerButton).toHaveAttribute("aria-disabled", "true");
@@ -672,7 +676,7 @@ test("merged workflow preserves incision geometry, warning priority, and RSTL re
   }
 
   const unavailableMarkerButton = page.getByRole("button", { name: "受控标记", exact: true });
-  const freehandMarkerMessage = "当前肿物边界由“自由轮廓手绘”的曲线决定，受控标记暂不参与候选生成；请切换为“椭圆近似”模式后使用。";
+  const freehandMarkerMessage = "当前肿物边界由“手动描绘边界”的曲线决定，受控标记暂不参与候选生成；请切换为“椭圆近似”模式后使用。";
   const markerTooltip = page.getByRole("tooltip", { name: freehandMarkerMessage });
   await expect(unavailableMarkerButton).toHaveAttribute("aria-disabled", "true");
   await expect(unavailableMarkerButton).not.toHaveAttribute("title", freehandMarkerMessage);
