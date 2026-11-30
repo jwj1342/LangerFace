@@ -12,7 +12,7 @@
       "可恢复"
     ],
     "status": "candidate",
-    "sourceDigest": "1d478ca31fde098c000b64883379e2756acdd236ce5861a1eb69613aa2b31ead",
+    "sourceDigest": "37f6a1ec0a29f5806c63bcec91c6fa51c25c3f2c5190ce915451000bcf54f2be",
     "algorithmDigest": "a0c304232c9a9bf9c679f89cdce6e1fa8e829a6cd94ce066e4690d78c7d4b1dc",
     "changeSlug": "public-static-refinement-runtime-recovery",
     "previous": {
@@ -306,22 +306,23 @@
   },
   "archive": {
     "status": "verified",
-    "sourceDigest": "1d478ca31fde098c000b64883379e2756acdd236ce5861a1eb69613aa2b31ead",
-    "manifestPath": "local_outputs/recovery-packages/pr250-phone-repair-controls-20261130/manifest.json",
-    "manifestSha256": "d280ae210627296c03cfa3086aea0728246c356efe4f7f62f7489e9fa08d9a87",
+    "sourceDigest": "37f6a1ec0a29f5806c63bcec91c6fa51c25c3f2c5190ce915451000bcf54f2be",
+    "manifestPath": "local_outputs/recovery-packages/pr251-master-integration/manifest.json",
+    "manifestSha256": "97949d0c0dc942ec3e58bd8eb653dbe6d0b111ae6aa0783fb42f44df079fdf07",
     "scopeConfigSha256": "7f42b89650fb60ef5ac930daf9024c4fd7e122f7c03b4cb4fc77e9fec527f5fb",
-    "verifiedAt": "2026-11-29T16:43:45.092679+00:00",
-    "evidence": "docs/quality/PR250_DEVICE_MARKER_REVIEW_2026-11-29.md",
-    "note": "300 source copies verified byte-for-byte; independent recovery; models and media fingerprinted only."
+    "verifiedAt": "2026-11-30",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-master-integration",
+    "note": "完整独立恢复包，含最新 master 与 PR #251 复审修复。"
   },
   "scopeBoundaryReview": {
     "status": "confirmed",
-    "manifestSha256": "d280ae210627296c03cfa3086aea0728246c356efe4f7f62f7489e9fa08d9a87",
+    "manifestSha256": "97949d0c0dc942ec3e58bd8eb653dbe6d0b111ae6aa0783fb42f44df079fdf07",
     "confirmedAt": "2026-11-29T16:43:45.092679+00:00",
-    "evidence": "docs/quality/PR250_DEVICE_MARKER_REVIEW_2026-11-29.md",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-master-integration",
     "operatorStatement": "有新的comment，修正后推送",
     "confirmationKind": "explicit_pr250_repair_controls_review_fix_push_request",
-    "scope": "Restore existing repair and clear-repair controls in the phone marker dock, with native-touch regressions. Product changes confined to shared CSS. No controller, detector, model, medical rule or paper figure changes."
+    "scope": "Restore existing repair and clear-repair controls in the phone marker dock, with native-touch regressions. Product changes confined to shared CSS. No controller, detector, model, medical rule or paper figure changes.",
+    "note": "PR #250 与照片 RSTL 两项复审修复的集成，工作流控制器保留双方依赖。"
   },
   "operatorEvaluation": {
     "status": "accepted",
