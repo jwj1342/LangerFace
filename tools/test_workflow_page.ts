@@ -1,4 +1,4 @@
-import { smoothProfileRstlLines } from "../web/src/services/profileRstlVisibility.ts";
+import { standardDisplayBaseline } from "../web/src/services/rstlDisplayBaseline.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -182,7 +182,7 @@ assert.deepEqual(resultAfterTransfer, expectedFallback, "post-transfer failure k
 
 const refineModule = ts.createSourceFile("liveRefine2d.ts", read("web/src/services/liveRefine2d.ts"), ts.ScriptTarget.Latest, true);
 const projectedRefineNames = ["beginFrozenRefineSession", "setLatestAutoLines", "projectPhotoRstlBaseline",
-  "startPhotoRstlProjection", "getDisplayLines", "commitRefineForLive", "finishRefine2d", "finishRefineDrag", "toggleRefine2d"];
+  "startPhotoRstlProjection", "getDisplayLines", "commitRefineForLive", "finishRefine2d", "finishRefineDrag", "toggleRefine2d", "replaceStaticRefineBaseline"];
 const projectedRefineSource = refineModule.statements.filter((node: any) => ts.isFunctionDeclaration(node)
   && projectedRefineNames.includes(node.name?.text))
   .map((node: any) => node.getText(refineModule).replace(/^export /, "")).join("\n");
@@ -231,14 +231,14 @@ closeTo(projectedRefine.getDisplayLines(nextProjection)[0].pts[1][1], 68);
 
 // Exercise the photo branch of the actual draw function across real edit-mode transitions.
 const drawSource = read("web/src/services/render2d.ts");
-const baselineBlock = drawSource.slice(drawSource.indexOf("  const endpointLines ="),
+const baselineBlock = drawSource.slice(drawSource.indexOf("  const baselineDisplayLines ="),
   drawSource.indexOf("  const cheekExperimentLines ="));
 const drawPhoto = runInNewContext(ts.transpileModule(`(function(mapped, lm) {
   const H = 200, photoBaseline = null;
   ${baselineBlock}
   return allDisplayLines;
 })`, { compilerOptions: {target: ts.ScriptTarget.ES2022} }).outputText, {
-  sourceState: refineSource, ...projectedRefine, smoothProfileRstlLines,
+  sourceState: refineSource, ...projectedRefine, standardDisplayBaseline,
   smooth0119EndpointDisplayLines: (lines: unknown) => lines,
 });
 Object.assign(refineState, {active: false, lines: null, latestAutoLines: null, liveTransport: null});
@@ -259,6 +259,26 @@ const edited = structuredClone(drawPhoto(cheek, face));
 projectedRefine.toggleRefine2d();
 assert.deepEqual(structuredClone(drawPhoto(cheek, face)), edited);
 
+const wrinkleModule = ts.createSourceFile("liveWrinkleAnalysis.ts", read("web/src/services/liveWrinkleAnalysis.ts"), ts.ScriptTarget.Latest, true);
+const restoreFns = wrinkleModule.statements.filter((node: any) => ts.isFunctionDeclaration(node)
+  && ["currentDisplayedStandardLines", "restoreStandardRstl"].includes(node.name?.text))
+  .map((node: any) => node.getText(wrinkleModule).replace(/^export /, "")).join("\n");
+const wrinkleState = {standardLines: cheek, displayStandardLines: null as any};
+const restoreApi = runInNewContext(ts.transpileModule(`(() => {
+  ${restoreFns}
+  return {currentDisplayedStandardLines, restoreStandardRstl};
+})()`, {compilerOptions: {target: ts.ScriptTarget.ES2022}}).outputText, {
+  modelState: {atlases: {rstl: cheek}, triangles: []}, renderState: {system: "rstl"},
+  sourceState: refineSource, state: wrinkleState, RSTL_STANDARD_MAPPING_OPTIONS: {},
+  mapAtlas: () => cheek, cloneMappedLines: structuredClone, standardDisplayBaseline,
+  replaceStaticRefineBaseline: projectedRefine.replaceStaticRefineBaseline,
+  updateStatus() {}, countMetric() {},
+});
+wrinkleState.displayStandardLines = restoreApi.currentDisplayedStandardLines(face, 200);
+assert.notDeepEqual(edited, beforeEdit);
+restoreApi.restoreStandardRstl();
+assert.deepEqual(structuredClone(drawPhoto(cheek, face)), beforeEdit,
+  "restoring a captured standard baseline reproduces every initial photo coordinate");
 const markerTry = markerFunction.body.statements.find((node: any) => ts.isTryStatement(node)
   && node.getText(controllerAst).includes("const outcome = await runWorkflow(state)"));
 const markerCompletion = markerTry.tryBlock.statements;

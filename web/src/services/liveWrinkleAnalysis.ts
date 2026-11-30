@@ -1,3 +1,4 @@
+import { standardDisplayBaseline } from "./rstlDisplayBaseline.ts";
 import { FaceLandmarker } from "@mediapipe/tasks-vision";
 import visionWasmLoaderUrl from "../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js?url";
 import visionWasmBinaryUrl from "../../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm?url";
@@ -333,11 +334,10 @@ function currentStandardLines(landmarks: Vec3[]): EditableRefineLine[] {
   }));
 }
 
-function currentDisplayedStandardLines(landmarks: Vec3[]): EditableRefineLine[] {
+function currentDisplayedStandardLines(landmarks: Vec3[], height: number): EditableRefineLine[] {
   const atlasLines = modelState.atlases[renderState.system] || modelState.atlases.rstl;
-  return cloneMappedLines(mapAtlas(atlasLines, landmarks, modelState.triangles as any[], {
-    ...RSTL_STANDARD_MAPPING_OPTIONS,
-  }));
+  const mapped = mapAtlas(atlasLines, landmarks, modelState.triangles as any[], RSTL_STANDARD_MAPPING_OPTIONS);
+  return cloneMappedLines(standardDisplayBaseline(mapped, landmarks, height, sourceState.sourceKind === "image"));
 }
 
 function wrinkleWorkerInstance(): LiveWrinklePipelineWorkerClient {
@@ -984,7 +984,7 @@ async function runCurrentWrinkleAnalysis({ force = false }: { force?: boolean } 
       ? sourceState.imageCacheLM
       : sourceState.lastLM;
     const displayedStandardAtStart = displayedLandmarksAtStart?.length
-      ? currentDisplayedStandardLines(displayedLandmarksAtStart)
+      ? currentDisplayedStandardLines(displayedLandmarksAtStart, els.canvas.height)
       : null;
     const landmarks = await detectV9ReferenceLandmarks(
       source,
@@ -993,7 +993,7 @@ async function runCurrentWrinkleAnalysis({ force = false }: { force?: boolean } 
     );
     if (generation !== state.generation) return;
     state.standardLines = currentStandardLines(landmarks);
-    state.displayStandardLines = displayedStandardAtStart;
+    state.displayStandardLines = displayedStandardAtStart ?? currentDisplayedStandardLines(landmarks, els.canvas.height);
     const working = buildWrinkleWorkingFrame(
       source,
       sourceSize.width,

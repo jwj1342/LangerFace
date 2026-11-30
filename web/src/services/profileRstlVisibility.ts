@@ -24,6 +24,11 @@ export function projectedSegmentsCross(a: [Vec3, Vec3], b: [Vec3, Vec3]): boolea
     && ((ba > eps && bb < -eps) || (ba < -eps && bb > eps));
 }
 
+/** Photo planning needs skin pixels even when its RSTL overlay is hidden. */
+export function readRstlVisibilitySample<T>(needsPhotoSnapshot: boolean, drawsRstl: boolean, read: () => T): T | null {
+  return needsPhotoSnapshot || drawsRstl ? read() : null;
+}
+
 type Segment = { line: number; index: number };
 type CrossingTest = (a: [Vec3, Vec3], b: [Vec3, Vec3]) => boolean;
 

@@ -1,3 +1,5 @@
+import { readRstlVisibilitySample } from "../web/src/services/profileRstlVisibility.ts";
+import { buildChinAppearanceVisibility } from "../web/src/services/foreheadVisibility.ts";
 import assert from "node:assert/strict";
 
 import {
@@ -102,7 +104,7 @@ const insideLip: MappedAtlasLine = {name: "inside_left", region: "perioral_commi
 const otherLine: MappedAtlasLine = {name: "visible", region: "cheek",
   pts: [[21,21,0],[25,21,0]], tris: [0,0]};
 const {queryIncisionPhotoRstlDirection} = await import("../web/src/services/incisionPhotoPlanning.ts");
-const query = {centerRef: {tri: 0, bary: [0, 0.5, 0.5] as Vec3}, vertices: photoFace,
+const query = {centerRef: {tri: 0, u: 0, v: 0.5, w: 0.5}, vertices: photoFace,
   landmarks: photoFace, triangles, atlasLines: []};
 const clipped = buildRstlRenderPlan({lines: [insideLip, otherLine], landmarks: photoFace, triangles});
 assert.deepEqual(clipped[0].runs, []);
@@ -119,3 +121,21 @@ assert.ok(trimmed.some(entry => entry.runs.flat().length < entry.line.pts.length
 const snapshot = trimmed.map(entry => ({...entry.line, visiblePhotoRuns: entry.runs}));
 assert.deepEqual(queryIncisionPhotoRstlDirection({...query, projectedRstlLines: crossing}),
   queryIncisionPhotoRstlDirection({...query, projectedRstlLines: snapshot}));
+
+// The hair mask enables lower-face skin clipping even when only wrinkles are painted.
+const pixels = new Uint8ClampedArray(100 * 100 * 4);
+for (let i = 0; i < pixels.length; i += 4) pixels.set([170, 125, 95, 255], i);
+const skin = {width: 100, height: 100, data: pixels} as ImageData;
+photoFace[152] = [30, 70, 0];
+const snapshots = ["both", "rstl", "wrinkles"].map(mode => {
+  const sample = readRstlVisibilitySample(true, mode !== "wrinkles", () => skin);
+  const visible = buildChinAppearanceVisibility(sample, photoFace);
+  const entries = buildRstlRenderPlan({lines: [otherLine], landmarks: photoFace, triangles,
+    pointVisible: visible});
+  const lines = entries.map(entry => ({...entry.line, visiblePhotoRuns: entry.runs}));
+  const direction = queryIncisionPhotoRstlDirection({...query, projectedRstlLines: lines});
+  assert.equal(direction?.line_id, otherLine.name, mode);
+  return {lines, direction};
+});
+assert.deepEqual(snapshots[1], snapshots[0]);
+assert.deepEqual(snapshots[2], snapshots[0]);
