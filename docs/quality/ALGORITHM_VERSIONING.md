@@ -836,3 +836,7 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 ## PR251 master integration
 
 集成源码提交 `c876ccc9da6ac834cf8ea66f65a6c92e258df881`，对应源码指纹 `37f6a1ec0a29f5806c63bcec91c6fa51c25c3f2c5190ce915451000bcf54f2be`。原复审修复验收记录见 PR251 photo review。
+
+## PR251 camera review
+
+切口方向查询使用可见线段。审阅有效性绑定已保存的照片编辑坐标。功能提交 `9fa79e541757ea21c3ce4f370c1060a572ee75e8`。
