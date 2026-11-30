@@ -76,6 +76,8 @@ export interface LiveRenderState {
   smoother: MotionStabilizedOneEuro;
   incisionOverlay: IncisionOverlayPayload | null;
   workflowPhotoOverlay: boolean;
+  photoRstlSnapshot?: { source: unknown; system: string;
+    lines: import("./incisionPhotoPlanning.ts").ProjectedRstlLineInput[] } | null;
   [key: string]: unknown;
 }
 

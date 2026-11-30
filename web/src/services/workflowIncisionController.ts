@@ -119,7 +119,7 @@ import {
   importedTumorFormState,
   withControlledMarkerProvenance,
 } from "./tumorInput";
-import { modelState, renderState, sourceState, type EditableRefineLine } from "./liveState";
+import { modelState, renderState, sourceState } from "./liveState";
 import { rememberWorkflowOverlayPhoto, workflowOverlayMatchesPhoto } from "./workflowPhotoCamera.ts";
 import { resetImageView } from "./liveCanvasFit";
 import type { LiveControllerSnapshot } from "./liveSnapshots";
@@ -1576,7 +1576,10 @@ function activeAtlas(state: WorkflowIncisionState) {
   return lines?.length ? { ...(state.atlas || {}), system: renderState.system, lines } : state.atlas;
 }
 
-function activeProjectedRstlLines(): readonly EditableRefineLine[] | null {
+function activeProjectedRstlLines(): readonly ProjectedRstlLineInput[] | null {
+  const snapshot = renderState.photoRstlSnapshot;
+  if (sourceState.sourceKind === "image" && snapshot && snapshot.source === sourceState.source
+      && snapshot.system === renderState.system) return snapshot.lines;
   const frozenPhotoSource = sourceState.sourceKind === "image" || sourceState.paused;
   return frozenPhotoSource && renderState.refine2d.lines?.length
     ? renderState.refine2d.lines
@@ -1595,8 +1598,11 @@ function projectedRstlFingerprint(lines: readonly ProjectedRstlLineInput[] | nul
   lines.forEach((line, lineIndex) => {
     write(`${lineIndex}|${line.name || ""}|${line.region || ""}|${line.hidden ? 1 : 0}|`);
     for (const [start, length] of line.hiddenPointRuns || []) write(`${start}:${length};`);
-    for (const point of line.pts) {
-      write(`${Number(point[0]).toFixed(2)},${Number(point[1]).toFixed(2)},${Number(point[2]).toFixed(3)};`);
+    for (const run of line.visiblePhotoRuns || [line.pts]) {
+      if (line.visiblePhotoRuns) write("|");
+      for (const point of run) {
+        write(`${Number(point[0]).toFixed(2)},${Number(point[1]).toFixed(2)},${Number(point[2]).toFixed(3)};`);
+      }
     }
   });
   return `photo-rstl-v1:${lines.length}:${(hash >>> 0).toString(16).padStart(8, "0")}`;

@@ -1,3 +1,4 @@
+import { smoothProfileRstlLines } from "../web/src/services/profileRstlVisibility.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -227,6 +228,36 @@ closeTo(projectedRefine.getDisplayLines(nextProjection)[0].pts[1][1], 68);
 assert.equal(projectedRefine.commitRefineForLive(), true);
 refineSource.paused = false;
 closeTo(projectedRefine.getDisplayLines(nextProjection)[0].pts[1][1], 68);
+
+// Exercise the photo branch of the actual draw function across real edit-mode transitions.
+const drawSource = read("web/src/services/render2d.ts");
+const baselineBlock = drawSource.slice(drawSource.indexOf("  const endpointLines ="),
+  drawSource.indexOf("  const cheekExperimentLines ="));
+const drawPhoto = runInNewContext(ts.transpileModule(`(function(mapped, lm) {
+  const H = 200, photoBaseline = null;
+  ${baselineBlock}
+  return allDisplayLines;
+})`, { compilerOptions: {target: ts.ScriptTarget.ES2022} }).outputText, {
+  sourceState: refineSource, ...projectedRefine, smoothProfileRstlLines,
+  smooth0119EndpointDisplayLines: (lines: unknown) => lines,
+});
+Object.assign(refineState, {active: false, lines: null, latestAutoLines: null, liveTransport: null});
+Object.assign(refineSource, {sourceKind: "image", paused: false, imageCacheLM: photoLandmarks});
+const face: Vec3[] = Array.from({length: 468}, () => [0, 0, 0]);
+face[454] = [100, 0, 40];
+const cheek = [{name: "arc_left", region: "cheek_long_arc", tris: [0,0,0,0,0],
+  pts: [[0,0,0],[2,2,0],[4,0,0],[6,2,0],[8,0,0]]}];
+const beforeEdit = structuredClone(drawPhoto(cheek, face));
+assert.notDeepEqual(beforeEdit[0].pts, cheek[0].pts);
+projectedRefine.toggleRefine2d();
+assert.deepEqual(structuredClone(drawPhoto(cheek, face)), beforeEdit);
+projectedRefine.toggleRefine2d();
+assert.deepEqual(structuredClone(drawPhoto(cheek, face)), beforeEdit);
+projectedRefine.toggleRefine2d();
+refineState.lines[0].pts[1][0] += 2;
+const edited = structuredClone(drawPhoto(cheek, face));
+projectedRefine.toggleRefine2d();
+assert.deepEqual(structuredClone(drawPhoto(cheek, face)), edited);
 
 const markerTry = markerFunction.body.statements.find((node: any) => ts.isTryStatement(node)
   && node.getText(controllerAst).includes("const outcome = await runWorkflow(state)"));

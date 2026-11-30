@@ -88,3 +88,34 @@ const densityPlan = buildRstlRenderPlan({
 assert.equal(densityPlan.length, 2, "density selection is part of the shared render plan");
 
 console.log("test_rstl_render_plan: shared RSTL visibility and width contract passed");
+
+const photoFace = structuredClone(landmarks);
+photoFace[234] = [0, 50, 0];
+photoFace[454] = [100, 50, 0];
+const lip = [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
+lip.forEach((id, i) => {
+  const angle = i * Math.PI / 10;
+  photoFace[id] = [30 - 10 * Math.cos(angle), 30 - 4 * Math.sin(angle), 0];
+});
+const insideLip: MappedAtlasLine = {name: "inside_left", region: "perioral_commissure_swirl_v49",
+  pts: [[30,29,0],[30,30,0],[30,31,0]], tris: [0,0,0]};
+const otherLine: MappedAtlasLine = {name: "visible", region: "cheek",
+  pts: [[21,21,0],[25,21,0]], tris: [0,0]};
+const {queryIncisionPhotoRstlDirection} = await import("../web/src/services/incisionPhotoPlanning.ts");
+const query = {centerRef: {tri: 0, bary: [0, 0.5, 0.5] as Vec3}, vertices: photoFace,
+  landmarks: photoFace, triangles, atlasLines: []};
+const clipped = buildRstlRenderPlan({lines: [insideLip, otherLine], landmarks: photoFace, triangles});
+assert.deepEqual(clipped[0].runs, []);
+assert.deepEqual(clipped[1].runs, [otherLine.pts]);
+assert.equal(queryIncisionPhotoRstlDirection({...query, projectedRstlLines: [insideLip] }), null);
+assert.equal(queryIncisionPhotoRstlDirection({...query, projectedRstlLines: [insideLip,otherLine] })?.line_id, "visible");
+photoFace[454][2] = 40;
+const crossing = [
+  {name: "a_left", region: "cheek_long_arc", pts: [[10,10,0],[20,20,0],[30,30,0]] as Vec3[], tris: [0,0,0]},
+  {name: "b_left", region: "cheek_long_arc", pts: [[10,22,0],[20,12,0],[30,2,0]] as Vec3[], tris: [0,0,0]},
+];
+const trimmed = buildRstlRenderPlan({lines: crossing, landmarks: photoFace, triangles});
+assert.ok(trimmed.some(entry => entry.runs.flat().length < entry.line.pts.length));
+const snapshot = trimmed.map(entry => ({...entry.line, visiblePhotoRuns: entry.runs}));
+assert.deepEqual(queryIncisionPhotoRstlDirection({...query, projectedRstlLines: crossing}),
+  queryIncisionPhotoRstlDirection({...query, projectedRstlLines: snapshot}));

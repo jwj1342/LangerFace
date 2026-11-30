@@ -2,6 +2,28 @@ import { pointInPolygon2d, type Point2 } from "./incisionPathGeometry.ts";
 import type { MappedAtlasLine } from "./geometryAtlas.ts";
 import type { Vec3 } from "./softBody";
 
+function orientation2d(a: Vec3, b: Vec3, c: Vec3): number {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+/** Strict crossing test for projected RSTL segments. Endpoint touches are
+ * deliberately excluded: neighbouring samples often share a pixel after a
+ * side-pose projection and should not create artificial gaps. */
+export function projectedSegmentsCross(a: [Vec3, Vec3], b: [Vec3, Vec3]): boolean {
+  const ab = orientation2d(a[0], a[1], b[0]);
+  const ac = orientation2d(a[0], a[1], b[1]);
+  const ba = orientation2d(b[0], b[1], a[0]);
+  const bb = orientation2d(b[0], b[1], a[1]);
+  const scale = Math.max(
+    Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1]),
+    Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]),
+    1,
+  );
+  const eps = scale * 1e-5;
+  return ((ab > eps && ac < -eps) || (ab < -eps && ac > eps))
+    && ((ba > eps && bb < -eps) || (ba < -eps && bb > eps));
+}
+
 type Segment = { line: number; index: number };
 type CrossingTest = (a: [Vec3, Vec3], b: [Vec3, Vec3]) => boolean;
 
@@ -69,7 +91,7 @@ function stopAtLipBorder(lines: MappedAtlasLine[], masks: number[][], landmarks:
 
 /** Resolve conflicts on the compressed cheek and lip corner of a still photo. */
 export function trimProfileRstlMasks(lines: MappedAtlasLine[], masks: number[][],
-  landmarks: Vec3[], crosses: CrossingTest): number[][] {
+  landmarks: Vec3[], crosses: CrossingTest = projectedSegmentsCross): number[][] {
   const right = landmarks[234], left = landmarks[454];
   if (!left || !right) return masks;
   const width = Math.abs(left[0] - right[0]);

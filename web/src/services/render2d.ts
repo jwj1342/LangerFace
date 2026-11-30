@@ -1,4 +1,4 @@
-import { smoothProfileRstlLines, trimProfileRstlMasks } from "./profileRstlVisibility.ts";
+import { projectedSegmentsCross, smoothProfileRstlLines, trimProfileRstlMasks } from "./profileRstlVisibility.ts";
 // 2D 渲染：线条叠加、细节放大窗、统计面板。
 import { SOLID, BAND, ZOOM_REGIONS } from "./constants.ts";
 import { liveBenchmark, sampleBenchmarkLines } from "./liveBenchmark.ts";
@@ -381,28 +381,6 @@ function currentFaceExpression() {
     eyeBlinkLeft: sourceState.eyeBlinkLeft,
     eyeBlinkRight: sourceState.eyeBlinkRight,
   };
-}
-
-function orientation2d(a: Vec3, b: Vec3, c: Vec3): number {
-  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-}
-
-/** Strict crossing test for projected RSTL segments. Endpoint touches are
- * deliberately excluded: neighbouring samples often share a pixel after a
- * side-pose projection and should not create artificial gaps. */
-function projectedSegmentsCross(a: [Vec3, Vec3], b: [Vec3, Vec3]): boolean {
-  const ab = orientation2d(a[0], a[1], b[0]);
-  const ac = orientation2d(a[0], a[1], b[1]);
-  const ba = orientation2d(b[0], b[1], a[0]);
-  const bb = orientation2d(b[0], b[1], a[1]);
-  const scale = Math.max(
-    Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1]),
-    Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]),
-    1,
-  );
-  const eps = scale * 1e-5;
-  return ((ab > eps && ac < -eps) || (ab < -eps && ac > eps))
-    && ((ba > eps && bb < -eps) || (ba < -eps && bb > eps));
 }
 
 function pointSegmentDistance2d(point: Vec3, segment: [Vec3, Vec3]): number {
@@ -833,10 +811,10 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   // the raw mapped frame. The display result may already include a committed
   // live transport; writing that result back as the baseline would apply the
   // same accepted displacement again on the next redraw.
-  const baselineDisplayLines = smooth0119EndpointDisplayLines(mapped, H);
-  // Photo-camera edits and their transport both use the displayed projection
-  // as their baseline. Avoid smoothing an already edited projection again.
-  const allDisplayLines = photoBaseline
+  const endpointLines = smooth0119EndpointDisplayLines(mapped, H);
+  const baselineDisplayLines = sourceState.sourceKind === "image"
+    ? smoothProfileRstlLines(endpointLines, lm) : endpointLines;
+  const allDisplayLines = sourceState.sourceKind === "image" || photoBaseline
     ? getDisplayLines(baselineDisplayLines)
     : smooth0119EndpointDisplayLines(getDisplayLines(mapped), H);
   if (sourceState.sourceKind === "image" || sourceState.paused) {
@@ -893,12 +871,9 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   const pairFilteredLines = temporaryCrossPairExperimentEnabled()
     ? experimentDisplayLines.filter((line) => !temporaryCrossPairLineHidden(line.name))
     : experimentDisplayLines;
-  const selectedDisplayLines = temporarySingleLineExperimentEnabled()
+  const displayLines = temporarySingleLineExperimentEnabled()
     ? pairFilteredLines.filter((line) => !temporarySingleLineHidden(line.name))
     : pairFilteredLines;
-  const displayLines = sourceState.sourceKind === "image" && !refineActive
-    ? smoothProfileRstlLines(selectedDisplayLines, lm)
-    : selectedDisplayLines;
   if (temporaryCrossPairExperimentEnabled() && crossPairExperimentDiagnosticKey !== `${experimentDisplayLines.length}:${displayLines.length}`) {
     crossPairExperimentDiagnosticKey = `${experimentDisplayLines.length}:${displayLines.length}`;
     console.info("[rstl-cross-hide] " + JSON.stringify({
@@ -961,7 +936,10 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   ctx.globalAlpha = renderState.opacity; ctx.lineWidth = Math.max(2, W / 1300);
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   let count = 0;
-  if (canDrawAtlas && shouldDrawRstlLayer() && mobileRstlLayerVisible()) {
+  const showRstl = shouldDrawRstlLayer() && mobileRstlLayerVisible();
+  const photoRunsByLine = sourceState.sourceKind === "image"
+    ? displayLines.map((): Vec3[][] => []) : null;
+  if (canDrawAtlas && (showRstl || photoRunsByLine)) {
     const drawEntries: Array<{
       line: MappedAtlasLine;
       index: number;
@@ -1070,6 +1048,8 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
               && lowerFaceVisible(point) && chinAppearanceVisible(point)))
           : [run];
         for (const photoRun of photoRuns) {
+          photoRunsByLine?.[li].push(photoRun);
+          if (!showRstl) continue;
           ctx.beginPath(); ctx.moveTo(photoRun[0][0], photoRun[0][1]);
           for (let i = 1; i < photoRun.length; i++) ctx.lineTo(photoRun[i][0], photoRun[i][1]);
           ctx.stroke();
@@ -1077,11 +1057,15 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
       }
       if (isPartner) ctx.setLineDash([]);
       ctx.globalAlpha = savedAlpha;
-      count++;
+      if (showRstl) count++;
     }
   }
   if (sample) sample.stages.rstlStrokes = performance.now() - linesStart;
   const wrinklesStart = sample ? performance.now() : 0;
+  renderState.photoRstlSnapshot = photoRunsByLine ? {
+    source: sourceState.source, system: renderState.system,
+    lines: displayLines.map((line, index) => ({ ...line, visiblePhotoRuns: photoRunsByLine[index] })),
+  } : null;
   if (canDrawAtlas && shouldDrawWrinkleLayer() && mobileWrinkleLayerVisible()) {
     const evidenceLines = getWrinkleEvidenceLines();
     const evidenceColors = [
