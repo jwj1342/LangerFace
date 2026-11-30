@@ -825,4 +825,4 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 
 ## PR251 photo RSTL
 
-2026-11-30，操作者确认已查看并接受 PR #251 的六项 RSTL 与皱纹改进，涉及文件均已保存。验收对应功能提交 `610811816715cb86c72e84a2a59711980347ff0f`，源码指纹 `e20d14d247cbc73c6511c19d8c77e34dcb8d830553e22e97a9d3a8044b26159f`。增量恢复包见 `local_outputs/recovery-packages/pr251-accepted-photo-rstl/manifest.json`，其 SHA-256 为 `8153a4ab2819d4d18f670b8facc6c2e12c925a141815c3db01e60b9c613f4335`。
+2026-11-30，操作者确认已查看并接受 PR #251 的六项 RSTL 与皱纹改进，涉及文件均已保存。验收对应功能提交 `610811816715cb86c72e84a2a59711980347ff0f`，源码指纹 `e20d14d247cbc73c6511c19d8c77e34dcb8d830553e22e97a9d3a8044b26159f`。独立恢复包见 `local_outputs/recovery-packages/pr251-accepted-photo-rstl/manifest.json`，其 SHA-256 为 `e82d4145a8c54f3653e85a8e8de6507cd2d4633fbf0050ca75fd5de93b22a75e`。

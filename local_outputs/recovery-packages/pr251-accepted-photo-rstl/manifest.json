@@ -1,7 +1,7 @@
 {
   "schema": "skin-texture-algorithm-recovery/2",
   "name": "pr251-accepted-photo-rstl",
-  "createdAt": "2026-11-30T02:35:58.583Z",
+  "createdAt": "2026-11-30T02:46:49.205Z",
   "source": {
     "branch": "codex/photo-rstl-wrinkle-refinement",
     "head": "610811816715cb86c72e84a2a59711980347ff0f",
@@ -70,33 +70,8 @@
       "topology_mediapipe_468.json": "fc89084fcdaf1e4b0b453a87965c8a8c0331ee1c9338e8bc4c1308d198c7cca3"
     }
   },
-  "baseArchive": {
-    "manifestPath": "local_outputs/recovery-packages/pr249-small-phone-busy-20261127/manifest.json",
-    "manifestSha256": "43a6a485d4982268a2b30c176b1b6547155b43ebbe19b0ce5e460ce188fe31cc"
-  },
+  "baseArchive": null,
   "copied": [
-    {
-      "relativePath": "docs/quality/ALGORITHM_VERSIONING.md",
-      "bytes": 151772,
-      "sha256": "cfaf3993ab3ae65015bfe25fc982e0ad6af5eb5f9f1b3f82c79224de278303dd"
-    },
-    {
-      "relativePath": "docs/quality/controlled-marker-release.json",
-      "bytes": 349704,
-      "sha256": "d133575fdce494c1991117d031083f0b8f6761ed3996f7501455e272091bc75f"
-    },
-    {
-      "relativePath": "web/package.json",
-      "bytes": 10457,
-      "sha256": "578192e0b823c3d21ea6e0b1a4cf8e99aac7e0f247e7265834c50760ff87e0e3"
-    },
-    {
-      "relativePath": "web/src/services/render2d.ts",
-      "bytes": 86256,
-      "sha256": "b2ba20612c3cf89ac50633f2c4359e08bb101a34336045208279dcdb5b5fe0af"
-    }
-  ],
-  "inherited": [
     {
       "relativePath": ".github/pull_request_template.md",
       "bytes": 1797,
@@ -118,6 +93,11 @@
       "sha256": "ac9c2c9ee756a880ab3c2cb1800c77ecd01166650af920ee8df7a46820a343f1"
     },
     {
+      "relativePath": "docs/quality/ALGORITHM_VERSIONING.md",
+      "bytes": 151772,
+      "sha256": "cfaf3993ab3ae65015bfe25fc982e0ad6af5eb5f9f1b3f82c79224de278303dd"
+    },
+    {
       "relativePath": "docs/quality/LESION_CANDIDATE_REVIEW.md",
       "bytes": 4519,
       "sha256": "4fbef33d3c1b2b40f6340bb9ca206787ea57bcf52a1da27fefbaad65a56f3afb"
@@ -136,6 +116,11 @@
       "relativePath": "docs/quality/algorithm-archive-scope.json",
       "bytes": 4177,
       "sha256": "434b998827947c11e79ffda8b62a27fc451041c2eea5d837cc1f390d7ca0bada"
+    },
+    {
+      "relativePath": "docs/quality/controlled-marker-release.json",
+      "bytes": 349704,
+      "sha256": "d133575fdce494c1991117d031083f0b8f6761ed3996f7501455e272091bc75f"
     },
     {
       "relativePath": "docs/tracks/INCISION_WORKFLOW.md",
@@ -691,6 +676,11 @@
       "relativePath": "web/package-lock.json",
       "bytes": 84310,
       "sha256": "b836eaf46404145008f888a215dc91794613b8891c6fd8ec903fa760d852b93c"
+    },
+    {
+      "relativePath": "web/package.json",
+      "bytes": 10457,
+      "sha256": "578192e0b823c3d21ea6e0b1a4cf8e99aac7e0f247e7265834c50760ff87e0e3"
     },
     {
       "relativePath": "web/src/components/AnnotateDrawPanel.tsx",
@@ -1408,6 +1398,11 @@
       "sha256": "6765214e7d7071bbd9889891105678110875574407f896e555c5b46e0f47952f"
     },
     {
+      "relativePath": "web/src/services/render2d.ts",
+      "bytes": 86256,
+      "sha256": "b2ba20612c3cf89ac50633f2c4359e08bb101a34336045208279dcdb5b5fe0af"
+    },
+    {
       "relativePath": "web/src/services/tumorInput.ts",
       "bytes": 6200,
       "sha256": "857bf17ef46786bb3dd7df659860b4fca8fa690621d6ef25084494db8b4c32f8"
@@ -1453,6 +1448,7 @@
       "sha256": "d85d9f7db5efd2587db452e716cf7d587539f6a9ebdf6c3be2f384a4bcbc76a8"
     }
   ],
+  "inherited": [],
   "omitted": [
     {
       "relativePath": "web/e2e/fixtures/authorized-demo-face.webm.base64",
@@ -1466,7 +1462,7 @@
     "媒体、模型、数据库、密钥类文件及大于 10 MiB 的文件只记录原位指纹；原文件丢失时不能仅靠本包完整恢复。",
     "指纹项是否含真实患者数据不作推断；恢复前必须重新核对数据授权和原文件位置。",
     "只复制项目责任范围配置列出的肿物识别、切口生成、切口微调和 UI 设计材料；范围外工作区改动不在本包内。",
-    "未变的外部依赖仅记录指纹并引用基础恢复包；基础包丢失时，本增量包不能单独恢复完整运行环境。",
+    "外部依赖文件仅为当前运行恢复而保存，不改变其团队责任归属，也不代表其效果已验收。",
     "存档和运行身份不代表算法效果、真机效果、医学结论或临床验收通过。"
   ]
 }

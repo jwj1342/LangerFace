@@ -308,11 +308,11 @@
     "status": "verified",
     "sourceDigest": "e20d14d247cbc73c6511c19d8c77e34dcb8d830553e22e97a9d3a8044b26159f",
     "manifestPath": "local_outputs/recovery-packages/pr251-accepted-photo-rstl/manifest.json",
-    "manifestSha256": "8153a4ab2819d4d18f670b8facc6c2e12c925a141815c3db01e60b9c613f4335",
+    "manifestSha256": "e82d4145a8c54f3653e85a8e8de6507cd2d4633fbf0050ca75fd5de93b22a75e",
     "scopeConfigSha256": "434b998827947c11e79ffda8b62a27fc451041c2eea5d837cc1f390d7ca0bada",
     "verifiedAt": "2026-11-30",
     "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-photo-rstl",
-    "note": "增量恢复包继承已提交的 PR #249 基础包。六项功能的完整源码及测试可从功能提交 610811816715cb86c72e84a2a59711980347ff0f 恢复。"
+    "note": "当前恢复包独立保存登记范围内的源码及依赖。六项功能的完整源码及测试可从功能提交 610811816715cb86c72e84a2a59711980347ff0f 恢复。"
   },
   "scopeBoundaryReview": {
     "status": "not_required",
