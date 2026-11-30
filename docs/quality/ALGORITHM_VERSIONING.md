@@ -822,3 +822,7 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 - 固定清单由 50 项增加到 51 项：49 项生产、2 项源码模式；清单与实际发现结果已核对。
 
 页面仍是本地 5177 的 `/app/workflow`，手机 UI 修复已同步。控件说明见 [手机 UI 说明](MOBILE_WORKFLOW_UI_20261127.md)。
+
+## PR251 photo RSTL
+
+2026-11-30，操作者确认已查看并接受 PR #251 的六项 RSTL 与皱纹改进，涉及文件均已保存。验收对应功能提交 `610811816715cb86c72e84a2a59711980347ff0f`，源码指纹 `e20d14d247cbc73c6511c19d8c77e34dcb8d830553e22e97a9d3a8044b26159f`。增量恢复包见 `local_outputs/recovery-packages/pr251-accepted-photo-rstl/manifest.json`，其 SHA-256 为 `8153a4ab2819d4d18f670b8facc6c2e12c925a141815c3db01e60b9c613f4335`。
