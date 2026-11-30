@@ -321,15 +321,15 @@
   },
   "operatorEvaluation": {
     "status": "accepted",
-    "sourceDigest": "e20d14d247cbc73c6511c19d8c77e34dcb8d830553e22e97a9d3a8044b26159f",
-    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-photo-rstl",
+    "sourceDigest": "63da03296a5b1fc8a474b6e372700240a6043b76bb212689f27f44b63b6673b4",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-photo-review",
     "confirmedAt": "2026-11-30",
-    "note": "操作者已查看并接受 PR #251 六项改进，并确认涉及文件已保存。"
+    "note": "操作者已查看并接受 4b3f4b4 对两条审核意见的修复，确认涉及文件均已保存。"
   },
   "editorSaveConfirmation": {
     "status": "confirmed",
-    "sourceDigest": "e20d14d247cbc73c6511c19d8c77e34dcb8d830553e22e97a9d3a8044b26159f",
-    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-photo-rstl",
+    "sourceDigest": "63da03296a5b1fc8a474b6e372700240a6043b76bb212689f27f44b63b6673b4",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr251-photo-review",
     "confirmedAt": "2026-11-30"
   },
   "history": [
