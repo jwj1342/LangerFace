@@ -119,8 +119,9 @@ import {
   importedTumorFormState,
   withControlledMarkerProvenance,
 } from "./tumorInput";
+import { finishRefine2d } from "./liveRefine2d";
 import { modelState, renderState, sourceState } from "./liveState";
-import { rememberWorkflowOverlayPhoto, workflowOverlayMatchesPhoto } from "./workflowPhotoCamera.ts";
+import { rememberWorkflowOverlayPhoto, workflowOverlayMatchesPhoto, workflowCameraTransitionRetainsOverlay } from "./workflowPhotoCamera.ts";
 import { resetImageView } from "./liveCanvasFit";
 import type { LiveControllerSnapshot } from "./liveSnapshots";
 import type { VisibilityPredicate } from "./foreheadVisibility";
@@ -421,7 +422,7 @@ function clearTumorBoundaryForCenterSelection(state: WorkflowIncisionState) {
 function fallbackHeadAsset(): IncisionHeadAssetState {
   return {
     id: "pending",
-    label: "RSTL 资产加载中",
+    label: "皮纹线资产加载中",
     topologyId: "unknown",
     topologyVersion: "unknown",
     vertexCount: 0,
@@ -1507,6 +1508,7 @@ function activatedCandidateShouldSurviveSourceChange(state: WorkflowIncisionStat
   if (!sourceState.workflowPhotoCamera) return true;
   const frame = sourceState.planning2d?.getFrameState();
   return frame?.kind === "camera"
+    || (frame?.kind !== "image" && workflowCameraTransitionRetainsOverlay(renderState.incisionOverlay))
     || (frame?.kind === "image" && workflowOverlayMatchesPhoto(renderState.incisionOverlay, frame.source));
 }
 
@@ -1570,7 +1572,7 @@ function activeAtlas(state: WorkflowIncisionState) {
       mode: personalized ? "mediapipe_personalized" : "mediapipe_standard",
       atlasProvenance: personalized ? "current_live_runtime" : state.headAsset.atlasProvenance,
       atlasContract: modelState.atlasContracts[renderState.system] || state.headAsset.atlasContract,
-      statusLabel: personalized ? "当前 Live 个性化 RSTL" : "当前 Live 标准 RSTL",
+      statusLabel: personalized ? "当前 Live 个性化皮纹线" : "当前 Live 标准皮纹线",
     };
   }
   return lines?.length ? { ...(state.atlas || {}), system: renderState.system, lines } : state.atlas;
@@ -1626,7 +1628,7 @@ function reconcileProjectedRstlSnapshot(state: WorkflowIncisionState): boolean {
   invalidateSavedSources(state);
   invalidateCandidate(
     state,
-    "最终 RSTL 已更新，旧候选已失效；请重新选择肿物或调整任一参数生成新候选。",
+    "最终皮纹线已更新，旧候选已失效；请重新选择肿物或调整任一参数生成新候选。",
   );
   publish(state, "workflow_rstl_snapshot_changed");
   return true;
@@ -1705,10 +1707,15 @@ async function runWorkflow(state: WorkflowIncisionState, explicit = false, prese
   const center = tumor.center as Vec3;
   const normal = state.normals[nearestVertex(state, center)] || [0, 0, 1];
   try {
+    const client = ensureWorker(state);
     const execution = await planIncisionWithWorkflowFallback({
-      client: ensureWorker(state),
+      client,
       request: { tumor, verts: state.verts, tris: state.tris, atlas, normal, directionOverride },
     });
+    if (execution.workerFailed && state.worker === client) {
+      state.worker = null;
+      state.workerFailed = true;
+    }
     // Envelope fitting may move the incision center. Its direction remains
     // anchored to the lesion, not to whichever RSTL is nearest that new center.
     if (!state.mounted || requestId !== state.workflowRequestId) return { status: "stale", requestId };
@@ -1719,7 +1726,7 @@ async function runWorkflow(state: WorkflowIncisionState, explicit = false, prese
     }
     const currentRstlFingerprint = projectedRstlFingerprint(activeProjectedRstlLines());
     if (currentRstlFingerprint !== rstlFingerprint) {
-      invalidateCandidate(state, "RSTL 在候选生成期间已更新，旧结果已丢弃；请重新生成候选。");
+      invalidateCandidate(state, "皮纹线在候选生成期间已更新，旧结果已丢弃；请重新生成候选。");
       state.lastProjectedRstlFingerprint = currentRstlFingerprint;
       publish(state, "workflow_stale_rstl");
       return { status: "stale", requestId };
@@ -3033,6 +3040,8 @@ function cancelFreehandStrokeForTouchGesture(state: WorkflowIncisionState) {
 
 function markerBusyToolbarPointer(state: WorkflowIncisionState, event: Event): boolean {
   const target = event.target;
+  // Stage controls must never place a lesion or repair stroke on the photo.
+  if (target instanceof Element && target.closest(".mobile-workflow-export, .mobile-workflow-mirror, .mobile-canvas-layer-controls")) return true;
   return state.markerBusy
     && target instanceof Element
     && Boolean(target.closest(".workflow-canvas-tools"));
@@ -3600,7 +3609,7 @@ function applyTumorCommand(state: WorkflowIncisionState, event: Event) {
       if (state.boundaryActive) {
         state.selectionMode = false;
         state.markerMode = false;
-        setStatus(state, "自由轮廓手绘已开启：按住鼠标左键沿肿物边界描画，并让线条首尾相接。", "normal");
+        setStatus(state, "手动描绘边界已开启：按住鼠标左键沿肿物边界描画，并让线条首尾相接。", "normal");
       }
       break;
     case "toggle_boundary":
@@ -4071,6 +4080,7 @@ function handleToolCommand(state: WorkflowIncisionState, event: Event) {
         publish(state, "controlled_marker_no_photo");
         return;
       }
+      if (!state.markerMode) finishRefine2d();
       state.pendingClick = null;
       state.markerMode = !state.markerMode;
       if (state.markerMode) {

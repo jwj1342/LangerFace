@@ -1,4 +1,4 @@
-import { Camera, Download, Ellipsis, ImagePlus, Pause, Play, ScanLine } from "lucide-react";
+import { Camera, Download, SwitchCamera, FlipHorizontal2, ImagePlus, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useIncisionControllerCommands, useLiveControllerCommands } from "../hooks/useControllerCommands";
@@ -15,11 +15,9 @@ import { workflowCameraPhotoRequired, workflowPhotoCameraEnabled } from "../serv
 import { useIncisionStore } from "../stores/incisionStore";
 import { useLiveStore } from "../stores/liveStore";
 import { Button } from "./ui/button";
-import { Checkbox } from "./ui/checkbox";
 import { FieldValue, Label } from "./ui/label";
-import { Select } from "./ui/select";
 import { RangeInput } from "./ui/slider";
-import { WorkflowMobileSection, useWorkflowMobilePanels, type WorkflowMobilePanel } from "./WorkflowMobilePanels";
+import { useWorkflowMobilePanels, type WorkflowMobilePanel } from "./WorkflowMobilePanels";
 
 type WrinkleDisplayMode = "rstl" | "wrinkles" | "both";
 
@@ -50,8 +48,6 @@ export function MobileWorkflowControls() {
   const liveSnapshot = useLiveStore((state) => state.snapshot);
   const sourceControlsReady = liveSnapshot !== null;
   const running = Boolean(liveSnapshot?.source.running);
-  const paused = Boolean(liveSnapshot?.source.paused);
-  const recording = Boolean(liveSnapshot?.recording);
   const cameraActive = running && liveSnapshot?.source.kind === "camera";
   const cameraPending = Boolean(liveSnapshot?.source.cameraPending);
   const [preferredFacing, setPreferredFacing] = useState<CameraFacingSelection>("environment");
@@ -59,7 +55,6 @@ export function MobileWorkflowControls() {
   const selectedFacing = cameraActive && activeFacing && activeFacing !== "unknown" ? activeFacing : preferredFacing;
   const photoReady = useIncisionStore((state) => state.snapshot?.workflowTools?.photoReady);
   const cameraBlocked = workflowPhotoCameraEnabled && !cameraActive && !(photoReady && liveSnapshot?.source.kind === "image");
-  const hasSource = running || Boolean(liveSnapshot?.source.kind);
 
   useEffect(() => {
     if (!cameraActive || workflowPhotoCameraEnabled) return;
@@ -72,82 +67,77 @@ export function MobileWorkflowControls() {
 
   return (
     <>
-      <WorkflowMobileSection panel="texture">
-        <WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile layers={["rstl", "wrinkles"]} />
-      </WorkflowMobileSection>
-      <WorkflowMobileSection panel="incision">
-        <WorkflowLayerVisibilityButtons className="mobile-layer-grid" mobile layers={["incision"]} />
-      </WorkflowMobileSection>
-      <WorkflowMobileSection panel="more">
-        <div className="mobile-source-grid">
-          <Button variant="workbench" type="button" disabled={!running} onClick={() => liveCommands.source("pause_toggle")}>
-            {paused ? <Play size={15} /> : <Pause size={15} />} {paused ? "继续" : "暂停"}
-          </Button>
-          <Button variant="workbench" type="button" disabled={!hasSource} aria-pressed={recording || undefined} onClick={() => liveCommands.source("recording_toggle")}>
-            <Download size={15} /> {recording ? "停止视频" : "导出视频"}
-          </Button>
-          <Button variant="workbench" type="button" disabled={!hasSource} onClick={() => liveCommands.source("image_export")}>
-            <ImagePlus size={15} /> 导出图片
-          </Button>
-        </div>
-        {workflowPhotoCameraEnabled && (
-          <div className="mobile-camera-selection">
-            <Label htmlFor="mobileCameraFacing">摄像头</Label>
-            <Select
-              id="mobileCameraFacing"
-              value={selectedFacing}
-              disabled={!sourceControlsReady || cameraPending}
-              onChange={(event) => {
-                const facing = event.currentTarget.value;
-                if (facing !== "user" && facing !== "environment") return;
-                setPreferredFacing(facing);
-                if (cameraActive) liveCommands.source("camera_toggle", { facing, switchCamera: true });
-              }}
-            >
-              <option value="environment">后置</option>
-              <option value="user">前置</option>
-            </Select>
-            <label className="mobile-camera-mirror">
-              <Checkbox
-                checked={Boolean(cameraActive && liveSnapshot?.render.mirror)}
-                disabled={!cameraActive || cameraPending || paused}
-                onChange={(event) => liveCommands.render("mirror_toggle", event.currentTarget.checked)}
-              />
-              水平镜像
-            </label>
-          </div>
-        )}
-        {workflowPhotoCameraEnabled && liveSnapshot?.source.cameraError && (
-          <small className="mobile-camera-error" role="status">{liveSnapshot.source.cameraError}</small>
-        )}
-      </WorkflowMobileSection>
       <section className="mobile-workflow-dock" aria-label="移动端常用操作">
         <nav className="mobile-workflow-tabs" aria-label="工具分组">
-          <button type="button" aria-expanded={panels?.selected === "texture"} onClick={() => togglePanel("texture")}>皮肤纹理</button>
+          <button type="button" aria-expanded={panels?.selected === "refine"} onClick={() => togglePanel("refine")}>皮纹线调整</button>
+          <button type="button" aria-expanded={panels?.selected === "texture"} onClick={() => togglePanel("texture")}>皱纹检测</button>
           <button type="button" aria-expanded={panels?.selected === "incision"} onClick={() => togglePanel("incision")}>切口设计</button>
         </nav>
         <div className="mobile-camera-actions">
-          <Button variant="workbench" type="button" className="mobile-camera-action" aria-pressed={cameraActive}
+          <Button variant="workbench" type="button" className="mobile-upload-action" disabled={!sourceControlsReady || cameraPending}
+            title={sourceControlsReady ? undefined : "工作台正在初始化，请稍候"}
+            onClick={() => liveCommands.source("upload_source")}>
+            <span className="mobile-action-ring"><ImagePlus size={22} /></span><span>上传照片</span>
+          </Button>
+          <Button variant="workbenchPrimary" type="button" className="mobile-camera-action" aria-pressed={cameraActive}
             disabled={cameraBlocked || cameraPending}
             title={cameraBlocked ? workflowCameraPhotoRequired : undefined}
             onClick={() => liveCommands.source("camera_toggle",
               workflowPhotoCameraEnabled && !cameraActive ? { facing: selectedFacing } : undefined)}>
-            <Camera size={24} /><span>{cameraPending ? "摄像头准备中…" : cameraActive
-              ? (workflowPhotoCameraEnabled ? "关闭摄像头" : "关闭后置摄像头")
-              : (workflowPhotoCameraEnabled && selectedFacing === "user" ? "开启前置摄像头" : "开启后置摄像头")}</span>
+            <span className="mobile-action-ring"><Camera size={24} /></span>
+            <span>{cameraPending ? "准备中…" : cameraActive ? "关闭摄像头" : "开启摄像头"}</span>
           </Button>
-          <Button variant="workbenchPrimary" type="button" className="mobile-upload-action" disabled={!sourceControlsReady || cameraPending}
-            title={sourceControlsReady ? undefined : "工作台正在初始化，请稍候"}
-            onClick={() => liveCommands.source("upload_source")}>
-            <span className="mobile-upload-ring"><ImagePlus size={26} /></span><span>上传照片</span>
-          </Button>
-          <Button variant="workbench" type="button" className="mobile-more-action" aria-expanded={panels?.selected === "more"} onClick={() => togglePanel("more")}>
-            <Ellipsis size={25} /><span>更多</span>
+          <Button variant="workbench" type="button" className="mobile-flip-action"
+            aria-label="翻转摄像头" title={selectedFacing === "environment" ? "切换到前置摄像头" : "切换到后置摄像头"}
+            disabled={!sourceControlsReady || cameraPending || !workflowPhotoCameraEnabled}
+            onClick={() => {
+              const facing = selectedFacing === "environment" ? "user" : "environment";
+              setPreferredFacing(facing);
+              if (cameraActive) liveCommands.source("camera_toggle", { facing, switchCamera: true });
+            }}>
+            <span className="mobile-action-ring"><SwitchCamera size={22} /></span><span>翻转摄像头</span>
           </Button>
         </div>
+        {liveSnapshot?.source.cameraError && <small className="mobile-camera-error" role="status">{liveSnapshot.source.cameraError}</small>}
       </section>
     </>
   );
+}
+
+/** Exports sit beside the canvas legend; camera-only mirroring stays on the image. */
+export function MobileWorkflowExport() {
+  const commands = useLiveControllerCommands();
+  const snapshot = useLiveStore(state => state.snapshot);
+  const [open, setOpen] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const hasSource = Boolean(snapshot?.source.kind);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => { if (!host.current?.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", escape); };
+  }, [open]);
+  return <div ref={host} className="mobile-workflow-export">
+    <button type="button" aria-label="照片视频导出" aria-expanded={open} onClick={() => setOpen(!open)}>导出</button>
+    {open && <div className="mobile-export-options" role="group" aria-label="导出选项">
+      <Button variant="workbench" disabled={!hasSource} onClick={() => { commands.source("image_export"); setOpen(false); }}><ImagePlus size={16} />导出图片</Button>
+      <Button variant="workbench" disabled={!hasSource} aria-pressed={Boolean(snapshot?.recording)} onClick={() => { commands.source("recording_toggle"); setOpen(false); }}><Download size={16} />{snapshot?.recording ? "停止视频" : "导出视频"}</Button>
+      <Button variant="workbench" disabled={!snapshot?.source.running || snapshot.source.kind === "image"} onClick={() => commands.source("pause_toggle")}>
+        {snapshot?.source.paused ? <Play size={16} /> : <Pause size={16} />}{snapshot?.source.paused ? "继续" : "暂停"}
+      </Button>
+    </div>}
+  </div>;
+}
+
+export function MobileWorkflowMirror() {
+  const commands = useLiveControllerCommands();
+  const snapshot = useLiveStore(state => state.snapshot);
+  if (!snapshot?.source.running || snapshot.source.kind !== "camera") return null;
+  return <button type="button" className="mobile-workflow-mirror" aria-label="水平镜像"
+    aria-pressed={Boolean(snapshot.render.mirror)} disabled={snapshot.source.cameraPending || snapshot.source.paused}
+    onClick={() => commands.render("mirror_toggle", !snapshot.render.mirror)}><FlipHorizontal2 size={18} />水平镜像</button>;
 }
 
 export function WorkflowLayerVisibilityButtons({ className = "", mobile = false, layers = ["rstl", "wrinkles", "incision"] }: {
@@ -184,9 +174,9 @@ export function WorkflowLayerVisibilityButtons({ className = "", mobile = false,
 
   return (
     <div className={`workflow-layer-grid ${className}`.trim()} role="group" aria-label="叠加图层显示开关">
-      {layers.includes("rstl") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.rstl} onClick={() => toggleWrinkleLayer("rstl")}>RSTL</Button>}
+      {layers.includes("rstl") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.rstl} onClick={() => toggleWrinkleLayer("rstl")}>皮纹线</Button>}
       {layers.includes("wrinkles") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.wrinkles} onClick={() => toggleWrinkleLayer("wrinkles")}>皱纹</Button>}
-      {layers.includes("incision") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.incision} onClick={() => setMobileIncisionCandidateVisible(!visibility.incision)}>切口线</Button>}
+      {layers.includes("incision") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.incision} onClick={() => setMobileIncisionCandidateVisible(!visibility.incision)}>{mobile ? "切口" : "切口线"}</Button>}
     </div>
   );
 }
@@ -219,12 +209,10 @@ export function MobileCandidateAdjustPanel() {
       <header>
         <div>
           <span>候选微调</span>
-          <small>绕切口中心调整 · 仅调整梭形草案</small>
         </div>
-        <ScanLine size={18} aria-hidden="true" />
       </header>
       <div className="mobile-adjust-field">
-        <Label htmlFor="mobileFusiformScale">梭形整体缩放 <FieldValue>{scalePct}%</FieldValue></Label>
+        <Label htmlFor="mobileFusiformScale">切口整体缩放 <FieldValue>{scalePct}%</FieldValue></Label>
         <RangeInput
           id="mobileFusiformScale"
           min="0"
@@ -256,10 +244,9 @@ export function MobileCandidateAdjustPanel() {
           }}
           onChange={(event) => setScalePct(event.currentTarget.value)}
         />
-        <small>0% 为基础梭形；长度和宽度围绕中心等比放大，不替代以毫米记录的医学安全切缘。</small>
       </div>
       <div className="mobile-adjust-field">
-        <Label htmlFor="mobileFusiformAngle">切口方向 <FieldValue>{Number(angleDeg) > 0 ? "+" : ""}{angleDeg}°</FieldValue></Label>
+        <Label htmlFor="mobileFusiformAngle">切口方向调整 <FieldValue>{Number(angleDeg) > 0 ? "+" : ""}{angleDeg}°</FieldValue></Label>
         <RangeInput
           id="mobileFusiformAngle"
           min="-35"
@@ -291,7 +278,6 @@ export function MobileCandidateAdjustPanel() {
           }}
           onChange={(event) => setAngleDeg(event.currentTarget.value)}
         />
-        <small>拖动滑杆，以切口中心为轴心旋转；保持 3:1 并重新包住肿物，人工方向优先。</small>
       </div>
     </section>
   );

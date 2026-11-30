@@ -1,3 +1,4 @@
+import { sourceText } from "../i18n/language.ts";
 // 网页 3D 标注入口：加载网格 → 在表面点击落点成线 → 导出图谱/xyz。
 // 拖拽旋转、滚轮缩放；点击（非拖拽）在网格表面拾取一个控制点。
 import { Annotator3D } from "./annotateViewer.ts";
@@ -72,11 +73,11 @@ function publishAnnotateState(reason = "state_update"): void {
   if (!activeSession.isMounted() || typeof window === "undefined" || !els?.hint) return;
   dispatchControllerEvent(ANNOTATE_CONTROLLER_STATE_EVENT, buildAnnotateControllerSnapshot({
     reason,
-    hint: els.hint?.textContent || "",
+    hint: sourceText(els.hint) || "",
     system: model?.system || els.system?.value || "rstl",
     model,
     meshLoaded: Boolean(viewer?.hasMesh?.()),
-    modeLabel: els.drawMode?.textContent || "",
+    modeLabel: sourceText(els.drawMode) || "",
     onCanonical: Boolean(onCanonical),
     canLoadFlame: flameAvailable(),
     canLoadFittedFlame: fittedFlameAvailable(),

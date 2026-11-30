@@ -1,8 +1,9 @@
+import { PHONE_UA } from "./support/deviceIdentity";
 import { expect, test } from "@playwright/test";
 
 test.use({
   viewport: { width: 390, height: 844 },
-  hasTouch: true,
+  hasTouch: true, userAgent: PHONE_UA,
   isMobile: true,
 });
 

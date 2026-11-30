@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer, build } from "../web/node_modules/vite/dist/node/index.js";
 import { chromium } from "../web/node_modules/playwright/index.mjs";
+import { DESKTOP_UA, PHONE_UA } from "../web/e2e/support/deviceIdentity.ts";
 
 const webRoot = fileURLToPath(new URL("../web/", import.meta.url));
 const componentPath = resolve(webRoot, "src/components/WorkflowStageStatus.tsx");
@@ -104,13 +105,27 @@ async function runModes(base, production) {
     { name: "fine-with-touch", touch: true, width: 390, hover: true, fine: true, hide: true },
     { name: "wide-touch-only", touch: true, width: 844, hide: true },
     { name: "wide-touch-with-hover", touch: true, width: 844, hover: true, hide: false },
+    { name: "phone-with-hover", family: "phone", touch: true, width: 844, hover: true, hide: true },
+    { name: "desktop-with-touch", family: "desktop", touch: true, width: 390, hover: true, fine: true, hide: false },
   ]) {
     const touch = input.touch;
+    // Keep the original dimension-fallback cases explicitly unknown. Host OS
+    // identity must not silently turn these synthetic touch cases into PCs.
+    const family = input.family || (touch ? "unknown" : "desktop");
     for (const query of ["", "?developer=1", "?markerDiagnostics=1"]) {
       const context = await browser.newContext({
         viewport: { width: input.width, height: 844 },
-        isMobile: touch, hasTouch: touch,
+        isMobile: touch && family !== "desktop", hasTouch: touch,
+        userAgent: family === "phone" ? PHONE_UA : family === "desktop" ? DESKTOP_UA : "LangerFaceUnknownTest/1",
       });
+      await context.addInitScript(({ family }) => {
+        Object.defineProperty(navigator, "platform", { configurable: true,
+          value: family === "phone" ? "Linux armv8l" : family === "desktop" ? "Win32" : "" });
+        Object.defineProperty(navigator, "userAgentData", { configurable: true, value: {
+          platform: family === "phone" ? "Android" : family === "desktop" ? "Windows" : "",
+          mobile: family === "phone",
+        } });
+      }, { family });
       if (!touch) {
         // Desktop emulation can still report the Windows host's touch hardware.
         await context.addInitScript(() => Object.defineProperty(navigator, "maxTouchPoints", { get: () => 0 }));
@@ -129,7 +144,7 @@ async function runModes(base, production) {
           };
         }, { fine: Boolean(input.fine) });
       }
-      const result = { production, input: input.name, touch, query, checks: 0 };
+      const result = { production, input: input.name, family, touch, query, checks: 0 };
       try {
         const page = await context.newPage();
         const errors = [];
@@ -141,6 +156,8 @@ async function runModes(base, production) {
           points: navigator.maxTouchPoints,
           coarse: matchMedia("(pointer: coarse)").matches,
           hover: matchMedia("(hover: hover)").matches,
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
         }));
         assert.equal(result.inputEvidence.width, input.width, "fixture uses the product viewport contract");
         const visible = !production && !input.hide && Boolean(query);
@@ -172,11 +189,12 @@ async function runModes(base, production) {
           stageBusy: false, developerDetails: ["PRIMARY_REASON", "INDEPENDENT_DETAIL"],
         }));
         await page.waitForFunction(() => document.querySelector(".workflow-stage-status-copy")?.textContent === "PRIMARY_REASON");
-        if (input.name === "touch-with-hover") {
+        if (["touch-with-hover", "phone-with-hover", "desktop-with-touch"].includes(input.name)) {
           for (const width of [560, 561, 844, 390]) {
             await page.setViewportSize({ width, height: 844 });
             await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-            const expectedVisible = !production && Boolean(query) && width > 560;
+            const expectedVisible = !production && Boolean(query)
+              && (family === "desktop" || (family === "unknown" && width > 560));
             assert.equal(await page.locator("#workflowStageStatus").isVisible(), expectedVisible, `mixed touch at ${width}px`);
             assert.equal(await page.locator("#workflowStageStatus").getAttribute("aria-hidden"), String(!expectedVisible));
             result.checks += 2;

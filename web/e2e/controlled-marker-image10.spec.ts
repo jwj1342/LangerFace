@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { test, expect } from "@playwright/test";
+import { PHONE_UA, DESKTOP_UA } from "./support/deviceIdentity";
 import { captureMarkerIdentity, assertMarkerIdentity } from "../../tools/marker_runtime_identity.mts";
 
 const reference = JSON.parse(fs.readFileSync(new URL("../../tools/fixtures/controlled_marker_light_skin_10_incomplete.json", import.meta.url), "utf8"));
@@ -15,7 +16,7 @@ for (const mobile of [false, true]) {
     expect(crypto.createHash("sha256").update(fs.readFileSync(source)).digest("hex")).toBe(reference.sourceHash);
     const expected = captureMarkerIdentity("small-lesion-boundary-candidate");
     const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 },
-      deviceScaleFactor: mobile ? 3 : 1, isMobile: mobile, hasTouch: mobile });
+      deviceScaleFactor: mobile ? 3 : 1, isMobile: mobile, hasTouch: mobile, userAgent: mobile ? PHONE_UA : DESKTOP_UA });
     const page = await context.newPage();
     const diagnostics: any[] = [], errors: string[] = [];
     page.on("console", (message) => {

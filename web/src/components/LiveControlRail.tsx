@@ -32,7 +32,7 @@ export function LiveControlRail({
     <>
       <WorkbenchBrand
         eyebrow="实时 2D 研究工具"
-        title="面部评估与张力线映射"
+        title="面部手术切口设计"
         action={<StatusBadge className="loading" id="modelBadge">模型加载中...</StatusBadge>}
       />
       <Link to="/app" className="text-sm underline">返回工具入口</Link>
@@ -54,8 +54,8 @@ export function LiveControlRail({
       <LiveSourceControlsPanel requireCameraPhoto={requireCameraPhoto} />
       <WorkflowMobileSection panel="texture">
         <LiveWrinklePanel />
-        <LiveRefinePanel />
       </WorkflowMobileSection>
+      <WorkflowMobileSection panel="refine"><LiveRefinePanel /></WorkflowMobileSection>
       <LiveRenderControlsPanel />
       <LiveQualityPanel />
 

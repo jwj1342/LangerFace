@@ -1,3 +1,4 @@
+import { t as translate } from "../i18n/language.ts";
 export interface RecordingExtraCanvas {
   label?: string;
   canvas: HTMLCanvasElement;
@@ -219,7 +220,7 @@ function drawContain(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, x
     ctx.fillStyle = "#151a20";
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = "#d1d5db";
-    ctx.fillText("预览不可录制", x + 12, y + 24);
+    ctx.fillText(translate("预览不可录制"), x + 12, y + 24);
   }
 }
 
@@ -294,7 +295,7 @@ export function createCanvasRecordingController({
         g.lineWidth = 1;
         g.strokeRect(sideX + 0.5, y + 0.5, sideWidth - 1, slotHeight - 1);
         g.fillStyle = "#dbeafe";
-        g.fillText(extra.label || `视图 ${index + 1}`, sideX + 10, y + 7);
+        g.fillText(translate(extra.label || `视图 ${index + 1}`), sideX + 10, y + 7);
         drawContain(g, extra.canvas, sideX + 8, y + labelHeight, sideWidth - 16, Math.max(1, slotHeight - labelHeight - 8));
       });
       if (animate) compositeFrame = requestFrame(() => {

@@ -1,3 +1,4 @@
+import { sourceText } from "../i18n/language.ts";
 import { LIVE_SNAPSHOT_SCHEMA_VERSION } from "../lib/controllerSnapshotSchemas";
 import type { RstlSourceContract } from "./rstlSourceContract";
 import type { CameraFacingMode } from "./cameraSource";
@@ -96,7 +97,7 @@ export interface LiveSnapshotInput {
 }
 
 export function liveTextOf(el?: LiveTextLike | null) {
-  return el?.textContent?.trim?.() || "";
+  return sourceText(el).trim() || "";
 }
 
 export function visibleLiveTextOf(el?: LiveTextLike | null) {

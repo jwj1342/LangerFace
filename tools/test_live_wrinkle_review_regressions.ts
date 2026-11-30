@@ -102,6 +102,7 @@ const els = {
   wrinkleAutoRefine: { disabled: false },
   wrinkleRestore: { disabled: false },
 };
+let manualChanges = false;
 const update = actualFunction("function setWrinkleSummary(",
   "\nexport function setWrinkleDisplayMode", {
     els, state, sourceState: { sourceKind: "image", paused: false },
@@ -111,7 +112,7 @@ const update = actualFunction("function setWrinkleSummary(",
     isDynamicWrinkleSourceKind: () => false,
     wrinkleV10ProcessingLocationLabel: () => "当前设备",
     statusLabel: () => "status",
-    hasManualRefineChanges: () => false,
+    hasManualRefineChanges: () => manualChanges,
     window: { location: { hostname: "localhost", search: "" } },
     RSTL_STANDARD_CONTRACT: { atlasVersion: "test" },
     env: { VITE_SERVER_COMPUTE: "true" },
@@ -137,7 +138,22 @@ state.status = "loading";
 state.error = null;
 expectSummary(true, "正在服务器运行");
 state.status = "detected";
+expectSummary(true, "缺少可用于皮纹线引导");
+assert.equal(els.wrinkleAutoRefine.disabled, true);
+assert.match(els.wrinkleStatus.textContent, /暂无可用引导证据/);
+state.detectionId = "cached-detection";
+state.refinementContext = {};
+state.standardLines = [{}];
 expectSummary(false, "YOLO 已检测");
+assert.equal(els.wrinkleAutoRefine.disabled, false);
+manualChanges = true;
+expectSummary(true, "恢复标准皮纹线");
+assert.equal(els.wrinkleAutoRefine.disabled, true);
+assert.equal(els.wrinkleRestore.disabled, false);
+assert.match(els.wrinkleStatus.textContent, /已保留手动修改/);
+manualChanges = false;
+expectSummary(false, "YOLO 已检测");
+assert.equal(els.wrinkleAutoRefine.disabled, false);
 state.status = "applied";
 expectSummary(false, "共调整");
 

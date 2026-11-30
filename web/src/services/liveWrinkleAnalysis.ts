@@ -522,7 +522,7 @@ export function updateWrinkleUi(): void {
   const frameReady = isWrinkleFrameReady();
   const imageMode = isStaticWrinkleSource();
   const detectionReady = imageMode && state.status === "detected"
-    && Boolean(state.detectionId && state.refinementContext);
+    && Boolean(state.detectionId && state.refinementContext && state.standardLines?.length);
   const busy = state.status === "loading" || state.status === "detecting" || state.status === "refining";
   const processingLocation = wrinkleV10ProcessingLocationLabel(
     state.provider,
@@ -561,10 +561,18 @@ export function updateWrinkleUi(): void {
   } else if (state.status === "error") {
     setWrinkleSummary(`${state.error || "皱纹检测失败"}；请稍后重试，或更换正面、清晰、光线均匀的照片。`, true);
   } else if (state.status === "evidence") {
-    setWrinkleSummary(`已绘制 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域）；${state.error || "自动微调未通过安全门禁"}，标准 RSTL 保持不变。可更换照片重新检测。`, true);
+    setWrinkleSummary(`已绘制 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域）；${state.error || "自动微调未通过安全门禁"}，标准皮纹线保持不变。可更换照片重新检测。`, true);
   } else if (state.status === "detected") {
-    setWrinkleSummary(`YOLO 已检测 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域）；` +
-      "额头、眉间或鼻背证据可用时，可点击按钮微调对应 RSTL。", false);
+    if (!detectionReady) {
+      els.wrinkleStatus.textContent = "皱纹检测完成 · 暂无可用引导证据";
+      setWrinkleSummary("检测到的皱纹可显示，但缺少可用于皮纹线引导的额头、眉间或鼻背证据。可更换更清晰的正面照片重新检测。", true);
+    } else if (hasManualRefineChanges()) {
+      els.wrinkleStatus.textContent = "皱纹检测完成 · 已保留手动修改";
+      setWrinkleSummary("已有手动微调，暂不自动覆盖。若要使用皱纹引导，请先点击下方「恢复标准皮纹线」；这会清除手动修改，保留本次皱纹检测结果。", true);
+    } else {
+      setWrinkleSummary(`YOLO 已检测 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域）；` +
+        "可点击「皱纹引导自动微调」调整对应皮纹线。", false);
+    }
   } else if (state.status === "ready" || state.status === "applied") {
     const evidenceVersion = state.evidenceSource === "yolo-live"
       ? "YOLO-only 额头/眉间/鼻背引导"
@@ -601,23 +609,23 @@ export function updateWrinkleUi(): void {
           .sort((left: any, right: any) => left.meanY - right.meanY);
         const lowest = forehead.at(-1)?.trend;
         return lowest
-          ? `最下方额纹审计：趋势 ${lowest.id}，最终 RSTL [${lowest.acceptedCurveIndices.join(", ")}]，状态 ${lowest.finalStatus}；`
+          ? `最下方额纹审计：趋势 ${lowest.id}，最终皮纹线[${lowest.acceptedCurveIndices.join(", ")}]，状态 ${lowest.finalStatus}；`
           : "";
       })()
       : "";
-    const moved = `RSTL v${RSTL_STANDARD_CONTRACT.atlasVersion} · ${evidenceVersion} · V9 7.2 · ${processingLocation}；` +
+    const moved = `皮纹线 v${RSTL_STANDARD_CONTRACT.atlasVersion} · ${evidenceVersion} · V9 7.2 · ${processingLocation}；` +
       `识别 ${state.fineLineCount} 条细皱纹（${state.sourceComponentCount} 个候选区域），` +
       regionalMovement + (state.diagnostics?.forehead_attraction_version
         ? `额头直接吸附通过 ${Number(state.diagnostics.forehead_attraction_direct_count || 0)} 个匹配，` +
           `邻线协调 ${Number(state.diagnostics.forehead_attraction_follower_count || 0)} 条，` +
-          `受限 ${Number(state.diagnostics.forehead_attraction_incomplete_count || 0)} 个匹配；` : "") + `共调整 ${state.movedCurveCount} 条 RSTL / ${state.movedPointCount} 个点。` +
+          `受限 ${Number(state.diagnostics.forehead_attraction_incomplete_count || 0)} 个匹配；` : "") + `共调整 ${state.movedCurveCount} 条皮纹线/ ${state.movedPointCount} 个点。` +
       glabellarDiagnostic + foreheadDiagnostic;
     setWrinkleSummary(hasManualRefineChanges()
       ? `${moved} 已有医生手动修改，自动应用已锁定；可恢复后重新应用。`
       : moved, false);
   } else if (busy) {
     setWrinkleSummary(state.status === "refining"
-      ? "正在使用已缓存的皱纹检测结果运行 RSTL 微调。"
+      ? "正在使用已缓存的皱纹检测结果运行皮纹线微调。"
       : state.provider
       ? `正在${processingLocation}运行 V10 四区域检测。`
       : import.meta.env?.VITE_SERVER_COMPUTE === 'true'
@@ -1536,7 +1544,7 @@ export async function applyWrinkleGuidedRefinement({ canApply = () => true }: {
     assertRefinementGate(refined.diagnostics);
     if (refined.standardCurveCount !== state.standardLines.length
         || refined.curves.length < refined.standardCurveCount) {
-      throw new Error("皱纹引导结果未保持 RSTL 曲线数量");
+      throw new Error("皱纹引导结果未保持皮纹线曲线数量");
     }
     const noseHybrid = refined.diagnostics.nose_hybrid_refinement as
       { movedCurveIndices?: number[] } | undefined;

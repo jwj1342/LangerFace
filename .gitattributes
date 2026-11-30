@@ -12,3 +12,11 @@ local_outputs/recovery-packages/pr248-wrinkle-weight-prefetch-20261125/** -text
 local_outputs/recovery-packages/pr249-small-phone-busy-20261127/** -text linguist-generated=true
 local_outputs/recovery-packages/pr251-accepted-photo-rstl/** -text linguist-generated=true
 local_outputs/recovery-packages/pr251-photo-review-20261130/** -text linguist-generated=true
+local_outputs/recovery-packages/ui-sync-final-20261128/** -text linguist-generated=true
+local_outputs/recovery-packages/ui-bilingual-20261129/** -text linguist-generated=true
+
+local_outputs/recovery-packages/ui-bilingual-final-20261129/** -text linguist-generated=true
+
+local_outputs/recovery-packages/pr250-device-marker-review-20261129/** -text linguist-generated=true
+
+local_outputs/recovery-packages/pr250-phone-repair-controls-20261130/** -text linguist-generated=true

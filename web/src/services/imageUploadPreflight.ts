@@ -1,3 +1,4 @@
+import { t } from "../i18n/language.ts";
 export interface ImageUploadDimensions {
   width: number;
   height: number;
@@ -16,7 +17,7 @@ export function likelyMobileScreenshot({ width, height }: ImageUploadDimensions)
 export function confirmLikelyScreenshotUpload(
   file: Pick<File, "name">,
   dimensions: ImageUploadDimensions,
-  confirm: (message: string) => boolean = (message) => globalThis.confirm(message),
+  confirm: (message: string) => boolean = (message) => globalThis.confirm(t(message)),
 ): boolean {
   if (!likelyMobileScreenshot(dimensions)) return true;
   return confirm([

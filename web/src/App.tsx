@@ -1,3 +1,4 @@
+import { LanguageSwitch } from "./components/LanguageSwitch";
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
@@ -29,6 +30,8 @@ function RouteFallback() {
 export function App() {
   const { search, hash } = useLocation();
   return (
+    <>
+    <LanguageSwitch />
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<Navigate to={{ pathname: "/app/workflow", search, hash }} replace />} />
@@ -60,5 +63,6 @@ export function App() {
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Routes>
     </Suspense>
+    </>
   );
 }

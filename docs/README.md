@@ -17,6 +17,10 @@
 
 **这个目录回答「我是新人，怎么让它在我机器上跑起来，以及怎么提交才不会被退回」。** 四篇按时间顺序读：[ENVIRONMENT.md](onboarding/ENVIRONMENT.md) 讲本地与集群（Compute Canada / Vulcan）环境、Python 版本约束、venv、Node 24、以及本地产物目录该放哪；[CONTRIBUTING.md](onboarding/CONTRIBUTING.md) 是协作契约本体——测试怎么跑、扩展点在哪、PR 需要满足什么，它是全仓入链最多的一篇；[ENGINEERING_LESSONS.md](onboarding/ENGINEERING_LESSONS.md) 是**事故复盘**而不是规范，每条都是真实踩过的坑加一条可执行规则（`git add -A` 误提交 symlink、伞状 PR 让在飞分支集体过期、`--admin` 与 draft 的交互、登录节点上 cv2 的已知失败基线），提交前值得扫一遍；[LABELS.md](onboarding/LABELS.md) 是 issue / PR 的标签规范。
 
+[INTERFACE_LANGUAGE.md](onboarding/INTERFACE_LANGUAGE.md) 说明默认英文、中英切换、偏好存储和状态保留。
+
+[DEVICE_LAYOUT.md](onboarding/DEVICE_LAYOUT.md) 说明设备身份优先的界面分类、手机竖屏限制及底部标记操作。
+
 ## `architecture/` — 架构与算法
 
 **这个目录回答「代码为什么这么组织、某个数字是怎么算出来的」。** [ARCHITECTURE.md](architecture/ARCHITECTURE.md) 是**模块契约与坐标系**的权威来源：React 路由与唯一 TypeScript service 运行时、关键点与标准脸模型、2D 重心坐标映射、Live 3D runtime 已删除，3D 仅限离线/标注/研究工具、图谱格式与生成、资产清单、构建与 Vercel 部署边界、网页 3D 标注、HeadSpace 离线管线。[METHODS_AND_IMPLEMENTATION_SUMMARY.md](architecture/METHODS_AND_IMPLEMENTATION_SUMMARY.md) 是**数学推导的集中地**：重心映射的仿射不变性、One-Euro、背面剔除与遮挡、方向场流线生成、Umeyama、FLAME 线性拟合、软体闭合、切口几何（3:1 长宽比、30° 尖端角、cubic Hermite 轮廓）。[ADR_3D_ROUTE_FEASIBILITY.md](architecture/ADR_3D_ROUTE_FEASIBILITY.md) 提供实时 3D 路线的工程评估：2D-first 决策及未来独立重启 gate。模块契约在 ARCHITECTURE、公式在 METHODS、路线建议在 ADR。
@@ -38,6 +42,10 @@
 [UI_RSTL_BOUNDARY_REVIEW.md](quality/UI_RSTL_BOUNDARY_REVIEW.md) 记录双端界面分工、手动交互授权与可复核的 RSTL 核心边界证据。
 
 [MOBILE_WORKFLOW_UI_20261127.md](quality/MOBILE_WORKFLOW_UI_20261127.md) 记录手机工作台布局、原有控件对应位置和本次审核范围。
+
+[UI_SYNC_2026-11-28.md](quality/UI_SYNC_2026-11-28.md) 记录最新界面同步、微调与受控标记切换及验证边界。
+
+[PR250_DEVICE_MARKER_REVIEW_2026-11-29.md](quality/PR250_DEVICE_MARKER_REVIEW_2026-11-29.md) 记录 PR250 设备界面、手机标记遮挡修复及本次独立验收。
 
 [LESION_CANDIDATE_REVIEW.md](quality/LESION_CANDIDATE_REVIEW.md) 说明照片肿物候选、切口显示的复现步骤、资源依赖和未通过范围。
 
@@ -67,3 +75,5 @@
 读到以下内容时请知道它们已被记录为缺陷，不要照着做决定：
 
 - **#112** —— `web/src/services/geometryAtlas.ts` 尚未遵守 `disableRuntimeExpansion`，导致 `/personalized` 的额头拱线在 React 实时页被二次形变；修复在 Ready PR #120。
+
+[UI_SYNC_2026-11-29.md](quality/UI_SYNC_2026-11-29.md) 记录双语、手机/平板界面与 HF 发布范围及验收边界。

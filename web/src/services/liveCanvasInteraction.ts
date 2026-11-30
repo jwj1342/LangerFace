@@ -96,6 +96,8 @@ export function bindLiveCanvasInteractions(
   };
 
   const pointerDown = (event: PointerEvent): void => {
+    if (typeof Element !== "undefined" && event.target instanceof Element
+      && event.target.closest(".mobile-workflow-export, .mobile-workflow-mirror, .mobile-canvas-layer-controls")) return;
     if (mobileTouchGestureEnabled(event)) {
       touchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (touchPoints.size >= 2) {
