@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 
 import {
   buildRstlPhotoHairMask,
-  clipRstlRunToPhotoHair,
+  clipRstlPhotoRun,
   rstlPointOverHair,
 } from "../web/src/services/rstlPhotoHairOcclusion.ts";
 import { buildChinAppearanceVisibility, buildFaceHullVisibility } from "../web/src/services/foreheadVisibility.ts";
+import { buildForeheadFixtureMask } from "../web/src/services/rstlPhotoForeheadFixtures.ts";
 
 const hair = Float32Array.from([0.9, 0.15, 0.5, 0.72, 0.1, 0.1]);
 const skin = Float32Array.from([0.05, 0.8, 0.48, 0.1, 0.75, 0.8]);
@@ -27,7 +28,7 @@ const crossingMask = {
   hair: Uint8Array.from([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]),
   faceSkin: Uint8Array.from([1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1]),
 };
-const clipped = clipRstlRunToPhotoHair([[0, 0, 0], [10, 0, 0]], crossingMask, 0);
+const clipped = clipRstlPhotoRun([[0, 0, 0], [10, 0, 0]], crossingMask, 0);
 assert.equal(clipped.length, 2);
 assert.ok(clipped[0].every((point) => point[0] < 5));
 assert.ok(clipped[1].every((point) => point[0] > 5));
@@ -43,13 +44,40 @@ const geometryMask = {
   width: 11, height: 1, sourceWidth: 11, sourceHeight: 1,
   hair: new Uint8Array(11), faceSkin: new Uint8Array(11).fill(1),
 };
-const geometryClipped = clipRstlRunToPhotoHair(
+const geometryClipped = clipRstlPhotoRun(
   [[0, 0, 0], [10, 0, 0]], geometryMask, 0,
   (point) => point[0] < 4 || point[0] > 6,
 );
 assert.equal(geometryClipped.length, 2);
 assert.ok(geometryClipped[0].every((point) => point[0] < 4));
 assert.ok(geometryClipped[1].every((point) => point[0] > 6));
+
+const bandWidth = 300;
+const bandHeight = 24;
+const band = { width: bandWidth, height: bandHeight, data: new Uint8ClampedArray(bandWidth * bandHeight * 4) } as ImageData;
+for (const complexion of [[94, 53, 41, 255], [219, 175, 147, 255]]) {
+  for (let i = 0; i < band.data.length; i += 4) band.data.set(complexion, i);
+  const paintOval = (cx: number, cy: number) => {
+    for (let y = 0; y < bandHeight; y++) for (let x = cx - 15; x <= cx + 15; x++) {
+      if (Math.hypot((x - cx) / 15, (y - cy) / 11) <= 1) {
+        band.data.set([225, 228, 226, 255], (y * bandWidth + x) * 4);
+      }
+    }
+  };
+  paintOval(82, 12); // A disconnected highlight must not be removed.
+  assert.equal(buildForeheadFixtureMask(band, 400), null);
+  paintOval(215, 0);
+  const fixtures = buildForeheadFixtureMask(band, 400);
+  assert.ok(fixtures);
+  const segments = clipRstlPhotoRun([[50, 6, 0], [265, 6, 0]], null, 0, undefined, fixtures);
+  assert.equal(segments.length, 2);
+  assert.ok(segments[0].some(([x]) => x >= 82 && x <= 84));
+  assert.ok(segments[0].at(-1)![0] < 202);
+  assert.ok(segments[1][0][0] > 228);
+  const topStroke = clipRstlPhotoRun([[185, -1, 0], [245, -1, 0]], null, 0, undefined, fixtures);
+  assert.equal(topStroke.length, 2);
+  assert.ok(topStroke[0].at(-1)![0] < 200);
+}
 
 const pixels = new Uint8ClampedArray(20 * 20 * 4);
 for (let y = 0; y < 20; y++) {

@@ -73,8 +73,7 @@ function recorderMimeType(Recorder: typeof MediaRecorder): string {
 export type RecordingSystemName = string | (() => string);
 
 // Prepare first; the operator's subsequent click supplies fresh user activation.
-function presentMobileFile(blob: Blob, filename: string): boolean {
-  if (typeof window === "undefined" || !window.matchMedia("(pointer: coarse)").matches) return false;
+export function presentCanvasFile(blob: Blob, filename: string): boolean {
   document.getElementById("canvas-file-save")?.dispatchEvent(new Event("export-replace"));
   const dialog = document.createElement("dialog");
   dialog.id = "canvas-file-save";
@@ -171,6 +170,12 @@ function presentMobileFile(blob: Blob, filename: string): boolean {
   dialog.showModal();
   diagnostic("dialog_opened");
   return true;
+}
+
+function presentMobileFile(blob: Blob, filename: string): boolean {
+  return typeof window !== "undefined"
+    && window.matchMedia("(pointer: coarse)").matches
+    && presentCanvasFile(blob, filename);
 }
 
 export interface CanvasRecordingOptions {

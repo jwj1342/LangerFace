@@ -14,6 +14,7 @@ export interface LiveWrinkleWorkerRequest {
   mode: "full" | "yolo-only";
   includeFingerprint?: boolean;
   cacheForRefinement?: boolean;
+  fitPhotoCenterlines?: boolean;
   debugUnfilteredPreview?: boolean;
 }
 

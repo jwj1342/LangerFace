@@ -2,6 +2,7 @@ import { ImageSegmenter } from "@mediapipe/tasks-vision";
 
 import { assetUrl } from "./assetLoader.ts";
 import { logWarn } from "./logger.ts";
+import type { ForeheadFixtureMask } from "./rstlPhotoForeheadFixtures.ts";
 
 export interface RstlPhotoHairMask {
   width: number;
@@ -149,19 +150,24 @@ export function rstlPointOverHair(
   return false;
 }
 
-export function clipRstlRunToPhotoHair(
+export function clipRstlPhotoRun(
   points: readonly [number, number, number][],
-  mask: RstlPhotoHairMask,
+  mask: RstlPhotoHairMask | null,
   sourceMarginPx: number,
   geometryVisible: (point: [number, number, number]) => boolean = () => true,
+  fixtures: ForeheadFixtureMask | null = null,
 ): [number, number, number][][] {
   const runs: [number, number, number][][] = [];
   let current: [number, number, number][] = [];
-  const sampleStep = Math.min(2, mask.sourceWidth / mask.width, mask.sourceHeight / mask.height);
+  const sampleStep = mask ? Math.min(2, mask.sourceWidth / mask.width, mask.sourceHeight / mask.height) : 2;
   const append = (point: [number, number, number]): void => {
-    if (rstlPointOverHair(mask, point[0], point[1], sourceMarginPx)
-        || !rstlPointOnFaceSkin(mask, point[0], point[1], 0)
-        || !geometryVisible(point)) {
+    const [x, y] = point;
+    const blockedByFixture = fixtures && x >= 0 && x < fixtures.width - 0.5
+      // The fixture continues beyond the top edge. A stroke whose centre is
+      // just outside the photo can still paint inside it.
+      && fixtures.blocked[Math.max(0, Math.round(y)) * fixtures.width + Math.round(x)];
+    if (blockedByFixture || (mask && (rstlPointOverHair(mask, x, y, sourceMarginPx)
+        || !rstlPointOnFaceSkin(mask, x, y, 0) || !geometryVisible(point)))) {
       if (current.length >= 2) runs.push(current);
       current = [];
     } else {

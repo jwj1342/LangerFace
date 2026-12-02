@@ -196,13 +196,13 @@ python -m pip install -c requirements-wrinkle-lock.txt -e ".[all]"
 # 2) 下载 MediaPipe 资产到 assets/（标准脸 obj + 人脸/手部关键点模型，单一权威源）
 python3 tools/download_assets.py
 
-# 3) 生成正式 RSTL 图谱（v8.1.67，确定性生成器 + 结构化参考输入；需要 OpenCV/cv2）
+# 3) 生成正式 RSTL 图谱（v8.1.96，确定性生成器 + 结构化参考输入；需要 OpenCV/cv2）
 #    两个参数都必须显式给出：脚本内置默认值指向一份未随仓库分发的旧参考文件。
 python3 tools/build_field_atlas_standard_v1.py \
-        assets/rstl_standard_reference_v8_1_67.json assets/atlas_rstl.json
+        assets/rstl_standard_reference_v8_1_96.json assets/atlas_rstl.json
 #    ⚠️ 旧的方向场流线生成器 tools/build_field_atlas.py 会同时重写 assets/atlas_rstl.json
 #       和 assets/atlas_langer.json（默认 d_sep=0.030），即**覆盖上面这份正式 RSTL 图谱**并让
-#       tests/test_rstl_standard_v8_1_67.py 失败。只在需要重造 Langer 对照图谱时才跑它，跑完
+#       tests/test_rstl_standard_v8_1_96.py 失败。只在需要重造 Langer 对照图谱时才跑它，跑完
 #       务必用上面的命令重新生成 RSTL。
 
 # 4) 导出网页端资产（triangles / atlas / canonical_vertices / 复制人脸+手部模型）
@@ -292,7 +292,7 @@ attestation 后，才能由受控 finalize 流程生成 `validated:true` 候选�
 
 ## 线条图谱（数据）
 
-线图谱是 JSON：信封带 `topologyId` / `topologyVersion`，每条线为 `[三角面id, u, v]` 重心坐标点序列（`w = 1−u−v`），网页注入时校验拓扑身份。正式 RSTL 图谱为 **v8.1.67：133 条 / 14,315 点**（其中 14 条属 `forehead_bridge_arc_v15` 额头拱线，按参考输入里的 `doctorConstraints` 生成；该资产仍为 `validated: false`，未经临床复核），由 [`tools/build_field_atlas_standard_v1.py`](tools/build_field_atlas_standard_v1.py) 从结构化参考输入 [`assets/rstl_standard_reference_v8_1_67.json`](assets/rstl_standard_reference_v8_1_67.json) 确定性生成；Langer 对照图谱仍由 [`tools/build_field_atlas.py`](tools/build_field_atlas.py) 的方向场 + 等间距流线生成。方向遵循 **Borges RSTL** 走向、几何为近似、`validated: false`；医生修正后必须经 `atlas_clinical_review.py` 的逐线审阅与显式签署门槛，才会生成含结构化 `clinicalValidation` 记录的 `validated:true` 候选文件。
+线图谱是 JSON：信封带 `topologyId` / `topologyVersion`，每条线为 `[三角面id, u, v]` 重心坐标点序列（`w = 1−u−v`），网页注入时校验拓扑身份。正式 RSTL 图谱为 **v8.1.96：204 条 / 19,030 点**（其中 18 条属 `forehead_bridge_arc_v15` 额头拱线，按参考输入里的 `doctorConstraints` 生成；该资产仍为 `validated: false`，未经临床复核），由 [`tools/build_field_atlas_standard_v1.py`](tools/build_field_atlas_standard_v1.py) 从结构化参考输入 [`assets/rstl_standard_reference_v8_1_96.json`](assets/rstl_standard_reference_v8_1_96.json) 确定性生成；Langer 对照图谱仍由 [`tools/build_field_atlas.py`](tools/build_field_atlas.py) 的方向场 + 等间距流线生成。方向遵循 **Borges RSTL** 走向、几何为近似、`validated: false`；医生修正后必须经 `atlas_clinical_review.py` 的逐线审阅与显式签署门槛，才会生成含结构化 `clinicalValidation` 记录的 `validated:true` 候选文件。
 
 > 数据格式、方向场算法与生成流程的完整说明见 [ARCHITECTURE.md «6. 图谱（数据）生成与格式»](docs/architecture/ARCHITECTURE.md)。
 

@@ -126,7 +126,7 @@ Live 工作台不再发布实时 3D 路线。扫描重建、刚性投影、FLAME
 - 文件：`assets/atlas_rstl.json` / `assets/atlas_langer.json`（导出到 `web/assets/`）。
 - 结构：
   ```json
-  {"system":"rstl","version":"0.2","atlasVersion":"8.1.67",
+  {"system":"rstl","version":"0.2","atlasVersion":"8.1.96",
    "topologyId":"mediapipe-468","topologyVersion":"mediapipe-canonical-468-v1",
    "provenance":"...","validated":false,
    "lines":[{"name":"f0","region":"rstl","points":[[tri,u,v], ...]}, ...]}
@@ -135,9 +135,9 @@ Live 工作台不再发布实时 3D 路线。扫描重建、刚性投影、FLAME
 - 方向场流线生成 [`tools/build_field_atlas.py`](../../tools/build_field_atlas.py)：
   1. 在归一化人脸框内定义朝向场 θ(x,y)：用 `(cos2θ,sin2θ)` 加权平均融合各区走向（前额横/鼻竖/眼周同心/口周放射/颊斜）。
   2. Jobard–Lefèvre 等间距流线追踪（`d_sep` 控密度，越小越密；脚本默认 **0.030**）。
-  > ⚠️ 该脚本一次写出 RSTL 与 Langer 两份图谱，会**覆盖** `assets/atlas_rstl.json` 里的正式 v8.1.67 图谱。
+  > ⚠️ 该脚本一次写出 RSTL 与 Langer 两份图谱，会**覆盖** `assets/atlas_rstl.json` 里的正式 v8.1.96 图谱。
   > 正式 RSTL 图谱由 [`tools/build_field_atlas_standard_v1.py`](../../tools/build_field_atlas_standard_v1.py)
-  > 从 `assets/rstl_standard_reference_v8_1_67.json` 生成（两个路径参数都要显式传）。
+  > 从 `assets/rstl_standard_reference_v8_1_96.json` 生成（两个路径参数都要显式传）。
   3. 椭圆掩膜裁剪在脸内、挖去眼/口；每点投影到最近三角面 → `(tri,u,v)`。
 - 旧的稀疏示意版见 `tools/build_initial_atlas.py`（保留备用）。
 
@@ -158,8 +158,8 @@ Live 工作台不再发布实时 3D 路线。扫描重建、刚性投影、FLAME
 | `canonical_face_model.obj` | MediaPipe 仓库 | 顶点/三角拓扑/UV（图谱坐标基底）|
 | `face_landmarker.task` (~3.6M) | MediaPipe models | 478 人脸关键点 |
 | `hand_landmarker.task` (~7.5M) | MediaPipe models | 21 手部关键点（手部遮挡）|
-| `atlas_rstl.json` / `atlas_langer.json` | 本项目生成；RSTL 由正式参考输入确定性生成，Langer 为对照资产 | 线条图谱；RSTL `atlasVersion=8.1.67`，两者 `validated:false` |
-| `rstl_standard_reference_v8_1_67.json` (~1.7M) | 医生标准图结构化提取与约束 | 正式 RSTL v8.1.67 的可复现生成输入 |
+| `atlas_rstl.json` / `atlas_langer.json` | 本项目生成；RSTL 由正式参考输入确定性生成，Langer 为对照资产 | 线条图谱；RSTL `atlasVersion=8.1.96`，两者 `validated:false` |
+| `rstl_standard_reference_v8_1_96.json` | 医生标准图结构化提取与约束 | 正式 RSTL v8.1.96 的可复现生成输入 |
 | `triangles.json` / `canonical_vertices.json` | 由 obj 导出 | 网页端拓扑/几何 |
 | `flame_basis.npz` + `flame_basis.NOTICE.md` (~3.5M) | CC BY 4.0 可再分发的紧凑 FLAME 派生 basis | 离线 FLAME 拟合；署名和来源以 NOTICE 为准 |
 | `web/assets/flame_basis.bin` (~6.9M) | 由 `tools/build_flame_basis.py` 从同一 basis 生成 | 浏览器标注、切口 3D 研究预览所需的身份/表情/jaw basis |

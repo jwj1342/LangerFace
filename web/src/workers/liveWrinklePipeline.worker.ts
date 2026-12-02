@@ -418,6 +418,7 @@ const api: LiveWrinklePipelineWorkerApi = {
         minimumLineLengthPx: 20,
         minimumLineLengthPxByClass: { frown: 16 },
         resampleSpacingPx: 1,
+        fitPhotoCenterlines: request.fitPhotoCenterlines,
         maximumSkeletonIterations: 96,
         sourceImageRgba: request.mode === "yolo-only" ? undefined : request.pixels,
         outputMode: "summary",

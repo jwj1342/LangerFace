@@ -34,7 +34,8 @@ import type { SurfaceRef } from "./incisionOverlay.ts";
 import { incisionOverlayScreenStyle } from "./incisionOverlayStyle.ts";
 import { countMetric, recordMetricSample, setDiagnosticSection } from "./logger.ts";
 import { lineIndicesForDensity } from "./lineDensity.ts";
-import { clipRstlRunToPhotoHair, currentRstlPhotoHairMask } from "./rstlPhotoHairOcclusion.ts";
+import { clipRstlPhotoRun, currentRstlPhotoHairMask } from "./rstlPhotoHairOcclusion.ts";
+import { foreheadFixturesForPhoto } from "./rstlPhotoForeheadFixtures.ts";
 import {
   getDisplayLines,
   isRefineActive,
@@ -797,6 +798,8 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
   const foreheadSample = readRstlVisibilitySample(needsPhotoSnapshot, shouldDrawRstlLayer(),
     () => readForeheadImageData(W, H));
   const photoHairMask = sourceState.sourceKind === "image" ? currentRstlPhotoHairMask() : null;
+  const photoFixtures = needsPhotoSnapshot && sourceState.source
+    ? foreheadFixturesForPhoto(sourceState.source as CanvasImageSource, W, H) : null;
   const skinVisible = buildForeheadSkinVisibility(
     photoHairMask ? null : foreheadSample?.image || null,
     W,
@@ -943,10 +946,12 @@ export function draw(lm: Vec3[], W: number, H: number, masks: HandMask[] = []): 
       const savedAlpha = ctx.globalAlpha;
       if (localLineAction.action === "dim") ctx.globalAlpha = savedAlpha * localLineAction.opacityScale;
       for (const run of visibleRuns(ln.pts, mask)) {
-        const photoRuns = photoHairMask
-          ? clipRstlRunToPhotoHair(run, photoHairMask, ctx.lineWidth / 2 + 2,
+        const fixtures = photoFixtures && run.some(point => point[1] < photoFixtures.height)
+          ? photoFixtures : null;
+        const photoRuns = photoHairMask || fixtures
+          ? clipRstlPhotoRun(run, photoHairMask, ctx.lineWidth / 2 + 2,
             (point) => extendedForehead || (faceHullVisible(point)
-              && lowerFaceVisible(point) && chinAppearanceVisible(point)))
+              && lowerFaceVisible(point) && chinAppearanceVisible(point)), fixtures)
           : [run];
         for (const photoRun of photoRuns) {
           photoRunsByLine?.[li].push(photoRun);

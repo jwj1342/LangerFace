@@ -28,6 +28,7 @@ export interface FineWrinkleExtractionOptions {
   minimumLineLengthPx?: number;
   minimumLineLengthPxByClass?: Readonly<Record<string, number>>;
   resampleSpacingPx?: number;
+  fitPhotoCenterlines?: boolean;
   maximumSkeletonIterations?: number;
   sourceImageRgba?: NumericField;
   onProfile?: (timings: Record<string, number>) => void;
@@ -42,7 +43,8 @@ export interface FineWrinkleExtraction {
     componentIsolation: "8_connected_components_per_yolo_class_mask" | "8_connected_components_per_yolo_instance_mask";
     skeletonization: "zhang_suen_thinning";
     branchHandling: "weighted_geodesic_longest_main_path";
-    centerlineSmoothing: "nine_pixel_weighted_window_constrained_to_source_component";
+    centerlineSmoothing: "nine_pixel_weighted_window_constrained_to_source_component"
+      | "subpixel_cross_section_local_quadratic_constrained_to_source_component";
     foreheadEndpointRecovery: "image_supported_dark_ridge_tracking";
     minimumLineLengthPx: number;
     resampleSpacingPx: number;
@@ -394,6 +396,107 @@ function smoothPolylineInside(
     }
     const candidate: Point2 = [x / SMOOTHING_WEIGHT, y / SMOOTHING_WEIGHT];
     if (maskContains(componentMask, width, height, candidate)) output[index] = candidate;
+  }
+  return output;
+}
+
+// Interpolating the binary mask locates the two sides of the current stroke
+// between pixels. The short search stays on this branch of the skeleton.
+function maskCoverage(mask: NumericField, width: number, height: number, x: number, y: number): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const at = (xx: number, yy: number) =>
+    xx >= 0 && yy >= 0 && xx < width && yy < height && mask[yy * width + xx] ? 1 : 0;
+  const sx = x - ix;
+  const sy = y - iy;
+  return (1 - sy) * ((1 - sx) * at(ix, iy) + sx * at(ix + 1, iy))
+    + sy * ((1 - sx) * at(ix, iy + 1) + sx * at(ix + 1, iy + 1));
+}
+
+function maskEdgeDistance(
+  point: Point2, nx: number, ny: number, mask: NumericField, width: number, height: number,
+): number | null {
+  let previous = maskCoverage(mask, width, height, ...point);
+  if (previous < 0.5) return null;
+  for (let step = 0.5; step <= 6; step += 0.5) {
+    const coverage = maskCoverage(mask, width, height, point[0] + nx * step, point[1] + ny * step);
+    if (coverage < 0.5) return step - 0.5 + 0.5 * (previous - 0.5) / (previous - coverage);
+    previous = coverage;
+  }
+  return null;
+}
+
+function fitPhotoWrinklePath(
+  path: readonly Point2[], mask: NumericField, width: number, height: number,
+): Point2[] {
+  const last = path.length - 1;
+  const normals = path.map((_, index): Point2 => {
+    const a = path[Math.max(0, index - 8)];
+    const b = path[Math.min(last, index + 8)];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [(a[1] - b[1]) / length, (b[0] - a[0]) / length];
+  });
+  const centers = path.map((point, index): Point2 => {
+    const [nx, ny] = normals[index];
+    const left = maskEdgeDistance(point, -nx, -ny, mask, width, height);
+    const right = maskEdgeDistance(point, nx, ny, mask, width, height);
+    if (left === null || right === null) return point;
+    const shift = (right - left) / 2;
+    return [point[0] + nx * shift, point[1] + ny * shift];
+  });
+
+  // A locally weighted quadratic preserves broad curvature while removing
+  // steps that survive the nine-point filter. Evaluate at the window centre.
+  const radius = Math.max(10, Math.min(32, Math.round(last * 0.22)));
+  const fitted = path.map((point, index): Point2 => {
+    if (!index || index === last) return point;
+    let s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
+    let v0 = 0, v1 = 0, v2 = 0;
+    const [nx, ny] = normals[index];
+    for (let j = Math.max(0, index - radius); j <= Math.min(last, index + radius); j++) {
+      const t = (j - index) / (radius + 1);
+      const t2 = t * t;
+      const weight = (1 - t2) ** 2;
+      const offset = (centers[j][0] - point[0]) * nx + (centers[j][1] - point[1]) * ny;
+      s0 += weight;
+      s1 += weight * t;
+      s2 += weight * t2;
+      s3 += weight * t2 * t;
+      s4 += weight * t2 * t2;
+      v0 += weight * offset;
+      v1 += weight * t * offset;
+      v2 += weight * t2 * offset;
+    }
+    const a = s2 * s4 - s3 * s3;
+    const b = s2 * s3 - s1 * s4;
+    const c = s1 * s3 - s2 * s2;
+    const determinant = s0 * a + s1 * b + s2 * c;
+    if (determinant <= 1e-8) return point;
+    const taper = Math.min(1, index / 8, (last - index) / 8);
+    const shift = taper * Math.max(-2, Math.min(2, (a * v0 + b * v1 + c * v2) / determinant));
+    // Round before checking the raster, matching the final serialized points.
+    return [round(point[0] + nx * shift, 3), round(point[1] + ny * shift, 3)];
+  });
+
+  // Reduce the fit only where a segment would no longer be supported.
+  const output = [...fitted];
+  const pending = new Set<number>();
+  for (let i = 1; i <= last; i++) pending.add(i);
+  const retries = new Uint8Array(path.length);
+  while (pending.size) {
+    const index = pending.values().next().value!;
+    pending.delete(index);
+    if (rasterStaysInside(output.slice(index - 1, index + 1), mask, width, height)) continue;
+    for (const i of [index - 1, index]) {
+      if (output[i] === path[i]) continue;
+      retries[i]++;
+      output[i] = retries[i] >= 4 ? path[i] : [
+        round((path[i][0] + output[i][0]) / 2, 3),
+        round((path[i][1] + output[i][1]) / 2, 3),
+      ];
+      if (i > 0) pending.add(i);
+      if (i < last) pending.add(i + 1);
+    }
   }
   return output;
 }
@@ -794,7 +897,9 @@ export function extractFineWrinkleLines(
       continue;
     }
     const smoothed = smoothPolylineInside(path, originalMask, width, height);
-    const refined = rasterStaysInside(smoothed, originalMask, width, height) ? smoothed : path;
+    const refined = options.fitPhotoCenterlines
+      ? fitPhotoWrinklePath(path, originalMask, width, height)
+      : rasterStaysInside(smoothed, originalMask, width, height) ? smoothed : path;
     lines.push({
       id: `fine-wrinkle-${String(lines.length + 1).padStart(3, "0")}`,
       sourceComponentId: source.id,
@@ -948,7 +1053,9 @@ export function extractFineWrinkleLines(
         : "8_connected_components_per_yolo_class_mask",
       skeletonization: "zhang_suen_thinning",
       branchHandling: "weighted_geodesic_longest_main_path",
-      centerlineSmoothing: "nine_pixel_weighted_window_constrained_to_source_component",
+      centerlineSmoothing: options.fitPhotoCenterlines
+        ? "subpixel_cross_section_local_quadratic_constrained_to_source_component"
+        : "nine_pixel_weighted_window_constrained_to_source_component",
       foreheadEndpointRecovery: "image_supported_dark_ridge_tracking",
       minimumLineLengthPx,
       resampleSpacingPx,

@@ -66,7 +66,7 @@ Vercel 生产入口必须启用 Deployment Protection 或等效的终端用户�
     "appVersion": "0.2.0",
     "topologyId": "mediapipe-468",
     "atlasSystem": "rstl",
-    "atlasVersion": "8.1.67"
+    "atlasVersion": "8.1.96"
   },
   "objectRef": {
     "type": "atlas|line|tumor|incision_candidate|diagnostics",
@@ -80,7 +80,7 @@ Vercel 生产入口必须启用 Deployment Protection 或等效的终端用户�
 ```
 
 `atlasVersion` 是内容发布版本；图谱 JSON 顶层 `version` 是格式契约版本。正式 RSTL 的审阅记录
-必须写 `8.1.67`（或实际内容版本），不能用 `0.2` 代替。
+必须写 `8.1.96`（或实际内容版本），不能用 `0.2` 代替。
 
 ## 医生覆盖记录
 
