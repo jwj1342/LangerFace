@@ -420,7 +420,7 @@ test("workflow keeps reviewed photo geometry stable and reprojects read-only foc
   })).toBeCloseTo(3, 8);
   // The captured fixture warns about a free margin, not an eye/mouth/nostril
   // opening intersection. A warning remains visible without becoming a red gate.
-  await expect(candidate).toHaveCSS("stroke", "rgb(103, 232, 249)");
+  await expect(candidate).toHaveCSS("stroke", "rgb(0, 100, 255)");
   await expect(candidate).toHaveCSS("stroke-dasharray", "none");
   const readPhotoPaint = () => page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>("#canvas")!;
@@ -600,7 +600,7 @@ test("merged workflow preserves incision geometry, warning priority, and RSTL re
   await expect.poll(() => page.evaluate(() => Reflect.get(window, "__pr226Incision")?.candidate?.guardrailsPassed)).toBe(false);
   await expect.poll(() => page.locator("[data-workflow-candidate]").getAttribute("d")).toMatch(/^M /);
   await expect(page.locator("[data-workflow-diagnostic-candidate]")).toHaveAttribute("d", "");
-  await expect(page.locator("[data-workflow-candidate]")).toHaveCSS("stroke", "rgb(103, 232, 249)");
+  await expect(page.locator("[data-workflow-candidate]")).toHaveCSS("stroke", "rgb(0, 100, 255)");
   await expect(page.locator("[data-workflow-candidate]")).toHaveCSS("stroke-dasharray", "none");
 
   await page.locator("#saveReviewBtn").click();
