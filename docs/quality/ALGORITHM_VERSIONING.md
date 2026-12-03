@@ -855,4 +855,8 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 
 从干净提交 `09cfbce` 生成独立恢复包，逐项校对 308 个文件的字节数和 SHA-256。将恢复包覆盖到干净的 `d17181a` 检出后，运行源码指纹为 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e`。中心线提取和照片工作流回归通过。
 
-恢复包位于 `local_outputs/recovery-packages/pr252-photo-workflow-verified/manifest.json`，manifest SHA-256 为 `3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69`。本次操作者实际评价和编辑器保存确认待补。
+恢复包位于 `local_outputs/recovery-packages/pr252-photo-workflow-verified/manifest.json`，manifest SHA-256 为 `3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69`。
+
+<a id="pr252-photo-workflow-operator-confirmation"></a>
+
+2026-12-03，操作者在查看当前本地预览后确认“已查看，效果符合预期，文件均已保存”。本次确认绑定预览源码指纹 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e` 和当时的 PR 提交 `01e5d0d`。

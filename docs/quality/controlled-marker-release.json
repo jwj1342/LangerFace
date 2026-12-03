@@ -319,12 +319,18 @@
     "note": "恢复包来自干净的 PR 源码检出，包含本次全部运行源码和测试差异。"
   },
   "operatorEvaluation": {
-    "status": "pending",
-    "sourceDigest": "019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e"
+    "status": "accepted",
+    "sourceDigest": "019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr252-photo-workflow-operator-confirmation",
+    "confirmedAt": "2026-12-03T14:52:58+00:00",
+    "operatorStatement": "已查看，效果符合预期，文件均已保存"
   },
   "editorSaveConfirmation": {
-    "status": "pending",
-    "sourceDigest": "019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e"
+    "status": "confirmed",
+    "sourceDigest": "019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr252-photo-workflow-operator-confirmation",
+    "confirmedAt": "2026-12-03T14:52:58+00:00",
+    "operatorStatement": "已查看，效果符合预期，文件均已保存"
   },
   "history": [
     {
