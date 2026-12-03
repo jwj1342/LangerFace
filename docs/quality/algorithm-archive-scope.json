@@ -35,6 +35,7 @@
     "tools/test_live_wrinkle_review_regressions.ts",
     "web/src/services/workflowWorkerClient.ts",
     "web/src/services/rstlPhotoForeheadFixtures.ts",
+    "web/src/services/rstlPhotoHairOcclusion.ts",
     "web/src/services/personalized/fineWrinkleLines.ts",
     "web/src/services/personalized/liveWrinklePipelineWorkerClient.ts",
     "web/src/workers/liveWrinklePipeline.worker.ts",
