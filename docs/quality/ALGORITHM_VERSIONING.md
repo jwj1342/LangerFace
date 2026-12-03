@@ -848,3 +848,11 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 功能提交 `c63a9315dfb28838b05a768d5f986c099f1634f5`。使用同一侧脸照片验证三种图层显示下的可见线段和方向查询一致，检测及微调后恢复标准曲线与初始显示坐标逐点相等。
 
 2026-11-30，操作者确认“已查看并接受，文件均已保存”。本次验收对应源码指纹 `95f65ca413cb538a2dedbb559ae5080fd384da1be976c1e1cfa6fc2ccc6f1e3e`。
+
+<a id="pr252-photo-workflow-recovery"></a>
+
+## PR #252 照片工作流恢复验证
+
+从干净提交 `09cfbce` 生成独立恢复包，逐项校对 308 个文件的字节数和 SHA-256。将恢复包覆盖到干净的 `d17181a` 检出后，运行源码指纹为 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e`。中心线提取和照片工作流回归通过。
+
+恢复包位于 `local_outputs/recovery-packages/pr252-photo-workflow-verified/manifest.json`，manifest SHA-256 为 `3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69`。本次操作者实际评价和编辑器保存确认待补。
