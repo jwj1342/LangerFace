@@ -857,6 +857,20 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 
 恢复包位于 `local_outputs/recovery-packages/pr252-photo-workflow-verified/manifest.json`，manifest SHA-256 为 `3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69`。
 
-<a id="pr252-photo-workflow-operator-confirmation"></a>
+## PR252 Photo Workflow Operator Confirmation
 
 2026-12-03，操作者在查看当前本地预览后确认“已查看，效果符合预期，文件均已保存”。本次确认绑定预览源码指纹 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e` 和当时的 PR 提交 `01e5d0d`。
+
+<a id="pr252-photo-workflow-scope-review"></a>
+
+## PR #252 跨团队改动范围确认
+
+2026-12-04，按 [PR #252 的完整提交差异](https://github.com/jwj1342/LangerFace/compare/d17181acb1a39fca4abee74412b0bcf32dcd7971...6de53627bf6fe1c1cf0581a7e5b8f472faf10977) 逐项核对范围，并用 GitHub PR 文件清单交叉验证。差异涵盖照片工作流的五项功能、相关回归测试、图谱文档校正和发布恢复记录。其中跨团队部分包括以下三项。
+
+- 照片皱纹中心线提取与 Worker 接入，涉及 `fineWrinkleLines.ts`、`liveWrinkleAnalysis.ts`、`liveWrinklePipelineWorkerClient.ts`、`liveWrinklePipeline.worker.ts` 和 `liveWrinklePipelineWorkerContract.ts`。
+- 照片自动微调误高亮修复，涉及 `liveWrinkleAnalysis.ts` 中未移动点的坐标保留。
+- 额头固定件区域的照片 RSTL 遮挡裁剪，涉及 `render2d.ts`、`rstlPhotoForeheadFixtures.ts` 和 `rstlPhotoHairOcclusion.ts`。
+
+12 月 2 日，我在对话中向操作者列出这三项及切口和识别边界配色、右键保存，操作者随后要求“把这些修改提交成新的pr，我会让我的同事来审核”。12 月 4 日，我在对话中列明上述三项跨团队改动以及按完整差异补录范围确认、绑定恢复包的方案，操作者回复“请开始修改，并重新推送pr，直到所有CL测试通过后，我会让我的同事重新审核。”据此确认本 PR 的上述共享改动范围。预览评价与编辑器保存确认见[单独的操作者记录](#pr252-photo-workflow-operator-confirmation)。
+
+范围确认绑定源码指纹 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e` 及恢复包 manifest SHA-256 `3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69`。恢复包的 `changedOutsideScope` 记录归档时的工作区差异。本次范围登记采用上述完整 PR 差异。 [审查意见](https://github.com/jwj1342/LangerFace/pull/252#pullrequestreview-6173066653)

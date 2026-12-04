@@ -315,8 +315,14 @@
     "note": "独立源码恢复包，已从 PR 基线还原并核对源码指纹。"
   },
   "scopeBoundaryReview": {
-    "status": "not_required",
-    "note": "恢复包来自干净的 PR 源码检出，包含本次全部运行源码和测试差异。"
+    "status": "confirmed",
+    "sourceDigest": "019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e",
+    "manifestSha256": "3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69",
+    "evidence": "docs/quality/ALGORITHM_VERSIONING.md#pr252-photo-workflow-scope-review",
+    "confirmedAt": "2026-12-04T02:07:00+00:00",
+    "confirmationKind": "explicit_operator_review_plan_and_push_request",
+    "operatorStatement": "请开始修改，并重新推送pr，直到所有CL测试通过后，我会让我的同事重新审核。",
+    "scope": "范围按 PR #252 的完整差异（d17181a 至 6de5362）核对：照片皱纹中心线提取和 Worker 接入、自动微调误高亮修复、额头固定件 RSTL 裁剪，以及已列明的照片配色、右键保存和相关验证。"
   },
   "operatorEvaluation": {
     "status": "accepted",
