@@ -2845,6 +2845,7 @@ function drawDraftOverlay(state: WorkflowIncisionState) {
     ? frame.transform.displayWidth * frame.width / Math.max(1, renderState.focusCrop?.sw ?? frame.width)
     : undefined;
   const overlayStyle = incisionOverlayScreenStyle(state.result?.candidate?.type, {
+    photoContrast: new URLSearchParams(window.location.search).get("photoContrast") === "dark" ? "dark" : "light",
     compact: mobileWorkflowViewportActive(),
     viewScale: frame.transform?.zoom,
     photoWidthCss,

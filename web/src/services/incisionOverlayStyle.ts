@@ -6,6 +6,10 @@ const FUSIFORM_HIGHLIGHT_COLOR = "#67e8f9";
 const FUSIFORM_COMPACT_HALO_COLOR = "#082f49";
 const LINEAR_HIGHLIGHT_COLOR = "#4ade80";
 const SHARED_ANNOTATION_LINE_WIDTH = 0.95;
+const PHOTO_STROKE_COLORS = {
+  light: { fusiform: "#0064ff", boundary: "#ffff00" },
+  dark: { fusiform: "#62f4ff", boundary: "#fff35c" },
+} as const;
 
 export interface IncisionOverlayStyle {
   rstlLineWidth: number;
@@ -42,6 +46,8 @@ export interface IncisionOverlayStyleOptions {
 }
 
 export interface IncisionOverlayScreenStyleOptions {
+  /** Manually selected contrast for the photo workflow's colored strokes. */
+  photoContrast?: keyof typeof PHOTO_STROKE_COLORS;
   /** Use smaller hollow center markers on the phone workflow. */
   compact?: boolean;
   /** Photo-only view zoom. Camera/video stay at 1. */
@@ -90,8 +96,9 @@ export function incisionOverlayScreenStyle(
   candidateType: IncisionOverlayCandidateType = "fusiform",
   options: IncisionOverlayScreenStyleOptions = {},
 ): Omit<IncisionOverlayStyle, "rstlLineWidth"> {
+  const photoColors = options.photoContrast ? PHOTO_STROKE_COLORS[options.photoContrast] : undefined;
   if (Number.isFinite(options.photoWidthCss) && options.photoWidthCss! > 0) {
-    const base = incisionOverlayScreenStyle(candidateType);
+    const base = incisionOverlayScreenStyle(candidateType, { photoContrast: options.photoContrast });
     const scale = options.photoWidthCss! / 650;
     const extent = Number.isFinite(options.lesionExtentCss) && options.lesionExtentCss! > 0
       ? options.lesionExtentCss! : Infinity;
@@ -130,7 +137,7 @@ export function incisionOverlayScreenStyle(
   const boundaryLineWidth = SHARED_ANNOTATION_LINE_WIDTH;
   return compactCenterMarkers({
     candidate: {
-      color: linear ? LINEAR_HIGHLIGHT_COLOR : FUSIFORM_HIGHLIGHT_COLOR,
+      color: linear ? LINEAR_HIGHLIGHT_COLOR : photoColors?.fusiform ?? FUSIFORM_HIGHLIGHT_COLOR,
       lineWidth: candidateLineWidth,
       haloColor: linear
         ? "rgba(3, 7, 18, 0.9)"
@@ -140,7 +147,7 @@ export function incisionOverlayScreenStyle(
         : candidateLineWidth,
     },
     boundary: {
-      color: "#fde047",
+      color: photoColors?.boundary ?? "#fde047",
       lineWidth: boundaryLineWidth,
       haloColor: "rgba(3, 7, 18, 0.88)",
       haloWidth: boundaryLineWidth + 0.5,

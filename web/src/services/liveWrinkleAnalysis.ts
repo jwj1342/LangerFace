@@ -1102,6 +1102,7 @@ async function runCurrentWrinkleAnalysis({ force = false }: { force?: boolean } 
         ]),
         mode: "yolo-only",
         cacheForRefinement: true,
+        fitPhotoCenterlines: sourceState.sourceKind === "image",
       }, handleWorkerEvent);
     if (generation !== state.generation || !pipeline) return;
     pipelineCompleted = true;
@@ -1563,14 +1564,19 @@ export async function applyWrinkleGuidedRefinement({ canApply = () => true }: {
       if (!Array.isArray(points) || points.length !== line.pts.length) {
         throw new Error(`皱纹引导结果第 ${index + 1} 条曲线点数不一致`);
       }
+      const seedPoints = context.seeds[index].pts;
       return {
         ...line,
         hiddenPointRuns: (refined.curves[index]?.hiddenPointRuns || [])
           .map((run) => [run[0], run[1]] as [number, number]),
         tris: [...line.tris],
-        pts: points.map((point: number[], pointIndex: number) => {
+        pts: points.map((point: number[], pointIndex: number): Vec3 => {
+          const seed = seedPoints[pointIndex];
+          const original = line.pts[pointIndex];
+          // Preserve unchanged coordinates exactly so a scale round-trip cannot trigger a highlight.
+          if (point[0] === seed[0] && point[1] === seed[1]) return [...original];
           const [x, y] = fromWrinkleWorkingPoint(point, context.working);
-          return [x, y, line.pts[pointIndex]?.[2] || 0] as Vec3;
+          return [x, y, original[2] || 0];
         }),
       };
     });

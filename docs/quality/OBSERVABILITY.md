@@ -139,7 +139,7 @@ Live 3D 查看器及 `incision_overlay_3d_view` 诊断已随实时 3D runtime �
 - `handLandmarker`
 
 这些字段用于把一次评审或 bug 报告回指到具体图谱、拓扑和模型版本。图谱 JSON 顶层
-`atlasVersion` 是内容发布版本（正式 RSTL 当前为 `8.1.67`），`version` 是 JSON 契约版本
+`atlasVersion` 是内容发布版本（正式 RSTL 当前为 `8.1.96`），`version` 是 JSON 契约版本
 （当前为 `0.2`）；诊断优先记录前者，旧资产缺失时才回退到后者。
 
 ## Python 端（业务路径结构化日志）

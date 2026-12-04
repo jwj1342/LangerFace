@@ -33,7 +33,15 @@
     "web/src/services/pipelineSource.ts",
     "web/src/services/workflowPhotoCamera.ts",
     "tools/test_live_wrinkle_review_regressions.ts",
-    "web/src/services/workflowWorkerClient.ts"
+    "web/src/services/workflowWorkerClient.ts",
+    "web/src/services/rstlPhotoForeheadFixtures.ts",
+    "web/src/services/rstlPhotoHairOcclusion.ts",
+    "web/src/services/personalized/fineWrinkleLines.ts",
+    "web/src/services/personalized/liveWrinklePipelineWorkerClient.ts",
+    "web/src/workers/liveWrinklePipeline.worker.ts",
+    "web/src/workers/liveWrinklePipelineWorkerContract.ts",
+    "tools/test_fine_wrinkle_lines.mjs",
+    "tools/test_rstl_photo_hair_occlusion.ts"
   ],
   "includePrefixes": [
     ".planning/2026-09-16-task-1-lesion-recognition/",

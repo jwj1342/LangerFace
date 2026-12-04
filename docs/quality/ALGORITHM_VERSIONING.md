@@ -821,7 +821,7 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 - 手机布局测试 3 项通过；桌面/鼠标窄窗源码契约 2 项通过；`test:arch`、构建、恢复与换行校验通过。CSS 小修本轮未重复运行全部 JavaScript 或全部生产浏览器测试，完整远端 CI 结果另见 PR。
 - 固定清单由 50 项增加到 51 项：49 项生产、2 项源码模式；清单与实际发现结果已核对。
 
-页面仍是本地 5177 的 `/app/workflow`，手机 UI 修复已同步。控件说明见 [手机 UI 说明](MOBILE_WORKFLOW_UI_20261127.md)。
+当时的验收页面为本地 5177 的 `/app/workflow`。控件说明见[手机 UI 说明](MOBILE_WORKFLOW_UI_20261127.md)。
 
 ## PR251 photo RSTL
 
@@ -848,3 +848,29 @@ PR #249 P3：320px 等待识别时，旧样式把扫描直径挤到第三列。�
 功能提交 `c63a9315dfb28838b05a768d5f986c099f1634f5`。使用同一侧脸照片验证三种图层显示下的可见线段和方向查询一致，检测及微调后恢复标准曲线与初始显示坐标逐点相等。
 
 2026-11-30，操作者确认“已查看并接受，文件均已保存”。本次验收对应源码指纹 `95f65ca413cb538a2dedbb559ae5080fd384da1be976c1e1cfa6fc2ccc6f1e3e`。
+
+<a id="pr252-photo-workflow-recovery"></a>
+
+## PR #252 照片工作流恢复验证
+
+从干净提交 `09cfbce` 生成独立恢复包，逐项校对 308 个文件的字节数和 SHA-256。将恢复包覆盖到干净的 `d17181a` 检出后，运行源码指纹为 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e`。中心线提取和照片工作流回归通过。
+
+恢复包位于 `local_outputs/recovery-packages/pr252-photo-workflow-verified/manifest.json`，manifest SHA-256 为 `3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69`。
+
+## PR252 Photo Workflow Operator Confirmation
+
+2026-12-03，操作者在查看当前本地预览后确认“已查看，效果符合预期，文件均已保存”。本次确认绑定预览源码指纹 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e` 和当时的 PR 提交 `01e5d0d`。
+
+<a id="pr252-photo-workflow-scope-review"></a>
+
+## PR #252 跨团队改动范围确认
+
+2026-12-04，按 [PR #252 的完整提交差异](https://github.com/jwj1342/LangerFace/compare/d17181acb1a39fca4abee74412b0bcf32dcd7971...6de53627bf6fe1c1cf0581a7e5b8f472faf10977) 逐项核对范围，并用 GitHub PR 文件清单交叉验证。差异涵盖照片工作流的五项功能、相关回归测试、图谱文档校正和发布恢复记录。其中跨团队部分包括以下三项。
+
+- 照片皱纹中心线提取与 Worker 接入，涉及 `fineWrinkleLines.ts`、`liveWrinkleAnalysis.ts`、`liveWrinklePipelineWorkerClient.ts`、`liveWrinklePipeline.worker.ts` 和 `liveWrinklePipelineWorkerContract.ts`。
+- 照片自动微调误高亮修复，涉及 `liveWrinkleAnalysis.ts` 中未移动点的坐标保留。
+- 额头固定件区域的照片 RSTL 遮挡裁剪，涉及 `render2d.ts`、`rstlPhotoForeheadFixtures.ts` 和 `rstlPhotoHairOcclusion.ts`。
+
+12 月 2 日，我在对话中向操作者列出这三项及切口和识别边界配色、右键保存，操作者随后要求“把这些修改提交成新的pr，我会让我的同事来审核”。12 月 4 日，我在对话中列明上述三项跨团队改动以及按完整差异补录范围确认、绑定恢复包的方案，操作者回复“请开始修改，并重新推送pr，直到所有CL测试通过后，我会让我的同事重新审核。”据此确认本 PR 的上述共享改动范围。预览评价与编辑器保存确认见[单独的操作者记录](#pr252-photo-workflow-operator-confirmation)。
+
+范围确认绑定源码指纹 `019a41f61109803857539bd1e3e14e4d21c8a69cec09a54f1880fa7fee95455e` 及恢复包 manifest SHA-256 `3c9befea7aef63fdb5e39301285ea07105fd0246c220e735e3acf4691aac2e69`。恢复包的 `changedOutsideScope` 记录归档时的工作区差异。本次范围登记采用上述完整 PR 差异。 [审查意见](https://github.com/jwj1342/LangerFace/pull/252#pullrequestreview-6173066653)

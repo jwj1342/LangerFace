@@ -1,4 +1,4 @@
-import type { CanvasHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 
 import { cn } from "../lib/cn";
@@ -43,7 +43,7 @@ export function StageViewport({ className, ...props }: HTMLAttributes<HTMLDivEle
   return <div className={cn("main-wrap", className)} {...props} />;
 }
 
-interface StageCanvasProps extends CanvasHTMLAttributes<HTMLCanvasElement> {
+interface StageCanvasProps extends ComponentPropsWithRef<"canvas"> {
   hiddenClassName?: string;
   mirror?: boolean;
   visible?: boolean;

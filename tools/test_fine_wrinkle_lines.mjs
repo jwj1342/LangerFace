@@ -119,6 +119,35 @@ function countRenderedComponents(mask, width, height) {
   assert.equal(result.validation.passed, true);
 }
 
+// A shallow ramp quantizes into long horizontal runs. A curved fixture also
+// checks that fitting preserves the intended bend.
+{
+  const width = 160;
+  const height = 64;
+  for (const centerY of [(x) => 23 + x / 20, (x) => 20 + ((x - 80) / 25) ** 2]) {
+    const mask = new Uint8Array(width * height);
+    for (let x = 10; x < 150; x++) {
+      const row = Math.round(centerY(x));
+      paintRect(mask, width, x, row - 2, x, row + 2);
+    }
+    const options = { classes: ["forehead"], outputMode: "summary" };
+    const before = extractFineWrinkleLines({ forehead: mask }, width, height, options);
+    const after = extractFineWrinkleLines({ forehead: mask }, width, height, {
+      ...options,
+      fitPhotoCenterlines: true,
+    });
+    assert.equal(after.validation.passed, true);
+    assert.equal(after.lines.length, 1);
+    const points = after.lines[0].points;
+    assert.deepEqual(points[0], before.lines[0].points[0]);
+    assert.deepEqual(points.at(-1), before.lines[0].points.at(-1));
+    const interior = points.slice(8, -8);
+    const error = Math.sqrt(interior.reduce((sum, [x, y]) => sum + (y - centerY(x)) ** 2, 0)
+      / interior.length);
+    assert.ok(error < 0.1, `expected a subpixel centerline, RMS error was ${error}`);
+  }
+}
+
 // The sparse rendered-pixel path must agree with a full-frame 8-neighbor
 // reference for empty, edge-touching, overlapping, and dense input masks.
 {

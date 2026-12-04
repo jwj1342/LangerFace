@@ -19,6 +19,7 @@ export interface LiveWrinkleWorkerAnalysisInput {
   mode: "full" | "yolo-only";
   includeFingerprint?: boolean;
   cacheForRefinement?: boolean;
+  fitPhotoCenterlines?: boolean;
 }
 
 export interface LiveWrinklePipelineWorkerClient {
@@ -80,6 +81,7 @@ export function createLiveWrinklePipelineWorkerClient(): LiveWrinklePipelineWork
         mode: input.mode,
         includeFingerprint: input.includeFingerprint,
         cacheForRefinement: input.cacheForRefinement,
+        fitPhotoCenterlines: input.fitPhotoCenterlines,
         debugUnfilteredPreview,
       };
       const eventSink = onEvent ? Comlink.proxy(onEvent) : undefined;
