@@ -5,6 +5,7 @@ import { useIncisionControllerCommands, useLiveControllerCommands } from "../hoo
 import {
   setMobileIncisionCandidateVisible,
   setMobileRstlLayerVisible,
+  setMobileTumorBoundaryVisible,
   setMobileWrinkleLayerVisible,
   subscribeWorkflowLayerVisibility,
   workflowLayerVisibilitySnapshot,
@@ -140,10 +141,10 @@ export function MobileWorkflowMirror() {
     onClick={() => commands.render("mirror_toggle", !snapshot.render.mirror)}><FlipHorizontal2 size={18} />水平镜像</button>;
 }
 
-export function WorkflowLayerVisibilityButtons({ className = "", mobile = false, layers = ["rstl", "wrinkles", "incision"] }: {
+export function WorkflowLayerVisibilityButtons({ className = "", mobile = false, layers = ["rstl", "wrinkles", "tumorBoundary", "incision"] }: {
   className?: string;
   mobile?: boolean;
-  layers?: readonly ("rstl" | "wrinkles" | "incision")[];
+  layers?: readonly ("rstl" | "wrinkles" | "tumorBoundary" | "incision")[];
 }) {
   const visibility = useSyncExternalStore(
     subscribeWorkflowLayerVisibility,
@@ -176,6 +177,7 @@ export function WorkflowLayerVisibilityButtons({ className = "", mobile = false,
     <div className={`workflow-layer-grid ${className}`.trim()} role="group" aria-label="叠加图层显示开关">
       {layers.includes("rstl") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.rstl} onClick={() => toggleWrinkleLayer("rstl")}>皮纹线</Button>}
       {layers.includes("wrinkles") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.wrinkles} onClick={() => toggleWrinkleLayer("wrinkles")}>皱纹</Button>}
+      {layers.includes("tumorBoundary") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.tumorBoundary} onClick={() => setMobileTumorBoundaryVisible(!visibility.tumorBoundary)}>肿物边界</Button>}
       {layers.includes("incision") && <Button variant="workbench" type="button" className={mobile ? "mobile-layer-toggle" : "workflow-layer-toggle"} aria-pressed={visibility.incision} onClick={() => setMobileIncisionCandidateVisible(!visibility.incision)}>{mobile ? "切口" : "切口线"}</Button>}
     </div>
   );

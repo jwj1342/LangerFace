@@ -54,6 +54,7 @@ import { modelState, renderState, sourceState, usesPhotoCameraProjection } from 
 import {
   mobileIncisionCandidateVisible,
   mobileRstlLayerVisible,
+  mobileTumorBoundaryVisible,
   mobileWorkflowViewportActive,
   mobileWrinkleLayerVisible,
 } from "./mobileWorkflowVisibility.ts";
@@ -1593,14 +1594,16 @@ function drawIncisionOverlay(
     compact,
     lesionExtentCss,
   });
-  strokeOverlayRefs(ctx, boundaryRefs, lm, masks, vis, innerMouth, {
-    color: overlayStyle.boundary.haloColor,
-    lineWidth: overlayStyle.boundary.haloWidth / cssScale,
-  }, localRegionMasks);
-  strokeOverlayRefs(ctx, boundaryRefs, lm, masks, vis, innerMouth, {
-    color: overlayStyle.boundary.color,
-    lineWidth: overlayStyle.boundary.lineWidth / cssScale,
-  }, localRegionMasks);
+  if (mobileTumorBoundaryVisible()) {
+    strokeOverlayRefs(ctx, boundaryRefs, lm, masks, vis, innerMouth, {
+      color: overlayStyle.boundary.haloColor,
+      lineWidth: overlayStyle.boundary.haloWidth / cssScale,
+    }, localRegionMasks);
+    strokeOverlayRefs(ctx, boundaryRefs, lm, masks, vis, innerMouth, {
+      color: overlayStyle.boundary.color,
+      lineWidth: overlayStyle.boundary.lineWidth / cssScale,
+    }, localRegionMasks);
+  }
   const candidateRefs = surfaceRefs(overlay.candidate?.polyline_refs);
   if (mobileIncisionCandidateVisible()) {
     strokeOverlayRefs(ctx, candidateRefs, lm, masks, vis, innerMouth, {

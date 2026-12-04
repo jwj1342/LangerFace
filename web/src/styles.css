@@ -633,6 +633,14 @@
     vector-effect: non-scaling-stroke;
   }
 
+  .workflow-workbench[data-tumor-boundary-visible="false"] .workflow-incision-overlay :is(
+    [data-workflow-boundary],
+    [data-workflow-boundary-halo],
+    [data-workflow-rejected-marker]
+  ) {
+    display: none;
+  }
+
   .workflow-incision-overlay [data-workflow-center] {
     fill: transparent;
     stroke: #ffffff;
@@ -2998,7 +3006,7 @@ body:has(.dark-workbench-page) {
 
 .workflow-layer-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 7px;
 }
 
@@ -3909,7 +3917,7 @@ body:has(.language-switch) .react-shell-header { padding-right: 100px; }
   }
   .workflow-workbench[data-workflow-mobile="true"] .workflow-top-left .canvas-legend { position: static; max-width: 100%; flex-wrap: wrap; gap: 4px 7px; }
   .workflow-workbench[data-workflow-mobile="true"] .workflow-top-left .mobile-canvas-layer-controls { position: static; pointer-events: auto; }
-  html[lang="en"] .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .mobile-layer-grid { grid-template-columns: 70px; }
+  html[lang="en"] .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .mobile-layer-grid { grid-template-columns: 72px; }
   html[lang="en"] .workflow-workbench[data-workflow-mobile="true"] .mobile-export-options { width: 145px; }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-export > button { width: 54px; }
   html[lang="en"] .workflow-workbench[data-workflow-mobile="true"] :is(.workflow-mobile-tab, .mobile-layer-toggle, .mobile-export-options .btn) { white-space: normal; overflow-wrap: normal; }
@@ -4012,8 +4020,8 @@ body:has(.language-switch) .react-shell-header { padding-right: 100px; }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls {
     position: fixed; display: block; left: 8px; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 30px); z-index: 8;
   }
-  .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .mobile-layer-grid { display: grid; grid-template-columns: 56px; gap: 4px; }
-  .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .btn { min-height: 26px; height: 26px; font-size: 10px; }
+  .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .mobile-layer-grid { display: grid; grid-template-columns: 72px; gap: 4px; }
+  .workflow-workbench[data-workflow-mobile="true"] .mobile-canvas-layer-controls .btn { min-height: 30px; height: 30px; font-size: 10px; }
   .workflow-workbench[data-workflow-mobile="true"] .mobile-workflow-export {
     display: block; position: fixed; right: 8px; top: max(8px, env(safe-area-inset-top, 0px)); z-index: 9;
   }

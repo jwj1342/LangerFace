@@ -2,6 +2,7 @@ import { narrowTouchWorkflowViewportActive } from "./workflowViewport";
 
 let rstlLayerVisible = true;
 let wrinkleLayerVisible = true;
+let tumorBoundaryVisible = true;
 let incisionCandidateVisible = true;
 let visibilityRevision = 0;
 const visibilityListeners = new Set<() => void>();
@@ -10,6 +11,7 @@ export interface WorkflowLayerVisibilitySnapshot {
   revision: number;
   rstl: boolean;
   wrinkles: boolean;
+  tumorBoundary: boolean;
   incision: boolean;
 }
 
@@ -17,6 +19,7 @@ let visibilitySnapshot: WorkflowLayerVisibilitySnapshot = {
   revision: visibilityRevision,
   rstl: rstlLayerVisible,
   wrinkles: wrinkleLayerVisible,
+  tumorBoundary: tumorBoundaryVisible,
   incision: incisionCandidateVisible,
 };
 
@@ -40,8 +43,12 @@ export function mobileIncisionCandidateVisible(): boolean {
   return incisionCandidateVisible;
 }
 
+export function mobileTumorBoundaryVisible(): boolean {
+  return tumorBoundaryVisible;
+}
+
 // This module owns display gates only. It must never mutate generated RSTL,
-// wrinkle, or incision data; hiding a layer only changes redraw visibility.
+// wrinkle, tumor boundary, or incision data; hiding a layer only changes redraw visibility.
 export function workflowLayerVisibilitySnapshot(): WorkflowLayerVisibilitySnapshot {
   return visibilitySnapshot;
 }
@@ -57,6 +64,7 @@ function publishVisibility(): void {
     revision: visibilityRevision,
     rstl: rstlLayerVisible,
     wrinkles: wrinkleLayerVisible,
+    tumorBoundary: tumorBoundaryVisible,
     incision: incisionCandidateVisible,
   };
   for (const listener of visibilityListeners) listener();
@@ -87,15 +95,25 @@ export function setMobileIncisionCandidateVisible(visible: boolean): void {
   publishVisibility();
 }
 
+export function setMobileTumorBoundaryVisible(visible: boolean): void {
+  if (tumorBoundaryVisible === visible) return;
+  tumorBoundaryVisible = visible;
+  const root = workflowRoot();
+  if (root) root.dataset.tumorBoundaryVisible = visible ? "true" : "false";
+  publishVisibility();
+}
+
 export function resetMobileWorkflowVisibility(): void {
-  const changed = !rstlLayerVisible || !wrinkleLayerVisible || !incisionCandidateVisible;
+  const changed = !rstlLayerVisible || !wrinkleLayerVisible || !tumorBoundaryVisible || !incisionCandidateVisible;
   rstlLayerVisible = true;
   wrinkleLayerVisible = true;
+  tumorBoundaryVisible = true;
   incisionCandidateVisible = true;
   const root = workflowRoot();
   if (root) {
     delete root.dataset.mobileRstlLayerVisible;
     delete root.dataset.mobileWrinkleLayerVisible;
+    delete root.dataset.tumorBoundaryVisible;
     delete root.dataset.mobileIncisionCandidateVisible;
   }
   if (changed) publishVisibility();
